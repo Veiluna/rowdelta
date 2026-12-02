@@ -1,8 +1,8 @@
-# RowDelta v0.2.0
+# RowDelta v0.3.0
 
 A local CSV comparison tool that reconciles duplicate keys without guessing which record belongs to which.
 
-[中文说明](README.zh-CN.md) · [Download rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v0.2.0/rowdelta.html) · [Release notes](https://github.com/Veiluna/rowdelta/releases/tag/v0.2.0) · [MIT license](LICENSE)
+[中文说明](README.zh-CN.md) · [Download rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v0.3.0/rowdelta.html) · [Release notes](https://github.com/Veiluna/rowdelta/releases/tag/v0.3.0) · [MIT license](LICENSE)
 
 
 ## One-minute start
@@ -11,30 +11,31 @@ A local CSV comparison tool that reconciles duplicate keys without guessing whic
 
 1. Download **rowdelta.html** from the release above and double-click it to open it in your browser. From a source checkout, double-click **index.html**.
 2. Choose the before and after CSV files.
-3. Select the key column and compare. Start with the fictional files below.
+3. Select the key columns and compare. Start with the fictional files below.
 4. Review field differences and any conflict or blank-key evidence.
 
 No installation, account, or server is needed for the standalone tool. Download the file first; a GitHub source preview does not run the app.
 
 ## Demo
 
-Load [before.csv](examples/before.csv) and [after.csv](examples/after.csv), using `sku` as the key. Keep the comparison options at their defaults:
+Load [before.csv](examples/before.csv) and [after.csv](examples/after.csv), using `sku` and `warehouse` together as the key. Keep the comparison options at their defaults:
 
 | Key | Expected evidence |
 | --- | --- |
-| A100 | One identical pair cancels; remaining `stock`: 8 → 10 |
-| B200 | Unchanged |
-| C300 | Removed |
-| E500 | Added |
-| D400 | Two records remain on each side: conflict, with source rows |
+| A100 / North | One identical pair cancels; remaining `stock`: 8 → 10 |
+| B200 / North | Unchanged |
+| C300 / North | Removed |
+| E500 / North | Added |
+| D400 / North | Two records remain on each side: conflict, with source rows |
 | Blank sku | Blank-key diagnostic |
 
 CSV lines 6 and 7 hold the D400 conflict evidence on each side; line 8 has the blank key. Line numbers include the header. All inventory records are fictional.
 
-## Available in v0.2.0
+## Available in v0.3.0
 
 - **Compare two CSVs by one key** — Load a before file and an after file, choose one key column, and inspect added, removed, and changed records with field-by-field differences.
 - **Cancel exact copies** — For duplicate keys, cancel identical copies first. Pair a single remaining record on each side; when both sides still have records and a pairing cannot be determined, show conflict evidence and source rows. Diagnose blank keys.
+- **Composite keys** — Select multiple columns to identify a record, such as sku plus warehouse. Duplicate-key reconciliation also applies to these combined keys.
 
 ## Privacy
 
@@ -46,9 +47,9 @@ Use RowDelta to inspect CSV snapshots such as inventory exports. Duplicate keys 
 
 ## Download and source
 
-- [Standalone HTML for v0.2.0](https://github.com/Veiluna/rowdelta/releases/download/v0.2.0/rowdelta.html)
-- [Release page and attachments](https://github.com/Veiluna/rowdelta/releases/tag/v0.2.0)
-- [Source at v0.2.0](https://github.com/Veiluna/rowdelta/tree/v0.2.0)
+- [Standalone HTML for v0.3.0](https://github.com/Veiluna/rowdelta/releases/download/v0.3.0/rowdelta.html)
+- [Release page and attachments](https://github.com/Veiluna/rowdelta/releases/tag/v0.3.0)
+- [Source at v0.3.0](https://github.com/Veiluna/rowdelta/tree/v0.3.0)
 
 The release attachment is named `rowdelta.html`; the source entry point is `index.html`. This README documents local use and does not require a hosted demo.
 

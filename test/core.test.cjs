@@ -52,3 +52,14 @@ test('key selection and schema are validated', () => {
   assert.throws(() => compare('id,v\n1,a', 'id,x\n1,b'), /columns/i);
   assert.throws(() => compare('id,v\n1,a', 'id,v\n1,b', { keys: ['missing'] }), /key/i);
 });
+test('composite keys are structured tuples, never joined strings', () => {
+  const left = csv('id,region,v\na|b,c,old\na,b|c,same');
+  const right = csv('id,region,v\na|b,c,new\na,b|c,same');
+  const result = C.compare(left, right, { keys: ['id', 'region'] });
+  assert.equal(result.counts.changed, 1);
+  assert.equal(result.counts.unchanged, 1);
+  assert.deepEqual(result.records.find(r => r.type === 'changed').key, ['a|b', 'c']);
+  assert.throws(() => C.compare(left, right, { keys: [] }), /key/i);
+  assert.throws(() => C.compare(left, right, { keys: ['id', 'id'] }), /key/i);
+  assert.equal(C.compare(csv('id,r,v\na,,x'), csv('id,r,v\na,,y'), { keys: ['id', 'r'] }).counts.unresolved, 2);
+});

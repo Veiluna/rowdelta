@@ -1,8 +1,8 @@
-# RowDelta v0.2.0
+# RowDelta v0.3.0
 
 本地 CSV 比较工具：先抵消相同副本，对无法确定配对的重复键展示证据。
 
-[English](README.md) · [下载 rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v0.2.0/rowdelta.html) · [版本说明](https://github.com/Veiluna/rowdelta/releases/tag/v0.2.0) · [MIT 许可证](LICENSE)
+[English](README.md) · [下载 rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v0.3.0/rowdelta.html) · [版本说明](https://github.com/Veiluna/rowdelta/releases/tag/v0.3.0) · [MIT 许可证](LICENSE)
 
 
 ## 一分钟上手
@@ -18,23 +18,24 @@
 
 ## 示例
 
-使用 [before.csv](examples/before.csv) 和 [after.csv](examples/after.csv)，以 `sku` 为键。保留默认比较选项：
+使用 [before.csv](examples/before.csv) 和 [after.csv](examples/after.csv)，以 `sku` 与 `warehouse` 两列 为键。保留默认比较选项：
 
 | 键 | 预期证据 |
 | --- | --- |
-| A100 | 抵消一对相同副本，剩余 `stock` 为 8 → 10 |
-| B200 | 不变 |
-| C300 | 移除 |
-| E500 | 新增 |
-| D400 | 两侧各剩两条，无法确定配对，展示冲突与源行 |
+| A100 / North | 抵消一对相同副本，剩余 `stock` 为 8 → 10 |
+| B200 / North | 不变 |
+| C300 / North | 移除 |
+| E500 / North | 新增 |
+| D400 / North | 两侧各剩两条，无法确定配对，展示冲突与源行 |
 | 空 sku | 展示空键诊断 |
 
 两份文件的第 6、7 行是 D400 冲突证据，第 8 行为空键（行号包含表头）。这些都是虚构的库存记录。
 
-## v0.2.0 的功能
+## v0.3.0 的功能
 
 - **按单列键比较两份 CSV**：选择一个键列，查看新增、移除和修改记录，以及逐字段差异。
 - **先抵消完全相同的副本**：重复键组先抵消完全相同的副本；两侧各剩一条时配对。两侧仍有记录且无法确定对应关系时，展示冲突证据与源行；同时诊断空键。
+- **复合键**：可以选择多个列共同标识记录，例如 sku 与 warehouse；复合键组同样支持重复记录对账。
 
 ## 隐私
 
@@ -46,9 +47,9 @@
 
 ## 下载与源码
 
-- [v0.2.0 独立 HTML](https://github.com/Veiluna/rowdelta/releases/download/v0.2.0/rowdelta.html)
-- [发布页及附件](https://github.com/Veiluna/rowdelta/releases/tag/v0.2.0)
-- [v0.2.0 对应源码](https://github.com/Veiluna/rowdelta/tree/v0.2.0)
+- [v0.3.0 独立 HTML](https://github.com/Veiluna/rowdelta/releases/download/v0.3.0/rowdelta.html)
+- [发布页及附件](https://github.com/Veiluna/rowdelta/releases/tag/v0.3.0)
+- [v0.3.0 对应源码](https://github.com/Veiluna/rowdelta/tree/v0.3.0)
 
 发布附件名为 `rowdelta.html`，源码入口为 `index.html`。以上均为本地使用方式，无需在线演示站点。
 

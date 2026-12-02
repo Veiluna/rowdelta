@@ -19,8 +19,8 @@
     const common = state.before.headers.filter(column => state.after.headers.includes(column));
     common.forEach((column, index) => {
       const label = make('label', undefined, 'choice');
-      const input = make('input'); input.type = 'radio'; input.name = 'key'; input.value = column; input.checked = index === 0;
-      input.addEventListener('change', invalidate);
+      const input = make('input'); input.type = 'checkbox'; input.name = 'key'; input.value = column; input.checked = index === 0;
+      input.addEventListener('change', () => { invalidate(); $('compare').disabled = !options().keys.length; });
       label.append(input, document.createTextNode(column)); $('keys').append(label);
     });
     $('compare').disabled = common.length === 0;

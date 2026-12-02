@@ -46,7 +46,7 @@
 
   function compare(before, after, options = {}) {
     const keys = options.keys || [];
-    if (keys.length !== 1 || !before.headers.includes(keys[0]) || !after.headers.includes(keys[0])) throw new Error('Choose one key column present in both files.');
+    if (!keys.length || new Set(keys).size !== keys.length || keys.some(key => !before.headers.includes(key) || !after.headers.includes(key))) throw new Error('Choose distinct key columns present in both files.');
     if (before.headers.length !== after.headers.length || before.headers.some(h => !after.headers.includes(h))) throw new Error('Both files must contain the same columns.');
     const columns = before.headers;
     const records = [], diagnostics = [];
@@ -54,8 +54,8 @@
     function group(data, side) {
       const groups = new Map();
       for (const row of data.rows) {
-        const key = [row.values[data.headers.indexOf(keys[0])]];
-        if (key[0].trim() === '') {
+        const key = keys.map(column => row.values[data.headers.indexOf(column)]);
+        if (key.some(value => value.trim() === '')) {
           diagnostics.push({ kind: 'empty-key', side, key, rows: [row] });
           records.push({ type: 'unresolved', key, before: side === 'before' ? [row] : [], after: side === 'after' ? [row] : [], fields: [], reason: 'Empty key: identity is unknown.' });
           continue;
