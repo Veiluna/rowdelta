@@ -44,18 +44,24 @@
     normalization.append(make('span', 'Non-key values only · original text is retained', 'muted'));
     $('more-rules').append(normalization);
   }
-  function updateKeys() {
+  function updateKeys(requestedKeys) {
     $('keys').replaceChildren();
     $('more-rules').replaceChildren();
+    $('swap').disabled = !state.before || !state.after;
     if (!state.before || !state.after) { $('compare').disabled = true; return; }
     const common = state.before.headers.filter(column => state.after.headers.includes(column));
-    common.forEach((column, index) => {
+    const preferred = requestedKeys;
+    const retained = (preferred || []).filter(column => common.includes(column));
+    const useDefault = requestedKeys === undefined && retained.length === 0;
+    const selected = useDefault ? common.slice(0, 1) : retained;
+    const ordered = [...selected, ...common.filter(column => !selected.includes(column))];
+    ordered.forEach(column => {
       const label = make('label', undefined, 'choice');
-      const input = make('input'); input.type = 'checkbox'; input.name = 'key'; input.value = column; input.checked = index === 0;
+      const input = make('input'); input.type = 'checkbox'; input.name = 'key'; input.value = column; input.checked = selected.includes(column);
       input.addEventListener('change', () => { invalidate(); updateIgnore(); $('compare').disabled = !options().keys.length; });
       label.append(input, document.createTextNode(column)); $('keys').append(label);
     });
-    $('compare').disabled = common.length === 0;
+    $('compare').disabled = selected.length === 0;
     updateIgnore();
     if (!common.length) error('No shared columns. Choose files with a common identity column.');
   }
@@ -64,9 +70,13 @@
     data.name = name;
     if (original !== undefined) originals[side] = original;
     names[side] = name;
-    $(side + '-name').textContent = name;
-    $(side + '-hint').textContent = `${data.rows.length} records · ${data.headers.length} columns`;
+    displaySource(side);
     updateKeys();
+  }
+  function displaySource(side) {
+    const data = state[side];
+    $(side + '-name').textContent = names[side];
+    $(side + '-hint').textContent = `${data.rows.length} records · ${data.headers.length} columns`;
   }
   for (const side of ['before', 'after']) {
     const wrapper = make('label', undefined, 'delimiter-wrap'); wrapper.append(document.createTextNode('Separator'));
@@ -83,7 +93,8 @@
     const use = make('button', 'Use pasted text', 'secondary'); use.id = side + '-use-paste';
     use.addEventListener('click', () => {
       generation[side]++; fileErrors[side] = ''; invalidate(); state[side] = null; updateKeys();
-      const text = area.value; originals[side] = text; names[side] = side + '-pasted.csv'; $(side + '-file').value = '';
+      const text = area.value; originals[side] = text; names[side] = side + '-pasted.csv';
+      $(side + '-name').textContent = names[side]; $(side + '-file').value = '';
       try { loaded(side, C.parseCSV(text, select.value), names[side], text); }
       catch (cause) { $(side + '-hint').textContent = 'Pasted text could not be read'; fileErrors[side] = cause.message; showErrors(); }
     });
@@ -238,4 +249,20 @@
     catch (cause) { invalidate(); error(cause.message); }
   }
   $('compare').addEventListener('click', run);
+  $('swap').addEventListener('click', () => {
+    const selectedKeys = options().keys; invalidate();
+    [state.before, state.after] = [state.after, state.before];
+    [originals.before, originals.after] = [originals.after, originals.before];
+    [names.before, names.after] = [names.after, names.before];
+    for (const field of ['delimiter', 'paste']) {
+      const before = $('before-' + field), after = $('after-' + field);
+      [before.value, after.value] = [after.value, before.value];
+    }
+    for (const side of ['before', 'after']) {
+      generation[side]++;
+      $(side + '-file').value = '';
+      displaySource(side);
+    }
+    updateKeys(selectedKeys);
+  });
 })();

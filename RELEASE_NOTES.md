@@ -1,8 +1,8 @@
-# RowDelta v1.1.0
+# RowDelta v1.2.0
 
-Paste a before and after CSV directly into the page; apply each side independently using its separator. Pasted input follows the same validation, source evidence and local-only handling as a file.
+Swap the before and after sources, including applied data, source names, separator choices and each side’s unsubmitted paste draft. Applicable keys and comparison rules remain selected; compare again to inspect the reversed changes.
 
-可在页面直接粘贴前后两份 CSV，分别按各侧分隔符载入；粘贴内容遵循与文件相同的校验、来源证据与纯本地处理。
+可互换前后来源，同时交换已载入的数据、来源名称、分隔符及各自尚未应用的粘贴草稿；保留适用键列和比较规则，再次比较即可查看反向变更。
 
 Includes the capabilities and reviewed fixes from the preceding version. / 包含上一版功能及已评审修正。
 

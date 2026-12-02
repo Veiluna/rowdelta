@@ -789,7 +789,7 @@ summary {
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.1.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.2.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
 <section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
 <section class="input-grid" aria-label="Source files">
 <label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
@@ -797,6 +797,7 @@ summary {
 <label class="file-card after"><span class="file-top"><span class="tag">AFTER</span></span><strong id="after-name">Choose your revision</strong><span class="file-hint" id="after-hint">Select a UTF-8 CSV file</span><input id="after-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
 </section>
 <section class="rules-panel"><div class="rule-title"><div><h2>Match by identity</h2><p id="key-help">Select one or more shared key columns.</p></div></div><div class="key-list" id="keys"></div><div id="more-rules"></div><button id="compare" class="primary" disabled>Compare files <span aria-hidden="true">→</span></button></section>
+<p><button id="swap" class="secondary" disabled>Swap before and after ⇄</button></p>
 <p id="error" class="error" role="alert" hidden></p>
 <section id="results" hidden aria-label="Comparison results"><div class="result-heading"><div><h2>Comparison results</h2></div><div id="exports"></div></div><div id="counts" class="counts"></div><div id="schema" class="schema" hidden></div><div id="diagnostics"></div><div id="filters" class="filters"></div><p id="visible-count" class="muted" aria-live="polite"></p><div id="records"></div></section>
 <section id="empty" class="empty"><h2>Choose two files to begin</h2><p>Use Browse file above, or try the sample to explore a completed comparison.</p><div class="assurances"><span>✓ Values stay as text</span><span>✓ Source lines included</span><span>✓ Works without internet</span></div></section>
@@ -969,7 +970,7 @@ summary {
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.1.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.2.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -1026,18 +1027,24 @@ summary {
     normalization.append(make('span', 'Non-key values only · original text is retained', 'muted'));
     $('more-rules').append(normalization);
   }
-  function updateKeys() {
+  function updateKeys(requestedKeys) {
     $('keys').replaceChildren();
     $('more-rules').replaceChildren();
+    $('swap').disabled = !state.before || !state.after;
     if (!state.before || !state.after) { $('compare').disabled = true; return; }
     const common = state.before.headers.filter(column => state.after.headers.includes(column));
-    common.forEach((column, index) => {
+    const preferred = requestedKeys;
+    const retained = (preferred || []).filter(column => common.includes(column));
+    const useDefault = requestedKeys === undefined && retained.length === 0;
+    const selected = useDefault ? common.slice(0, 1) : retained;
+    const ordered = [...selected, ...common.filter(column => !selected.includes(column))];
+    ordered.forEach(column => {
       const label = make('label', undefined, 'choice');
-      const input = make('input'); input.type = 'checkbox'; input.name = 'key'; input.value = column; input.checked = index === 0;
+      const input = make('input'); input.type = 'checkbox'; input.name = 'key'; input.value = column; input.checked = selected.includes(column);
       input.addEventListener('change', () => { invalidate(); updateIgnore(); $('compare').disabled = !options().keys.length; });
       label.append(input, document.createTextNode(column)); $('keys').append(label);
     });
-    $('compare').disabled = common.length === 0;
+    $('compare').disabled = selected.length === 0;
     updateIgnore();
     if (!common.length) error('No shared columns. Choose files with a common identity column.');
   }
@@ -1046,9 +1053,13 @@ summary {
     data.name = name;
     if (original !== undefined) originals[side] = original;
     names[side] = name;
-    $(side + '-name').textContent = name;
-    $(side + '-hint').textContent = `${data.rows.length} records · ${data.headers.length} columns`;
+    displaySource(side);
     updateKeys();
+  }
+  function displaySource(side) {
+    const data = state[side];
+    $(side + '-name').textContent = names[side];
+    $(side + '-hint').textContent = `${data.rows.length} records · ${data.headers.length} columns`;
   }
   for (const side of ['before', 'after']) {
     const wrapper = make('label', undefined, 'delimiter-wrap'); wrapper.append(document.createTextNode('Separator'));
@@ -1065,7 +1076,8 @@ summary {
     const use = make('button', 'Use pasted text', 'secondary'); use.id = side + '-use-paste';
     use.addEventListener('click', () => {
       generation[side]++; fileErrors[side] = ''; invalidate(); state[side] = null; updateKeys();
-      const text = area.value; originals[side] = text; names[side] = side + '-pasted.csv'; $(side + '-file').value = '';
+      const text = area.value; originals[side] = text; names[side] = side + '-pasted.csv';
+      $(side + '-name').textContent = names[side]; $(side + '-file').value = '';
       try { loaded(side, C.parseCSV(text, select.value), names[side], text); }
       catch (cause) { $(side + '-hint').textContent = 'Pasted text could not be read'; fileErrors[side] = cause.message; showErrors(); }
     });
@@ -1220,6 +1232,22 @@ summary {
     catch (cause) { invalidate(); error(cause.message); }
   }
   $('compare').addEventListener('click', run);
+  $('swap').addEventListener('click', () => {
+    const selectedKeys = options().keys; invalidate();
+    [state.before, state.after] = [state.after, state.before];
+    [originals.before, originals.after] = [originals.after, originals.before];
+    [names.before, names.after] = [names.after, names.before];
+    for (const field of ['delimiter', 'paste']) {
+      const before = $('before-' + field), after = $('after-' + field);
+      [before.value, after.value] = [after.value, before.value];
+    }
+    for (const side of ['before', 'after']) {
+      generation[side]++;
+      $(side + '-file').value = '';
+      displaySource(side);
+    }
+    updateKeys(selectedKeys);
+  });
 })();
 </script>
 </body></html>

@@ -1,8 +1,8 @@
-# RowDelta v1.1.0
+# RowDelta v1.2.0
 
 A local CSV comparison tool that reconciles duplicate keys without guessing which record belongs to which.
 
-[中文说明](README.zh-CN.md) · [Download rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v1.1.0/rowdelta.html) · [Release notes](https://github.com/Veiluna/rowdelta/releases/tag/v1.1.0) · [MIT license](LICENSE)
+[中文说明](README.zh-CN.md) · [Download rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v1.2.0/rowdelta.html) · [Release notes](https://github.com/Veiluna/rowdelta/releases/tag/v1.2.0) · [MIT license](LICENSE)
 
 ## One-minute start
 
@@ -30,7 +30,7 @@ Load [before.csv](examples/before.csv) and [after.csv](examples/after.csv), usin
 
 CSV lines 6 and 7 hold the D400 conflict evidence on each side; line 8 has the blank key. Line numbers include the header. All inventory records are fictional.
 
-## Available in v1.1.0
+## Available in v1.2.0
 
 - **Compare two CSVs by one key** — Load a before file and an after file, choose one key column, and inspect added, removed, and changed records with field-by-field differences.
 - **Cancel exact copies** — For duplicate keys, cancel copies whose participating comparison fields have identical original values first. Pair a single remaining record on each side; when both sides still have records and a pairing cannot be determined, show conflict evidence and source rows. Diagnose blank keys.
@@ -53,9 +53,9 @@ Use RowDelta to inspect CSV snapshots such as inventory exports. Duplicate keys 
 
 ## Download and source
 
-- [Standalone HTML for v1.1.0](https://github.com/Veiluna/rowdelta/releases/download/v1.1.0/rowdelta.html)
-- [Release page and attachments](https://github.com/Veiluna/rowdelta/releases/tag/v1.1.0)
-- [Source at v1.1.0](https://github.com/Veiluna/rowdelta/tree/v1.1.0)
+- [Standalone HTML for v1.2.0](https://github.com/Veiluna/rowdelta/releases/download/v1.2.0/rowdelta.html)
+- [Release page and attachments](https://github.com/Veiluna/rowdelta/releases/tag/v1.2.0)
+- [Source at v1.2.0](https://github.com/Veiluna/rowdelta/tree/v1.2.0)
 
 The release attachment is named `rowdelta.html`; the source entry point is `index.html`. This README documents local use and does not require a hosted demo.
 
@@ -72,3 +72,7 @@ Full JSON does not store the raw search phrase; its scope records only whether s
 ## v1.1.0
 
 Paste a before and after CSV directly into the page; apply each side independently using its separator. Pasted input follows the same validation, source evidence and local-only handling as a file.
+
+## v1.2.0
+
+Swap the before and after sources, including applied data, source names, separator choices and each side’s unsubmitted paste draft. Applicable keys and comparison rules remain selected; compare again to inspect the reversed changes.
