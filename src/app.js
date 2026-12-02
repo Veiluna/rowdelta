@@ -77,6 +77,17 @@
     }
     wrapper.append(select); $(side + '-file').closest('label').after(wrapper);
     const card = $(side + '-file').closest('label'); const container = make('div'); card.before(container); container.append(card, wrapper);
+    const paste = make('details', undefined, 'paste-panel'); paste.append(make('summary', 'Paste CSV text'));
+    const area = make('textarea'); area.id = side + '-paste'; area.rows = 5; area.spellcheck = false;
+    area.setAttribute('aria-label', side + ' CSV text'); area.placeholder = 'id,value\n001,example';
+    const use = make('button', 'Use pasted text', 'secondary'); use.id = side + '-use-paste';
+    use.addEventListener('click', () => {
+      generation[side]++; fileErrors[side] = ''; invalidate(); state[side] = null; updateKeys();
+      const text = area.value; originals[side] = text; names[side] = side + '-pasted.csv'; $(side + '-file').value = '';
+      try { loaded(side, C.parseCSV(text, select.value), names[side], text); }
+      catch (cause) { $(side + '-hint').textContent = 'Pasted text could not be read'; fileErrors[side] = cause.message; showErrors(); }
+    });
+    paste.append(area, use); container.append(paste);
     card.style.display = 'block'; $(side + '-file').accept = '.csv,.tsv,.txt,text/csv,text/tab-separated-values';
     select.addEventListener('change', () => {
       fileErrors[side] = ''; invalidate(); state[side] = null; updateKeys();
