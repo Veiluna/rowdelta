@@ -166,7 +166,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.4.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.5.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -196,7 +196,16 @@
     if (widest.width > 1 || !widest.data) throw new Error('Could not detect delimiter. ' + widest.error.message);
     return { delimiter: ',', singleColumn: true };
   }
-  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter };
+  function summarizeFields(result) {
+    const columns = [...new Set([...result.schema.before, ...result.schema.after])].filter(column => !result.rules.ignoreColumns.includes(column));
+    const summary = new Map(columns.map(column => [column, { column, changed: 0, added: 0, removed: 0, total: 0 }]));
+    for (const record of result.records) {
+      if (!['changed', 'added', 'removed'].includes(record.type)) continue;
+      for (const field of record.fields) { const entry = summary.get(field.column); entry[record.type]++; entry.total++; }
+    }
+    return [...summary.values()].sort((a, b) => b.total - a.total);
+  }
+  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

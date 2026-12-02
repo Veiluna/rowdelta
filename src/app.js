@@ -251,6 +251,16 @@
       paged(entries, state.result.diagnostics, entry => make('p', `${entry.side} · ${entry.kind} · ${JSON.stringify(entry.key)} · ${lineText(entry.rows)}`), 'key diagnostics');
       $('diagnostics').append(panel);
     }
+    let frequencies = $('field-summary');
+    if (!frequencies) { frequencies = make('details', undefined, 'schema'); frequencies.id = 'field-summary'; $('filters').before(frequencies); }
+    frequencies.replaceChildren(make('summary', 'Field change frequency · full comparison'));
+    frequencies.append(make('p', 'Counts include known changed, added and removed entries. Unresolved pairings are excluded. Filters do not alter these totals.', 'muted'));
+    const list = make('div'); frequencies.append(list);
+    paged(list, C.summarizeFields(state.result), field => {
+      const row = make('div', undefined, 'field-frequency');
+      row.append(make('code', field.column), make('span', `${field.total} total · ${field.changed} changed · ${field.added} added · ${field.removed} removed`));
+      return row;
+    }, 'fields');
     setupFilters(); setupExports(); renderRecords();
   }
   function run() {

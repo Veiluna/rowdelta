@@ -1,8 +1,8 @@
-# RowDelta v1.4.0
+# RowDelta v1.5.0
 
-Filter reconciliation entries by a field with a known difference, combined with text and type filters. Unresolved groups have no assumed field differences and are excluded when a field is selected. CSV exports all differences of the matching entries across every page.
+A field-frequency summary shows known changes, additions and removals for every participating column in the full comparison, ranked by total frequency. It remains independent of view filters and excludes unresolved pairings.
 
-可按存在已知差异的字段过滤条目，并与文本、类型筛选组合。未决组不推测字段差异，选定字段时不会纳入；CSV 导出所有页面匹配条目的全部差异字段。
+字段频次摘要按全量比较统计各参与列的已知修改、新增和移除，并按总次数排列；不受视图筛选影响，不推测未决组的字段差异。
 
 Includes the capabilities and reviewed fixes from the preceding version. / 包含上一版功能及已评审修正。
 

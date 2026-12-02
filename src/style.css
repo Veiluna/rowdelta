@@ -768,6 +768,15 @@ summary {
   margin-top: 12px;
 }
 
+.field-frequency {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
 .paste-panel textarea {
   width: 100%;
   display: block;

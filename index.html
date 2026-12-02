@@ -775,6 +775,15 @@ summary {
   margin-top: 12px;
 }
 
+.field-frequency {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
 .paste-panel textarea {
   width: 100%;
   display: block;
@@ -789,7 +798,7 @@ summary {
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.4.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.5.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
 <section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
 <section class="input-grid" aria-label="Source files">
 <label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
@@ -971,7 +980,7 @@ summary {
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.4.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.5.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -1001,7 +1010,16 @@ summary {
     if (widest.width > 1 || !widest.data) throw new Error('Could not detect delimiter. ' + widest.error.message);
     return { delimiter: ',', singleColumn: true };
   }
-  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter };
+  function summarizeFields(result) {
+    const columns = [...new Set([...result.schema.before, ...result.schema.after])].filter(column => !result.rules.ignoreColumns.includes(column));
+    const summary = new Map(columns.map(column => [column, { column, changed: 0, added: 0, removed: 0, total: 0 }]));
+    for (const record of result.records) {
+      if (!['changed', 'added', 'removed'].includes(record.type)) continue;
+      for (const field of record.fields) { const entry = summary.get(field.column); entry[record.type]++; entry.total++; }
+    }
+    return [...summary.values()].sort((a, b) => b.total - a.total);
+  }
+  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -1258,6 +1276,16 @@ summary {
       paged(entries, state.result.diagnostics, entry => make('p', `${entry.side} · ${entry.kind} · ${JSON.stringify(entry.key)} · ${lineText(entry.rows)}`), 'key diagnostics');
       $('diagnostics').append(panel);
     }
+    let frequencies = $('field-summary');
+    if (!frequencies) { frequencies = make('details', undefined, 'schema'); frequencies.id = 'field-summary'; $('filters').before(frequencies); }
+    frequencies.replaceChildren(make('summary', 'Field change frequency · full comparison'));
+    frequencies.append(make('p', 'Counts include known changed, added and removed entries. Unresolved pairings are excluded. Filters do not alter these totals.', 'muted'));
+    const list = make('div'); frequencies.append(list);
+    paged(list, C.summarizeFields(state.result), field => {
+      const row = make('div', undefined, 'field-frequency');
+      row.append(make('code', field.column), make('span', `${field.total} total · ${field.changed} changed · ${field.added} added · ${field.removed} removed`));
+      return row;
+    }, 'fields');
     setupFilters(); setupExports(); renderRecords();
   }
   function run() {
