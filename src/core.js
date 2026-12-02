@@ -46,6 +46,9 @@
   }
 
   function compare(before, after, options = {}) {
+    const originalAfter = after;
+    const columnMapping = options.columnMapping || [];
+    after = { ...after, headers: mappedHeaders(before, after, columnMapping) };
     const keys = options.keys || [];
     if (!keys.length || new Set(keys).size !== keys.length || keys.some(key => !before.headers.includes(key) || !after.headers.includes(key))) throw new Error('Choose distinct key columns present in both files.');
     const ignoreColumns = options.ignoreColumns || [];
@@ -108,7 +111,7 @@
     }
     const left = group(before, 'before'), right = group(after, 'after');
     function emit(type, key, oldRows, newRows) {
-      const fields = type === 'unresolved' ? [] : columns.map(column => ({ column, before: oldRows.length ? cell(before, oldRows[0], column) : { present: false }, after: newRows.length ? cell(after, newRows[0], column) : { present: false } })).filter(field => !equal(field.before, field.after, field.column));
+      const fields = type === 'unresolved' ? [] : columns.map(column => ({ column, beforeColumn: before.headers.includes(column) ? column : null, afterColumn: after.headers.includes(column) ? (columnMapping.find(pair => pair.before === column)?.after || column) : null, before: oldRows.length ? cell(before, oldRows[0], column) : { present: false }, after: newRows.length ? cell(after, newRows[0], column) : { present: false } })).filter(field => !equal(field.before, field.after, field.column));
       records.push({ type, key, before: oldRows, after: newRows, fields });
     }
     for (const id of new Set([...left.keys(), ...right.keys()])) {
@@ -142,7 +145,7 @@
     }
     const counts = { added: 0, removed: 0, changed: 0, unchanged: 0, unresolved: 0 };
     for (const record of records) counts[record.type]++;
-    return { rules: { keys, ignoreColumns, tolerances: tolerances.map(item => ({ column: item.column, absolute: String(item.absolute) })), trimValues: !!options.trimValues, ignoreCase: !!options.ignoreCase, keyNormalization: 'none', duplicateMatching: 'raw-compared-fields' }, schema, sources: { before: { name: before.name ?? null, rows: before.rows.length, delimiter: before.delimiter }, after: { name: after.name ?? null, rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
+    return { rules: { keys, ignoreColumns, columnMapping: columnMapping.map(pair => ({ before: pair.before, after: pair.after })), tolerances: tolerances.map(item => ({ column: item.column, absolute: String(item.absolute) })), trimValues: !!options.trimValues, ignoreCase: !!options.ignoreCase, keyNormalization: 'none', duplicateMatching: 'raw-compared-fields' }, schema, sources: { before: { name: before.name ?? null, headers: before.headers, rows: before.rows.length, delimiter: before.delimiter }, after: { name: after.name ?? null, headers: originalAfter.headers, rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
   }
   function filterRecords(result, filter = {}) {
     const type = filter.type || 'differences';
@@ -155,14 +158,16 @@
     });
   }
   function exportCSV(result, filter = {}) {
-    const rows = [['type', 'key', 'field', 'before_present', 'before', 'after_present', 'after', 'before_record', 'before_line', 'after_record', 'after_line', 'note']];
+    const rows = [['type', 'key', 'field', 'before_present', 'before', 'after_present', 'after', 'before_record', 'before_line', 'after_record', 'after_line', 'note', 'before_column', 'after_column']];
     function output(record, field, beforeRow, afterRow, note = '') {
-      rows.push([record.type, JSON.stringify(record.key), field.column, String(field.before.present), field.before.value ?? '', String(field.after.present), field.after.value ?? '', beforeRow?.record ?? '', beforeRow?.line ?? '', afterRow?.record ?? '', afterRow?.line ?? '', note]);
+      const beforeColumn = field.beforeColumn ?? (field.before.present ? field.column : '');
+      const afterColumn = field.afterColumn ?? (field.after.present ? field.column : '');
+      rows.push([record.type, JSON.stringify(record.key), field.column, String(field.before.present), field.before.value ?? '', String(field.after.present), field.after.value ?? '', beforeRow?.record ?? '', beforeRow?.line ?? '', afterRow?.record ?? '', afterRow?.line ?? '', note, beforeColumn, afterColumn]);
     }
     for (const record of filterRecords(result, filter)) {
       if (record.type === 'unresolved') {
         for (const side of ['before', 'after']) for (const row of record[side]) {
-          result.schema[side].forEach((column, index) => output(record, { column, before: side === 'before' ? { present: true, value: row.values[index] } : { present: false }, after: side === 'after' ? { present: true, value: row.values[index] } : { present: false } }, side === 'before' ? row : undefined, side === 'after' ? row : undefined, 'Unresolved identity; all original source fields are included, even ignored fields; rows are not paired.'));
+          result.sources[side].headers.forEach((column, index) => output(record, { column, before: side === 'before' ? { present: true, value: row.values[index] } : { present: false }, after: side === 'after' ? { present: true, value: row.values[index] } : { present: false } }, side === 'before' ? row : undefined, side === 'after' ? row : undefined, 'Unresolved identity; all original source fields are included, even ignored fields; rows are not paired.'));
         }
       } else {
         const fields = record.fields.length ? record.fields : [...new Set([...result.schema.before, ...result.schema.after])].filter(column => !result.rules.ignoreColumns.includes(column)).map(column => {
@@ -170,6 +175,7 @@
           for (const side of ['before', 'after']) {
             const index = result.schema[side].indexOf(column);
             field[side] = index < 0 || !record[side].length ? { present: false } : { present: true, value: record[side][0].values[index] };
+            field[side + 'Column'] = index < 0 ? null : (side === 'after' ? result.sources.after.headers[index] : column);
           }
           return field;
         });
@@ -185,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.7.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.8.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -224,6 +230,16 @@
     }
     return [...summary.values()].sort((a, b) => b.total - a.total);
   }
+  function mappedHeaders(before, after, mappings = []) {
+    const left = new Set(), right = new Set();
+    for (const pair of mappings) {
+      if (!before.headers.includes(pair.before) || !after.headers.includes(pair.after) || left.has(pair.before) || right.has(pair.after)) throw new Error('Column mapping must be one-to-one and refer to existing source headers.');
+      left.add(pair.before); right.add(pair.after);
+    }
+    const headers = after.headers.map(column => mappings.find(pair => pair.after === column)?.before || column);
+    if (new Set(headers).size !== headers.length) throw new Error('Column mapping collision. Every source column must retain a distinct identity.');
+    return headers;
+  }
   function decimal(text) {
     if (text.length > 1024 || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text)) return null;
     const [mantissa, exponent = '0'] = text.toLowerCase().split('e');
@@ -242,7 +258,7 @@
     }
     return before.headers.filter(column => after.headers.includes(column)).map(column => ({ column, before: profile(before, column), after: profile(after, column) }));
   }
-  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles };
+  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, mappedHeaders };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

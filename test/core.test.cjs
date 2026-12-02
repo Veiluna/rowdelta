@@ -57,8 +57,8 @@ test('schema changes distinguish absent columns from empty strings', () => {
   assert.deepEqual(result.schema.removed, ['old']);
   assert.equal(result.schema.reordered, true);
   const fields = result.records[0].fields;
-  assert.deepEqual(fields.find(f => f.column === 'old'), { column: 'old', before: { present: true, value: '' }, after: { present: false } });
-  assert.deepEqual(fields.find(f => f.column === 'new'), { column: 'new', before: { present: false }, after: { present: true, value: '' } });
+  assert.deepEqual(fields.find(f => f.column === 'old'), { column: 'old', beforeColumn: 'old', afterColumn: null, before: { present: true, value: '' }, after: { present: false } });
+  assert.deepEqual(fields.find(f => f.column === 'new'), { column: 'new', beforeColumn: null, afterColumn: 'new', before: { present: false }, after: { present: true, value: '' } });
 });
 test('duplicates do not cancel across absent versus empty columns', () => {
   const result = compare('id,v\nk,a\nk,a', 'id,v,extra\nk,a,\nk,a,');

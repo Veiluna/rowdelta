@@ -804,7 +804,7 @@ summary {
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.7.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.8.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
 <section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
 <section class="input-grid" aria-label="Source files">
 <label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
@@ -866,6 +866,9 @@ summary {
   }
 
   function compare(before, after, options = {}) {
+    const originalAfter = after;
+    const columnMapping = options.columnMapping || [];
+    after = { ...after, headers: mappedHeaders(before, after, columnMapping) };
     const keys = options.keys || [];
     if (!keys.length || new Set(keys).size !== keys.length || keys.some(key => !before.headers.includes(key) || !after.headers.includes(key))) throw new Error('Choose distinct key columns present in both files.');
     const ignoreColumns = options.ignoreColumns || [];
@@ -928,7 +931,7 @@ summary {
     }
     const left = group(before, 'before'), right = group(after, 'after');
     function emit(type, key, oldRows, newRows) {
-      const fields = type === 'unresolved' ? [] : columns.map(column => ({ column, before: oldRows.length ? cell(before, oldRows[0], column) : { present: false }, after: newRows.length ? cell(after, newRows[0], column) : { present: false } })).filter(field => !equal(field.before, field.after, field.column));
+      const fields = type === 'unresolved' ? [] : columns.map(column => ({ column, beforeColumn: before.headers.includes(column) ? column : null, afterColumn: after.headers.includes(column) ? (columnMapping.find(pair => pair.before === column)?.after || column) : null, before: oldRows.length ? cell(before, oldRows[0], column) : { present: false }, after: newRows.length ? cell(after, newRows[0], column) : { present: false } })).filter(field => !equal(field.before, field.after, field.column));
       records.push({ type, key, before: oldRows, after: newRows, fields });
     }
     for (const id of new Set([...left.keys(), ...right.keys()])) {
@@ -962,7 +965,7 @@ summary {
     }
     const counts = { added: 0, removed: 0, changed: 0, unchanged: 0, unresolved: 0 };
     for (const record of records) counts[record.type]++;
-    return { rules: { keys, ignoreColumns, tolerances: tolerances.map(item => ({ column: item.column, absolute: String(item.absolute) })), trimValues: !!options.trimValues, ignoreCase: !!options.ignoreCase, keyNormalization: 'none', duplicateMatching: 'raw-compared-fields' }, schema, sources: { before: { name: before.name ?? null, rows: before.rows.length, delimiter: before.delimiter }, after: { name: after.name ?? null, rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
+    return { rules: { keys, ignoreColumns, columnMapping: columnMapping.map(pair => ({ before: pair.before, after: pair.after })), tolerances: tolerances.map(item => ({ column: item.column, absolute: String(item.absolute) })), trimValues: !!options.trimValues, ignoreCase: !!options.ignoreCase, keyNormalization: 'none', duplicateMatching: 'raw-compared-fields' }, schema, sources: { before: { name: before.name ?? null, headers: before.headers, rows: before.rows.length, delimiter: before.delimiter }, after: { name: after.name ?? null, headers: originalAfter.headers, rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
   }
   function filterRecords(result, filter = {}) {
     const type = filter.type || 'differences';
@@ -975,14 +978,16 @@ summary {
     });
   }
   function exportCSV(result, filter = {}) {
-    const rows = [['type', 'key', 'field', 'before_present', 'before', 'after_present', 'after', 'before_record', 'before_line', 'after_record', 'after_line', 'note']];
+    const rows = [['type', 'key', 'field', 'before_present', 'before', 'after_present', 'after', 'before_record', 'before_line', 'after_record', 'after_line', 'note', 'before_column', 'after_column']];
     function output(record, field, beforeRow, afterRow, note = '') {
-      rows.push([record.type, JSON.stringify(record.key), field.column, String(field.before.present), field.before.value ?? '', String(field.after.present), field.after.value ?? '', beforeRow?.record ?? '', beforeRow?.line ?? '', afterRow?.record ?? '', afterRow?.line ?? '', note]);
+      const beforeColumn = field.beforeColumn ?? (field.before.present ? field.column : '');
+      const afterColumn = field.afterColumn ?? (field.after.present ? field.column : '');
+      rows.push([record.type, JSON.stringify(record.key), field.column, String(field.before.present), field.before.value ?? '', String(field.after.present), field.after.value ?? '', beforeRow?.record ?? '', beforeRow?.line ?? '', afterRow?.record ?? '', afterRow?.line ?? '', note, beforeColumn, afterColumn]);
     }
     for (const record of filterRecords(result, filter)) {
       if (record.type === 'unresolved') {
         for (const side of ['before', 'after']) for (const row of record[side]) {
-          result.schema[side].forEach((column, index) => output(record, { column, before: side === 'before' ? { present: true, value: row.values[index] } : { present: false }, after: side === 'after' ? { present: true, value: row.values[index] } : { present: false } }, side === 'before' ? row : undefined, side === 'after' ? row : undefined, 'Unresolved identity; all original source fields are included, even ignored fields; rows are not paired.'));
+          result.sources[side].headers.forEach((column, index) => output(record, { column, before: side === 'before' ? { present: true, value: row.values[index] } : { present: false }, after: side === 'after' ? { present: true, value: row.values[index] } : { present: false } }, side === 'before' ? row : undefined, side === 'after' ? row : undefined, 'Unresolved identity; all original source fields are included, even ignored fields; rows are not paired.'));
         }
       } else {
         const fields = record.fields.length ? record.fields : [...new Set([...result.schema.before, ...result.schema.after])].filter(column => !result.rules.ignoreColumns.includes(column)).map(column => {
@@ -990,6 +995,7 @@ summary {
           for (const side of ['before', 'after']) {
             const index = result.schema[side].indexOf(column);
             field[side] = index < 0 || !record[side].length ? { present: false } : { present: true, value: record[side][0].values[index] };
+            field[side + 'Column'] = index < 0 ? null : (side === 'after' ? result.sources.after.headers[index] : column);
           }
           return field;
         });
@@ -1005,7 +1011,7 @@ summary {
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.7.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.8.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -1044,6 +1050,16 @@ summary {
     }
     return [...summary.values()].sort((a, b) => b.total - a.total);
   }
+  function mappedHeaders(before, after, mappings = []) {
+    const left = new Set(), right = new Set();
+    for (const pair of mappings) {
+      if (!before.headers.includes(pair.before) || !after.headers.includes(pair.after) || left.has(pair.before) || right.has(pair.after)) throw new Error('Column mapping must be one-to-one and refer to existing source headers.');
+      left.add(pair.before); right.add(pair.after);
+    }
+    const headers = after.headers.map(column => mappings.find(pair => pair.after === column)?.before || column);
+    if (new Set(headers).size !== headers.length) throw new Error('Column mapping collision. Every source column must retain a distinct identity.');
+    return headers;
+  }
   function decimal(text) {
     if (text.length > 1024 || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text)) return null;
     const [mantissa, exponent = '0'] = text.toLowerCase().split('e');
@@ -1062,7 +1078,7 @@ summary {
     }
     return before.headers.filter(column => after.headers.includes(column)).map(column => ({ column, before: profile(before, column), after: profile(after, column) }));
   }
-  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles };
+  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, mappedHeaders };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -1074,6 +1090,7 @@ summary {
   const fileErrors = { before: '', after: '' };
   const savedRules = { ignoreColumns: [], trimValues: false, ignoreCase: false, tolerances: [] };
   let comparisonError = '';
+  let columnMapping = [];
   const generation = { before: 0, after: 0 };
   const originals = { before: null, after: null };
   const names = { before: '', after: '' };
@@ -1089,14 +1106,35 @@ summary {
     $('error').textContent = messages.join(' | '); $('error').hidden = !messages.length;
   }
   function error(message) { comparisonError = message; showErrors(); }
-  function invalidate() { if (state.before && state.after) Object.assign(savedRules, options()); state.result = null; $('results').hidden = true; $('empty').hidden = false; error(''); }
-  function options() { return { keys: [...document.querySelectorAll('input[name="key"]:checked')].map(input => input.value), ignoreColumns: [...document.querySelectorAll('input[name="ignore"]:checked')].map(input => input.value), trimValues: !!$('trim-values')?.checked, ignoreCase: !!$('ignore-case')?.checked, tolerances: [...document.querySelectorAll('input[name="tolerance"]')].filter(input => input.value !== '' && !input.disabled).map(input => ({ column: input.columnName, absolute: input.value })) }; }
+  function invalidate() { if ($('trim-values')) Object.assign(savedRules, options()); state.result = null; $('results').hidden = true; $('empty').hidden = false; error(''); }
+  function options() { return { keys: [...document.querySelectorAll('input[name="key"]:checked')].map(input => input.value), ignoreColumns: [...document.querySelectorAll('input[name="ignore"]:checked')].map(input => input.value), trimValues: !!$('trim-values')?.checked, ignoreCase: !!$('ignore-case')?.checked, tolerances: [...document.querySelectorAll('input[name="tolerance"]')].filter(input => input.value !== '' && !input.disabled).map(input => ({ column: input.columnName, absolute: input.value })), columnMapping }; }
+  function effectiveAfter() { return { ...state.after, headers: C.mappedHeaders(state.before, state.after, columnMapping) }; }
+  function renderMapping(open = false) {
+    columnMapping = columnMapping.filter(pair => state.before.headers.includes(pair.before) && state.after.headers.includes(pair.after));
+    const panel = make('details', undefined, 'key-profiles'); panel.id = 'column-mapping'; panel.open = open;
+    panel.append(make('summary', 'Map differently named columns · explicit one-to-one pairs'));
+    panel.append(make('p', 'Unmapped columns retain their own names. A mapping collision blocks comparison so no source column is hidden.', 'muted'));
+    for (const column of state.before.headers) {
+      const label = make('label', undefined, 'choice'); label.append(document.createTextNode('Before ' + column + ' → After'));
+      const select = make('select'); select.mappingColumn = column; select.setAttribute('aria-label', 'After column for ' + column);
+      const unchanged = make('option', state.after.headers.includes(column) ? 'Same name: ' + column : 'Not mapped'); unchanged.value = ''; select.append(unchanged);
+      for (const target of state.after.headers.filter(value => value !== column)) { const option = make('option', target); option.value = target; select.append(option); }
+      select.value = columnMapping.find(pair => pair.before === column)?.after || '';
+      select.addEventListener('change', () => {
+        invalidate(); columnMapping = columnMapping.filter(pair => pair.before !== column);
+        if (select.value) columnMapping.push({ before: column, after: select.value });
+        updateKeys(savedRules.keys, true);
+      });
+      label.append(select); panel.append(label);
+    }
+    $('keys').after(panel);
+  }
   function updateIgnore() {
     $('more-rules').replaceChildren();
     const group = make('div', undefined, 'rule-group'); group.append(make('span', 'Ignore fields', 'muted'));
     const keys = options().keys;
     savedRules.ignoreColumns = savedRules.ignoreColumns.filter(column => !keys.includes(column) && (state.before.headers.includes(column) || state.after.headers.includes(column)));
-    const columns = [...new Set([...state.before.headers, ...state.after.headers])].filter(column => !keys.includes(column));
+    const columns = [...new Set([...state.before.headers, ...effectiveAfter().headers])].filter(column => !keys.includes(column));
     for (const column of columns) {
       const label = make('label', undefined, 'choice'); const input = make('input');
       input.type = 'checkbox'; input.name = 'ignore'; input.value = column; input.checked = savedRules.ignoreColumns.includes(column); input.addEventListener('change', () => { invalidate(); updateIgnore(); });
@@ -1122,25 +1160,30 @@ summary {
     }
     $('more-rules').append(tolerance);
   }
-  function updateKeys(requestedKeys) {
+  function updateKeys(requestedKeys, allowDefault = requestedKeys === undefined) {
+    const mappingOpen = !!$('column-mapping')?.open, profilesOpen = !!$('key-profiles')?.open;
     $('key-profiles')?.remove();
+    $('column-mapping')?.remove();
     $('keys').replaceChildren();
     $('more-rules').replaceChildren();
     $('swap').disabled = !state.before || !state.after;
     if (!state.before || !state.after) { $('compare').disabled = true; return; }
-    const common = state.before.headers.filter(column => state.after.headers.includes(column));
-    const profiles = make('details', undefined, 'key-profiles'); profiles.id = 'key-profiles';
+    renderMapping(mappingOpen);
+    let mapped;
+    try { mapped = effectiveAfter(); }
+    catch (cause) { $('compare').disabled = true; error(cause.message); return; }
+    const common = state.before.headers.filter(column => mapped.headers.includes(column));
+    const profiles = make('details', undefined, 'key-profiles'); profiles.id = 'key-profiles'; profiles.open = profilesOpen;
     profiles.append(make('summary', 'Key column profiles · each column separately'));
     profiles.append(make('p', 'Empty counts include blank or whitespace-only cells. Duplicate row counts include all records in repeated non-empty values. Composite key uniqueness may differ.', 'muted'));
     const profileList = make('div'); profiles.append(profileList); $('keys').after(profiles);
-    paged(profileList, C.keyProfiles(state.before, state.after), item => {
+    paged(profileList, C.keyProfiles(state.before, mapped), item => {
       const row = make('div', undefined, 'field-frequency'); row.append(make('code', item.column));
       for (const side of ['before', 'after']) { const value = item[side]; row.append(make('span', `${side}: ${value.emptyRows} empty · ${value.duplicateGroups} duplicate groups / ${value.duplicateRows} rows · ${value.unique ? 'unique' : 'not unique'}`)); }
       return row;
     }, 'candidate columns');
-    const preferred = requestedKeys;
-    const retained = (preferred || []).filter(column => common.includes(column));
-    const useDefault = requestedKeys === undefined && retained.length === 0;
+    const retained = (requestedKeys || []).filter(column => common.includes(column));
+    const useDefault = allowDefault && retained.length === 0;
     const selected = useDefault ? common.slice(0, 1) : retained;
     const ordered = [...selected, ...common.filter(column => !selected.includes(column))];
     ordered.forEach(column => {
@@ -1217,7 +1260,7 @@ summary {
   }
   $('example').addEventListener('click', () => {
     for (const side of ['before', 'after']) { generation[side]++; $(side + '-file').value = ''; $(side + '-delimiter').value = ','; }
-    fileErrors.before = ''; fileErrors.after = ''; invalidate();
+    fileErrors.before = ''; fileErrors.after = ''; invalidate(); columnMapping = [];
     const before = 'id,item,stock,price\nSKU-001,Desk lamp,24,38.00\nSKU-002,Notebook,120,8.50\nSKU-003,Canvas bag,36,18.00\nSKU-004,Pencil set,60,6.00';
     const after = 'id,item,stock,price\nSKU-001,Desk lamp,18,38.00\nSKU-002,Notebook,120,9.00\nSKU-004,Pencil set,60,6.00\nSKU-005,Ceramic mug,48,16.00';
     loaded('before', C.parseCSV(before), 'inventory-before.csv', before);
@@ -1243,7 +1286,7 @@ summary {
       const table = make('table'); const thead = make('thead'); const headings = make('tr');
       for (const title of ['Field', 'Before', 'After']) { const th = make('th', title); th.scope = 'col'; headings.append(th); }
       thead.append(headings); table.append(thead); const body = make('tbody');
-      for (const field of record.fields) { const row = make('tr'); row.append(make('td', field.column), showCell(field.before, 'old'), showCell(field.after, 'new')); body.append(row); }
+      for (const field of record.fields) { const row = make('tr'); const title = field.beforeColumn && field.afterColumn && field.beforeColumn !== field.afterColumn ? `${field.beforeColumn} ↔ ${field.afterColumn}` : field.column; row.append(make('td', title), showCell(field.before, 'old'), showCell(field.after, 'new')); body.append(row); }
       table.append(body); card.append(table);
     } else if (record.type === 'unresolved') {
       card.append(make('p', record.reason || 'Multiple residual records share this key. Pairing remains unresolved; inspect the original rows below.', 'explanation'));
@@ -1332,6 +1375,7 @@ summary {
     const schema = state.result.schema;
     $('schema').hidden = !(schema.added.length || schema.removed.length || schema.reordered);
     $('schema').textContent = `Column structure · Added: ${schema.added.length ? JSON.stringify(schema.added) : 'none'} · Removed: ${schema.removed.length ? JSON.stringify(schema.removed) : 'none'} · Shared column order changed: ${schema.reordered ? 'yes' : 'no'}. Missing columns differ from empty strings.`;
+    if (columnMapping.length) { $('schema').hidden = false; $('schema').textContent += ' Explicit source mappings: ' + JSON.stringify(columnMapping); }
     if (state.result.diagnostics.length) {
       const panel = make('details', undefined, 'diagnostic');
       panel.append(make('summary', `${state.result.diagnostics.length} key diagnostics · exact original values in compared fields cancel first; ambiguous rows stay unresolved`));
@@ -1358,7 +1402,26 @@ summary {
   }
   $('compare').addEventListener('click', run);
   $('swap').addEventListener('click', () => {
-    const selectedKeys = options().keys; invalidate();
+    const rules = options();
+    const rename = column => columnMapping.find(pair => pair.before === column)?.after || column;
+    const reversed = {
+      ...rules,
+      keys: rules.keys.map(rename),
+      ignoreColumns: rules.ignoreColumns.map(rename),
+      tolerances: rules.tolerances.map(item => ({ column: rename(item.column), absolute: item.absolute })),
+      columnMapping: columnMapping.map(pair => ({ before: pair.after, after: pair.before }))
+    };
+    try {
+      C.mappedHeaders(state.before, state.after, columnMapping);
+      C.mappedHeaders(state.after, state.before, reversed.columnMapping);
+      if (reversed.keys.length) C.compare({ ...state.after, rows: [] }, { ...state.before, rows: [] }, reversed);
+    } catch (cause) {
+      error('Cannot swap sources: ' + cause.message);
+      return;
+    }
+    invalidate();
+    Object.assign(savedRules, reversed);
+    columnMapping = reversed.columnMapping;
     [state.before, state.after] = [state.after, state.before];
     [originals.before, originals.after] = [originals.after, originals.before];
     [names.before, names.after] = [names.after, names.before];
@@ -1371,7 +1434,7 @@ summary {
       $(side + '-file').value = '';
       displaySource(side);
     }
-    updateKeys(selectedKeys);
+    updateKeys(reversed.keys);
   });
 })();
 </script>

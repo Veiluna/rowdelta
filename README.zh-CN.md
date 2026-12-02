@@ -1,8 +1,8 @@
-# RowDelta v1.7.0
+# RowDelta v1.8.0
 
 本地 CSV 比较工具：先抵消相同副本，对无法确定配对的重复键展示证据。
 
-[English](README.md) · [下载 rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v1.7.0/rowdelta.html) · [版本说明](https://github.com/Veiluna/rowdelta/releases/tag/v1.7.0) · [MIT 许可证](LICENSE)
+[English](README.md) · [下载 rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v1.8.0/rowdelta.html) · [版本说明](https://github.com/Veiluna/rowdelta/releases/tag/v1.8.0) · [MIT 许可证](LICENSE)
 
 ![RowDelta 重复键对账界面](docs/preview.png)
 
@@ -33,7 +33,7 @@
 
 两份文件的第 6、7 行是 D400 冲突证据，第 8 行为空键（行号包含表头）。这些都是虚构的库存记录。
 
-## v1.7.0 的功能
+## v1.8.0 的功能
 
 - **按单列键比较两份 CSV**：选择一个键列，查看新增、移除和修改记录，以及逐字段差异。
 - **先按参与比较字段原值精确抵消副本**：重复键组先按参与比较字段的原值精确抵消副本；两侧各剩一条时配对。两侧仍有记录且无法确定对应关系时，展示冲突证据与源行；同时诊断空键。
@@ -56,9 +56,9 @@
 
 ## 下载与源码
 
-- [v1.7.0 独立 HTML](https://github.com/Veiluna/rowdelta/releases/download/v1.7.0/rowdelta.html)
-- [发布页及附件](https://github.com/Veiluna/rowdelta/releases/tag/v1.7.0)
-- [v1.7.0 对应源码](https://github.com/Veiluna/rowdelta/tree/v1.7.0)
+- [v1.8.0 独立 HTML](https://github.com/Veiluna/rowdelta/releases/download/v1.8.0/rowdelta.html)
+- [发布页及附件](https://github.com/Veiluna/rowdelta/releases/tag/v1.8.0)
+- [v1.8.0 对应源码](https://github.com/Veiluna/rowdelta/tree/v1.8.0)
 
 发布附件名为 `rowdelta.html`，源码入口为 `index.html`。以上均为本地使用方式，无需在线演示站点。
 
@@ -99,5 +99,9 @@ Full JSON does not store the raw search phrase; its scope records only whether s
 ## v1.7.0
 
 可为参与比较的非键列设置数值绝对容差，以精确十进制判定边界并保留原文；空值、非数值、键及歧义重复配对不受影响。接受十进制或科学记数法，最多1024字符、指数绝对值最多1000；空白仍遵循可选裁剪规则。
+
+## v1.8.0
+
+支持显式一对一映射两侧异名列（包括键列）；未映射名称保持独立，碰撞会阻止比较。JSON 保留原表头与原值，CSV 标识前后来源列；renamed 示例映射 id→account、price→cost。互换时反转映射及适用规则。若反向映射冲突，两侧来源、规则、草稿和当前结果均会保留。
 
 数值示例：载入 [tolerance-before.csv](examples/tolerance-before.csv) 和 [tolerance-after.csv](examples/tolerance-after.csv)，选择 `id` 为键，把 `amount` 绝对容差设为 `0.1`；`01` 在该规则下不变，`02` 仍有修改。
