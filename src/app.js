@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const state = { before: null, after: null, result: null };
   const fileErrors = { before: '', after: '' };
-  const savedRules = { ignoreColumns: [], trimValues: false, ignoreCase: false };
+  const savedRules = { ignoreColumns: [], trimValues: false, ignoreCase: false, tolerances: [] };
   let comparisonError = '';
   const generation = { before: 0, after: 0 };
   const originals = { before: null, after: null };
@@ -22,7 +22,7 @@
   }
   function error(message) { comparisonError = message; showErrors(); }
   function invalidate() { if (state.before && state.after) Object.assign(savedRules, options()); state.result = null; $('results').hidden = true; $('empty').hidden = false; error(''); }
-  function options() { return { keys: [...document.querySelectorAll('input[name="key"]:checked')].map(input => input.value), ignoreColumns: [...document.querySelectorAll('input[name="ignore"]:checked')].map(input => input.value), trimValues: !!$('trim-values')?.checked, ignoreCase: !!$('ignore-case')?.checked }; }
+  function options() { return { keys: [...document.querySelectorAll('input[name="key"]:checked')].map(input => input.value), ignoreColumns: [...document.querySelectorAll('input[name="ignore"]:checked')].map(input => input.value), trimValues: !!$('trim-values')?.checked, ignoreCase: !!$('ignore-case')?.checked, tolerances: [...document.querySelectorAll('input[name="tolerance"]')].filter(input => input.value !== '' && !input.disabled).map(input => ({ column: input.columnName, absolute: input.value })) }; }
   function updateIgnore() {
     $('more-rules').replaceChildren();
     const group = make('div', undefined, 'rule-group'); group.append(make('span', 'Ignore fields', 'muted'));
@@ -31,7 +31,7 @@
     const columns = [...new Set([...state.before.headers, ...state.after.headers])].filter(column => !keys.includes(column));
     for (const column of columns) {
       const label = make('label', undefined, 'choice'); const input = make('input');
-      input.type = 'checkbox'; input.name = 'ignore'; input.value = column; input.checked = savedRules.ignoreColumns.includes(column); input.addEventListener('change', invalidate);
+      input.type = 'checkbox'; input.name = 'ignore'; input.value = column; input.checked = savedRules.ignoreColumns.includes(column); input.addEventListener('change', () => { invalidate(); updateIgnore(); });
       label.append(input, document.createTextNode(column)); group.append(label);
     }
     $('more-rules').append(group);
@@ -43,6 +43,16 @@
     }
     normalization.append(make('span', 'Non-key values only · original text is retained', 'muted'));
     $('more-rules').append(normalization);
+    const tolerance = make('details'); tolerance.append(make('summary', 'Numeric absolute tolerances · optional'));
+    tolerance.append(make('p', 'Only strict decimal or scientific-notation values participate. Keys, blanks and non-numeric text stay exact. Leave a field empty to disable its tolerance.', 'muted'));
+    for (const column of columns.filter(value => !savedRules.ignoreColumns.includes(value))) {
+      const label = make('label', undefined, 'choice'); label.append(document.createTextNode(column));
+      const input = make('input'); input.type = 'text'; input.name = 'tolerance'; input.columnName = column; input.placeholder = 'e.g. 0.01';
+      input.value = savedRules.tolerances.find(item => item.column === column)?.absolute || '';
+      input.setAttribute('aria-label', 'Absolute tolerance for ' + column); input.addEventListener('input', invalidate);
+      label.append(input); tolerance.append(label);
+    }
+    $('more-rules').append(tolerance);
   }
   function updateKeys(requestedKeys) {
     $('key-profiles')?.remove();

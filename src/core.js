@@ -52,6 +52,15 @@
     if (ignoreColumns.some(column => keys.includes(column))) throw new Error('Key columns cannot be ignored.');
     if (ignoreColumns.some(column => !before.headers.includes(column) && !after.headers.includes(column))) throw new Error('Unknown ignored column.');
     const columns = [...new Set([...before.headers, ...after.headers])].filter(column => !ignoreColumns.includes(column));
+    const tolerances = options.tolerances || [];
+    const toleranceMap = new Map();
+    for (const tolerance of tolerances) {
+      if (keys.includes(tolerance.column)) throw new Error('Key columns cannot use numeric tolerance.');
+      if (!columns.includes(tolerance.column) || toleranceMap.has(tolerance.column)) throw new Error('Tolerance columns must participate and be unique.');
+      const absolute = decimal(String(tolerance.absolute));
+      if (!absolute || absolute.coefficient < 0n) throw new Error('Absolute tolerance must be a non-negative decimal.');
+      toleranceMap.set(tolerance.column, absolute);
+    }
     const schema = {
       before: before.headers, after: after.headers,
       added: after.headers.filter(column => !before.headers.includes(column)),
@@ -69,7 +78,17 @@
       return value;
     }
     function equal(a, b, column) {
-      return a.present === b.present && (!a.present || (keys.includes(column) ? a.value === b.value : normalize(a.value) === normalize(b.value)));
+      if (a.present !== b.present) return false;
+      if (!a.present) return true;
+      if (keys.includes(column)) return a.value === b.value;
+      const left = normalize(a.value), right = normalize(b.value);
+      if (left === right) return true;
+      const tolerance = toleranceMap.get(column);
+      if (!tolerance) return false;
+      const x = decimal(left), y = decimal(right); if (!x || !y) return false;
+      const scale = Math.max(x.scale, y.scale, tolerance.scale);
+      const difference = x.coefficient * 10n ** BigInt(scale - x.scale) - y.coefficient * 10n ** BigInt(scale - y.scale);
+      return (difference < 0n ? -difference : difference) <= tolerance.coefficient * 10n ** BigInt(scale - tolerance.scale);
     }
     function group(data, side) {
       const groups = new Map();
@@ -123,7 +142,7 @@
     }
     const counts = { added: 0, removed: 0, changed: 0, unchanged: 0, unresolved: 0 };
     for (const record of records) counts[record.type]++;
-    return { rules: { keys, ignoreColumns, trimValues: !!options.trimValues, ignoreCase: !!options.ignoreCase, keyNormalization: 'none', duplicateMatching: 'raw-compared-fields' }, schema, sources: { before: { name: before.name ?? null, rows: before.rows.length, delimiter: before.delimiter }, after: { name: after.name ?? null, rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
+    return { rules: { keys, ignoreColumns, tolerances: tolerances.map(item => ({ column: item.column, absolute: String(item.absolute) })), trimValues: !!options.trimValues, ignoreCase: !!options.ignoreCase, keyNormalization: 'none', duplicateMatching: 'raw-compared-fields' }, schema, sources: { before: { name: before.name ?? null, rows: before.rows.length, delimiter: before.delimiter }, after: { name: after.name ?? null, rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
   }
   function filterRecords(result, filter = {}) {
     const type = filter.type || 'differences';
@@ -166,7 +185,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.6.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.7.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -204,6 +223,14 @@
       for (const field of record.fields) { const entry = summary.get(field.column); entry[record.type]++; entry.total++; }
     }
     return [...summary.values()].sort((a, b) => b.total - a.total);
+  }
+  function decimal(text) {
+    if (text.length > 1024 || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text)) return null;
+    const [mantissa, exponent = '0'] = text.toLowerCase().split('e');
+    if (Math.abs(Number(exponent)) > 1000) return null;
+    const parts = mantissa.replace(/^[+-]/, '').split('.');
+    const coefficient = BigInt(parts.join('')) * (mantissa.startsWith('-') ? -1n : 1n);
+    return { coefficient, scale: (parts[1]?.length || 0) - Number(exponent) };
   }
   function keyProfiles(before, after) {
     function profile(data, column) {

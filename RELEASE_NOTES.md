@@ -1,8 +1,8 @@
-# RowDelta v1.6.0
+# RowDelta v1.7.0
 
-Candidate key profiles show empty-key rows, duplicate non-empty value groups, rows in those groups, and uniqueness separately for before and after. Counts describe each column individually; selecting a composite key can change uniqueness.
+Set an absolute numeric tolerance per participating non-key column. Decimal comparisons are exact at the boundary and retain original text. Blanks, non-numeric values, keys and ambiguous duplicate matching are unaffected. Numeric syntax is decimal/scientific notation, at most 1024 characters and exponent magnitude 1000; whitespace follows the opt-in trim rule.
 
-候选键列概况分别展示两侧空键行数、非空重复值组数、组内行数及唯一性；统计针对单列，选择复合键后的唯一性可能不同。
+可为参与比较的非键列设置数值绝对容差，以精确十进制判定边界并保留原文；空值、非数值、键及歧义重复配对不受影响。接受十进制或科学记数法，最多1024字符、指数绝对值最多1000；空白仍遵循可选裁剪规则。
 
 Includes the capabilities and reviewed fixes from the preceding version. / 包含上一版功能及已评审修正。
 
