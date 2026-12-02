@@ -759,7 +759,7 @@ summary {
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v0.8.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v0.9.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
 <section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
 <section class="input-grid" aria-label="Source files">
 <label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
@@ -770,6 +770,7 @@ summary {
 <p id="error" class="error" role="alert" hidden></p>
 <section id="results" hidden aria-label="Comparison results"><div class="result-heading"><div><h2>Comparison results</h2></div><div id="exports"></div></div><div id="counts" class="counts"></div><div id="schema" class="schema" hidden></div><div id="diagnostics"></div><div id="filters" class="filters"></div><p id="visible-count" class="muted" aria-live="polite"></p><div id="records"></div></section>
 <section id="empty" class="empty"><h2>Choose two files to begin</h2><p>Use Browse file above, or try the sample to explore a completed comparison.</p><div class="assurances"><span>✓ Values stay as text</span><span>✓ Source lines included</span><span>✓ Works without internet</span></div></section>
+<p class="muted">CSV exports all filter-matching entries across every page. Unresolved entries include all original source fields, including ignored columns, without pairing rows. CSV exports only filter-matching entries. Formula-like cells are prefixed with an apostrophe for spreadsheet safety; original values stay unchanged in the comparison.</p>
 <footer><span>RowDelta · Offline CSV comparison</span><span>Local files · UTF-8 · No telemetry</span></footer>
 </main><script>'use strict';
 (function (root) {
@@ -907,7 +908,36 @@ summary {
       return matchesType && (!query || values.some(value => value.toLowerCase().includes(query)));
     });
   }
-  const api = { parseCSV, compare, filterRecords };
+  function exportCSV(result, filter = {}) {
+    const rows = [['type', 'key', 'field', 'before_present', 'before', 'after_present', 'after', 'before_record', 'before_line', 'after_record', 'after_line', 'note']];
+    function output(record, field, beforeRow, afterRow, note = '') {
+      rows.push([record.type, JSON.stringify(record.key), field.column, String(field.before.present), field.before.value ?? '', String(field.after.present), field.after.value ?? '', beforeRow?.record ?? '', beforeRow?.line ?? '', afterRow?.record ?? '', afterRow?.line ?? '', note]);
+    }
+    for (const record of filterRecords(result, filter)) {
+      if (record.type === 'unresolved') {
+        for (const side of ['before', 'after']) for (const row of record[side]) {
+          result.schema[side].forEach((column, index) => output(record, { column, before: side === 'before' ? { present: true, value: row.values[index] } : { present: false }, after: side === 'after' ? { present: true, value: row.values[index] } : { present: false } }, side === 'before' ? row : undefined, side === 'after' ? row : undefined, 'Unresolved identity; all original source fields are included, even ignored fields; rows are not paired.'));
+        }
+      } else {
+        const fields = record.fields.length ? record.fields : [...new Set([...result.schema.before, ...result.schema.after])].filter(column => !result.rules.ignoreColumns.includes(column)).map(column => {
+          const field = { column };
+          for (const side of ['before', 'after']) {
+            const index = result.schema[side].indexOf(column);
+            field[side] = index < 0 || !record[side].length ? { present: false } : { present: true, value: record[side][0].values[index] };
+          }
+          return field;
+        });
+        for (const field of fields) output(record, field, record.before[0], record.after[0]);
+      }
+    }
+    function escape(value) {
+      let text = String(value);
+      if (/^[\s\uFEFF]*[=+@-]|^[\t\r\n]/u.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
+    return '\uFEFF' + rows.map(row => row.map(escape).join(',')).join('\r\n') + '\r\n';
+  }
+  const api = { parseCSV, compare, filterRecords, exportCSV };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -1100,6 +1130,17 @@ summary {
     type.addEventListener('change', renderRecords); query.addEventListener('input', renderRecords);
     $('filters').append(type, query);
   }
+  function download(text, filename, mime) {
+    const url = URL.createObjectURL(new Blob([text], { type: mime }));
+    const link = make('a'); link.href = url; link.download = filename; document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function setupExports() {
+    $('exports').replaceChildren();
+    const button = make('button', 'Export visible CSV ↓', 'secondary');
+    button.addEventListener('click', () => download(C.exportCSV(state.result, currentFilter()), 'rowdelta-visible.csv', 'text/csv;charset=utf-8'));
+    $('exports').append(button);
+  }
   function render() {
     $('results').hidden = false; $('empty').hidden = true;
     $('counts').replaceChildren();
@@ -1117,7 +1158,7 @@ summary {
       paged(entries, state.result.diagnostics, entry => make('p', `${entry.side} · ${entry.kind} · ${JSON.stringify(entry.key)} · ${lineText(entry.rows)}`), 'key diagnostics');
       $('diagnostics').append(panel);
     }
-    setupFilters(); renderRecords();
+    setupFilters(); setupExports(); renderRecords();
   }
   function run() {
     error('');

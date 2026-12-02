@@ -118,3 +118,33 @@ test('each source can use its own explicit delimiter', () => {
   assert.equal(csv('id\tv\n1\t"x\ty"', '\t').rows[0].values[1], 'x\ty');
   assert.throws(() => csv('id|v\n1|a', '|'), /delimiter/i);
 });
+test('CSV report exports visible fields with explicit presence and source evidence', () => {
+  const result = compare('id,v\n1,old\n2,remove', 'id,v,new\n1,"a,""b""\nline",\n3,new,');
+  const report = csv(C.exportCSV(result, { type: 'changed' }));
+  const rows = report.rows.map(row => Object.fromEntries(report.headers.map((h, index) => [h, row.values[index]])));
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].after, 'a,"b"\nline');
+  assert.equal(rows[0].before_line, '2');
+  assert.equal(rows[1].before_present, 'false');
+  assert.equal(rows[1].after_present, 'true');
+  assert.equal(rows[1].after, '');
+  assert.equal(csv(C.exportCSV(result, { query: 'impossible' })).rows.length, 0);
+});
+test('spreadsheet formula-like CSV cells are escaped and unresolved rows stay unpaired', () => {
+  const result = compare('id,v\nk,=1+1\nk,@cmd', 'id,v\nk,+1\nk, -2');
+  const report = csv(C.exportCSV(result));
+  const values = report.rows.map(row => row.values);
+  assert.ok(values.some(row => row.includes("'=1+1")));
+  assert.ok(values.some(row => row.includes("' -2")));
+  const beforeIndex = report.headers.indexOf('before_present');
+  const afterIndex = report.headers.indexOf('after_present');
+  assert.ok(values.every(row => !(row[beforeIndex] === 'true' && row[afterIndex] === 'true')));
+  assert.equal(result.records[0].before[0].values[1], '=1+1');
+});
+
+test('unresolved CSV explicitly discloses inclusion of ignored source fields', () => {
+  const result = compare('id,v,memo\nk,a,SECRET1\nk,b,SECRET2', 'id,v,memo\nk,c,SECRET3\nk,d,SECRET4', { ignoreColumns: ['memo'] });
+  const report = csv(C.exportCSV(result));
+  assert.ok(report.rows.some(row => row.values.includes('SECRET1')));
+  assert.ok(report.rows.every(row => row.values.some(value => value.includes('even ignored fields'))));
+});

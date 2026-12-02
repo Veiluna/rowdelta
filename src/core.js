@@ -134,7 +134,36 @@
       return matchesType && (!query || values.some(value => value.toLowerCase().includes(query)));
     });
   }
-  const api = { parseCSV, compare, filterRecords };
+  function exportCSV(result, filter = {}) {
+    const rows = [['type', 'key', 'field', 'before_present', 'before', 'after_present', 'after', 'before_record', 'before_line', 'after_record', 'after_line', 'note']];
+    function output(record, field, beforeRow, afterRow, note = '') {
+      rows.push([record.type, JSON.stringify(record.key), field.column, String(field.before.present), field.before.value ?? '', String(field.after.present), field.after.value ?? '', beforeRow?.record ?? '', beforeRow?.line ?? '', afterRow?.record ?? '', afterRow?.line ?? '', note]);
+    }
+    for (const record of filterRecords(result, filter)) {
+      if (record.type === 'unresolved') {
+        for (const side of ['before', 'after']) for (const row of record[side]) {
+          result.schema[side].forEach((column, index) => output(record, { column, before: side === 'before' ? { present: true, value: row.values[index] } : { present: false }, after: side === 'after' ? { present: true, value: row.values[index] } : { present: false } }, side === 'before' ? row : undefined, side === 'after' ? row : undefined, 'Unresolved identity; all original source fields are included, even ignored fields; rows are not paired.'));
+        }
+      } else {
+        const fields = record.fields.length ? record.fields : [...new Set([...result.schema.before, ...result.schema.after])].filter(column => !result.rules.ignoreColumns.includes(column)).map(column => {
+          const field = { column };
+          for (const side of ['before', 'after']) {
+            const index = result.schema[side].indexOf(column);
+            field[side] = index < 0 || !record[side].length ? { present: false } : { present: true, value: record[side][0].values[index] };
+          }
+          return field;
+        });
+        for (const field of fields) output(record, field, record.before[0], record.after[0]);
+      }
+    }
+    function escape(value) {
+      let text = String(value);
+      if (/^[\s\uFEFF]*[=+@-]|^[\t\r\n]/u.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
+    return '\uFEFF' + rows.map(row => row.map(escape).join(',')).join('\r\n') + '\r\n';
+  }
+  const api = { parseCSV, compare, filterRecords, exportCSV };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

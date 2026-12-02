@@ -1,8 +1,8 @@
-# RowDelta v0.8.0
+# RowDelta v0.9.0
 
 本地 CSV 比较工具：先抵消相同副本，对无法确定配对的重复键展示证据。
 
-[English](README.md) · [下载 rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v0.8.0/rowdelta.html) · [版本说明](https://github.com/Veiluna/rowdelta/releases/tag/v0.8.0) · [MIT 许可证](LICENSE)
+[English](README.md) · [下载 rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v0.9.0/rowdelta.html) · [版本说明](https://github.com/Veiluna/rowdelta/releases/tag/v0.9.0) · [MIT 许可证](LICENSE)
 
 
 ## 一分钟上手
@@ -31,7 +31,7 @@
 
 两份文件的第 6、7 行是 D400 冲突证据，第 8 行为空键（行号包含表头）。这些都是虚构的库存记录。
 
-## v0.8.0 的功能
+## v0.9.0 的功能
 
 - **按单列键比较两份 CSV**：选择一个键列，查看新增、移除和修改记录，以及逐字段差异。
 - **先按参与比较字段原值精确抵消副本**：重复键组先按参与比较字段的原值精确抵消副本；两侧各剩一条时配对。两侧仍有记录且无法确定对应关系时，展示冲突证据与源行；同时诊断空键。
@@ -41,10 +41,11 @@
 - **结构变化与列顺序**：查看新增及移除的字段，并检测共同列的顺序变化。
 - **搜索与类型过滤**：搜索比较结果，并按结果类型过滤，缩小核查范围。
 - **两侧独立分隔符**：为两份输入文件分别选择逗号、分号或 Tab 分隔符。
+- **导出当前筛选 CSV**：将当前筛选结果导出为 CSV，并对可能被电子表格识别为公式的文本进行保护。导出文本可能带有保护前缀，适合作为核查材料。
 
 ## 隐私
 
-独立应用在浏览器中读取你选择的文件，没有上传文件的步骤。下载 HTML 后可以在本地使用，无需托管服务。输入文件如含隐私数据，请妥善保管本地副本。
+独立应用在浏览器中读取你选择的文件，没有上传文件的步骤。下载 HTML 后可以在本地使用，无需托管服务。导出报告可能包含输入数据，请按其实际内容决定是否分享。
 
 ## 适用边界
 
@@ -52,9 +53,9 @@
 
 ## 下载与源码
 
-- [v0.8.0 独立 HTML](https://github.com/Veiluna/rowdelta/releases/download/v0.8.0/rowdelta.html)
-- [发布页及附件](https://github.com/Veiluna/rowdelta/releases/tag/v0.8.0)
-- [v0.8.0 对应源码](https://github.com/Veiluna/rowdelta/tree/v0.8.0)
+- [v0.9.0 独立 HTML](https://github.com/Veiluna/rowdelta/releases/download/v0.9.0/rowdelta.html)
+- [发布页及附件](https://github.com/Veiluna/rowdelta/releases/tag/v0.9.0)
+- [v0.9.0 对应源码](https://github.com/Veiluna/rowdelta/tree/v0.9.0)
 
 发布附件名为 `rowdelta.html`，源码入口为 `index.html`。以上均为本地使用方式，无需在线演示站点。
 
@@ -63,3 +64,5 @@
 ## 评审修正
 
 文件错误分别归属于两侧来源。改键保留仍适用的忽略及归一化设置，新增键列不能继续被忽略。结果、未决源记录和诊断均按每页 100 条分页，可用上一页、下一页及页码跳转；筛选与 CSV 导出覆盖全部匹配条目，不局限当前页。重复副本按参与比较字段原值精确抵消，忽略列不参与抵消。
+
+Unresolved CSV entries include every original source field, including ignored columns, as unpaired evidence. / 未决 CSV 条目包含所有原始源字段（包括忽略列），仅作为未配对证据。

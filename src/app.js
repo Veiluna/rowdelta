@@ -187,6 +187,17 @@
     type.addEventListener('change', renderRecords); query.addEventListener('input', renderRecords);
     $('filters').append(type, query);
   }
+  function download(text, filename, mime) {
+    const url = URL.createObjectURL(new Blob([text], { type: mime }));
+    const link = make('a'); link.href = url; link.download = filename; document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function setupExports() {
+    $('exports').replaceChildren();
+    const button = make('button', 'Export visible CSV ↓', 'secondary');
+    button.addEventListener('click', () => download(C.exportCSV(state.result, currentFilter()), 'rowdelta-visible.csv', 'text/csv;charset=utf-8'));
+    $('exports').append(button);
+  }
   function render() {
     $('results').hidden = false; $('empty').hidden = true;
     $('counts').replaceChildren();
@@ -204,7 +215,7 @@
       paged(entries, state.result.diagnostics, entry => make('p', `${entry.side} · ${entry.kind} · ${JSON.stringify(entry.key)} · ${lineText(entry.rows)}`), 'key diagnostics');
       $('diagnostics').append(panel);
     }
-    setupFilters(); renderRecords();
+    setupFilters(); setupExports(); renderRecords();
   }
   function run() {
     error('');
