@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>RowDelta — Compare CSV files</title>
+<style><!-- STYLE --></style>
+</head>
+<body>
+<main>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v<!-- VERSION --></span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
+<section class="input-grid" aria-label="Source files">
+<label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
+<div class="flow" aria-hidden="true">→</div>
+<label class="file-card after"><span class="file-top"><span class="tag">AFTER</span></span><strong id="after-name">Choose your revision</strong><span class="file-hint" id="after-hint">Select a UTF-8 CSV file</span><input id="after-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
+</section>
+<section class="rules-panel"><div class="rule-title"><div><h2>Match by identity</h2><p id="key-help">Pick a unique column shared by both files.</p></div></div><div class="key-list" id="keys"></div><div id="more-rules"></div><button id="compare" class="primary" disabled>Compare files <span aria-hidden="true">→</span></button></section>
+<p id="error" class="error" role="alert" hidden></p>
+<section id="results" hidden aria-label="Comparison results"><div class="result-heading"><div><h2>Comparison results</h2></div><div id="exports"></div></div><div id="counts" class="counts"></div><div id="schema" class="schema" hidden></div><div id="diagnostics"></div><div id="filters" class="filters"></div><p id="visible-count" class="muted" aria-live="polite"></p><div id="records"></div></section>
+<section id="empty" class="empty"><h2>Choose two files to begin</h2><p>Use Browse file above, or try the sample to explore a completed comparison.</p><div class="assurances"><span>✓ Values stay as text</span><span>✓ Source lines included</span><span>✓ Works without internet</span></div></section>
+<footer><span>RowDelta · Offline CSV comparison</span><span>Local files · UTF-8 · No telemetry</span></footer>
+</main><script><!-- CORE --></script><script><!-- APP --></script>
+</body></html>

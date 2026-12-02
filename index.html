@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>RowDelta — Compare CSV files</title>
+<style>:root {
+  color-scheme: light;
+  --ink: #233e35;
+  --muted: #66746c;
+  --green: #1b5943;
+  --paper: #f6f7f2;
+  --line: #d8dfd5;
+  --orange: #be5c3c;
+  font-family: Arial,Helvetica,sans-serif;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+main {
+  max-width: 1140px;
+  margin: auto;
+  padding: 0 42px;
+}
+
+button,input,select {
+  font: inherit;
+}
+
+button,a,input,select,summary {
+  outline-offset: 5px;
+}
+
+button {
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+a {
+  color: inherit;
+}
+
+.masthead {
+  height: 94px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -.7px;
+}
+
+.logo {
+  width: 34px;
+  height: 34px;
+  background: var(--ink);
+  color: white;
+  border-radius: 7px;
+  font-family: Georgia,serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.logo span {
+  font-size: 16px;
+  color: #c4da8f;
+}
+
+.version {
+  font: 10px monospace;
+  letter-spacing: 0;
+  background: #e8ede3;
+  padding: 5px 7px;
+  border-radius: 3px;
+  margin-left: 6px;
+  color: var(--muted);
+}
+
+.privacy {
+  font: 10px monospace;
+  letter-spacing: 1px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #619d54;
+}
+
+.intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 54px 0 32px;
+  gap: 20px;
+}
+
+.eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+
+h1 {
+  font-size: clamp(36px,5vw,58px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -2.4px;
+  margin: 0 0 20px;
+}
+
+h1 em {
+  font-family: Georgia,serif;
+  font-weight: 400;
+  color: var(--green);
+}
+
+.lede {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 0;
+}
+
+.secondary {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.secondary span {
+  margin-left: 18px;
+}
+
+.input-grid {
+  display: grid;
+  grid-template-columns: 1fr 32px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.file-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 24px;
+  position: relative;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.file-card:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+.file-card:hover {
+  border-color: #93a98e;
+}
+
+.file-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.step {
+  font: 11px monospace;
+  color: #849184;
+}
+
+.tag {
+  font: 10px monospace;
+  letter-spacing: 1px;
+  border: 1px solid var(--line);
+  padding: 4px 6px;
+  border-radius: 3px;
+}
+
+.file-card strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.file-hint {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin: 9px 0 24px;
+}
+
+.file-card input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.browse {
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+}
+
+.browse span {
+  font-size: 18px;
+}
+
+.flow {
+  text-align: center;
+  color: #95a290;
+}
+
+.after {
+  background: #f0f4eb;
+}
+
+.rules-panel {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 22px 24px;
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  background: #eef1e8;
+}
+
+.rule-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.rule-title .step {
+  padding-top: 3px;
+}
+
+h2 {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -.4px;
+  margin: 0;
+}
+
+.rule-title h2 {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+.rule-title p {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 7px 0 0;
+}
+
+.key-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+input {
+  accent-color: var(--green);
+}
+
+.primary {
+  background: var(--green);
+  color: #fff;
+  padding: 13px 18px;
+  border: 0;
+  white-space: nowrap;
+}
+
+.primary span {
+  margin-left: 18px;
+}
+
+#more-rules:empty {
+  display: none;
+}
+
+#more-rules {
+  flex-basis: 100%;
+  order: 2;
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.error {
+  border: 1px solid #ddb59e;
+  border-radius: 7px;
+  background: #fff1e8;
+  color: #853e23;
+  padding: 15px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.empty {
+  text-align: center;
+  padding: 44px 20px 46px;
+}
+
+.empty-mark {
+  font: 38px Georgia,serif;
+  color: #a8b8a0;
+  margin-bottom: 16px;
+}
+
+.empty h2 {
+  font: 22px Georgia,serif;
+}
+
+.empty p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.assurances {
+  margin: 23px 0 0;
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 24px 0 30px;
+  font-size: 10px;
+  color: var(--muted);
+  gap: 15px;
+}
+
+footer span span {
+  margin: 0 8px;
+  color: #a8b8a0;
+}
+
+.result-heading {
+  margin: 40px 0 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.result-heading h2 {
+  font: 30px Georgia,serif;
+}
+
+.result-heading .eyebrow {
+  margin-bottom: 9px;
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: white;
+}
+
+.metric {
+  padding: 18px;
+  border-right: 1px solid var(--line);
+}
+
+.metric:last-child {
+  border: 0;
+}
+
+.metric strong {
+  display: block;
+  font-size: 28px;
+  font-weight: 400;
+  margin-bottom: 6px;
+}
+
+.metric span {
+  text-transform: capitalize;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.muted {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.record {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 12px 0;
+  background: white;
+  overflow: hidden;
+}
+
+.record-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--line);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.identity code {
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  padding: 5px 7px;
+  border-radius: 4px;
+  background: #eef0e9;
+  white-space: nowrap;
+}
+
+.badge.changed {
+  background: #fff0d2;
+  color: #83591c;
+}
+
+.badge.added {
+  background: #e1efe6;
+  color: #286346;
+}
+
+.badge.removed {
+  background: #fbe5de;
+  color: #9e4730;
+}
+
+.badge.unresolved {
+  background: #efe3f5;
+  color: #78478d;
+}
+
+.source-lines {
+  font: 10px monospace;
+  color: var(--muted);
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+  table-layout: fixed;
+}
+
+th {
+  text-align: left;
+  font-size: 10px;
+  letter-spacing: .5px;
+  font-weight: 500;
+  color: var(--muted);
+  background: #fbfcf8;
+}
+
+th,td {
+  padding: 12px 18px;
+  border-bottom: 1px solid #edf0e9;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+th:first-child {
+  width: 24%;
+}
+
+tr:last-child td {
+  border-bottom: 0;
+}
+
+td.old {
+  background: #fff9f5;
+}
+
+td.new {
+  background: #f5faf3;
+}
+
+.missing,.blank {
+  font-style: italic;
+  color: #899184;
+  font-size: 11px;
+}
+
+.diagnostic,.schema {
+  background: #f0e9f4;
+  border: 1px solid #ddd0e5;
+  padding: 15px 18px;
+  border-radius: 6px;
+  font-size: 12px;
+  margin-top: 16px;
+  line-height: 1.6;
+}
+
+.schema {
+  background: #edf2e8;
+  border-color: var(--line);
+}
+
+.filters {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.filters input,.filters select,select.delimiter {
+  padding: 10px 12px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  min-width: 0;
+}
+
+.filters input {
+  flex: 1;
+}
+
+#exports {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.raw {
+  margin: 0;
+  padding: 12px 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 11px monospace;
+}
+
+.raw-title {
+  padding: 12px 18px 0;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+details {
+  font-size: 12px;
+}
+
+summary {
+  cursor: pointer;
+}
+
+.rule-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.delimiter-wrap {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 11px;
+  margin-top: 12px;
+}
+
+.delimiter {
+  padding: 5px!important;
+}
+
+.explanation {
+  font-size: 12px;
+  line-height: 1.6;
+  padding: 10px 18px;
+  color: var(--muted);
+}
+
+@media(max-width:680px) {
+  main {
+    padding: 0 20px;
+  }
+
+  .masthead {
+    height: 76px;
+  }
+
+  .privacy {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+
+  .version {
+    display: none;
+  }
+
+  .intro {
+    padding-top: 36px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .input-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .flow {
+    transform: rotate(90deg);
+  }
+
+  .file-card {
+    padding: 20px;
+  }
+
+  .file-top {
+    margin-bottom: 16px;
+  }
+
+  .file-hint {
+    margin-bottom: 16px;
+  }
+
+  .rules-panel {
+    padding: 20px;
+    gap: 16px;
+  }
+
+  .rule-title {
+    width: 100%;
+  }
+
+  .primary {
+    width: 100%;
+  }
+
+  .assurances {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .counts {
+    grid-template-columns: repeat(3,1fr);
+  }
+
+  .metric {
+    padding: 12px;
+  }
+
+  .metric strong {
+    font-size: 24px;
+  }
+
+  .result-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .filters {
+    flex-wrap: wrap;
+  }
+
+  .filters input {
+    flex-basis: 100%;
+  }
+
+  th,td {
+    padding: 10px;
+  }
+
+  footer {
+    flex-direction: column;
+  }
+
+  .source-lines {
+    line-height: 1.6;
+  }
+
+  .identity {
+    flex-wrap: wrap;
+  }
+
+}
+</style>
+</head>
+<body>
+<main>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v0.1.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
+<section class="input-grid" aria-label="Source files">
+<label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
+<div class="flow" aria-hidden="true">→</div>
+<label class="file-card after"><span class="file-top"><span class="tag">AFTER</span></span><strong id="after-name">Choose your revision</strong><span class="file-hint" id="after-hint">Select a UTF-8 CSV file</span><input id="after-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
+</section>
+<section class="rules-panel"><div class="rule-title"><div><h2>Match by identity</h2><p id="key-help">Pick a unique column shared by both files.</p></div></div><div class="key-list" id="keys"></div><div id="more-rules"></div><button id="compare" class="primary" disabled>Compare files <span aria-hidden="true">→</span></button></section>
+<p id="error" class="error" role="alert" hidden></p>
+<section id="results" hidden aria-label="Comparison results"><div class="result-heading"><div><h2>Comparison results</h2></div><div id="exports"></div></div><div id="counts" class="counts"></div><div id="schema" class="schema" hidden></div><div id="diagnostics"></div><div id="filters" class="filters"></div><p id="visible-count" class="muted" aria-live="polite"></p><div id="records"></div></section>
+<section id="empty" class="empty"><h2>Choose two files to begin</h2><p>Use Browse file above, or try the sample to explore a completed comparison.</p><div class="assurances"><span>✓ Values stay as text</span><span>✓ Source lines included</span><span>✓ Works without internet</span></div></section>
+<footer><span>RowDelta · Offline CSV comparison</span><span>Local files · UTF-8 · No telemetry</span></footer>
+</main><script>'use strict';
+(function (root) {
+  function parseCSV(source) {
+    if (typeof source !== 'string') throw new Error('Expected UTF-8 text.');
+    const text = source.replace(/^\uFEFF/, '');
+    const parsed = [];
+    let cells = [], value = '', quoted = false, closed = false, touched = false, line = 1, start = 1;
+    function pushRow() {
+      if (touched || cells.length || value !== '') parsed.push({ values: [...cells, value], line: start });
+      cells = []; value = ''; touched = false; closed = false;
+    }
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      if (quoted) {
+        if (char === '"') {
+          if (text[i + 1] === '"') { value += '"'; i++; } else { quoted = false; closed = true; }
+        } else {
+          value += char;
+          if (char === '\n' || (char === '\r' && text[i + 1] !== '\n')) line++;
+        }
+      } else if (char === ',') {
+        cells.push(value); value = ''; closed = false; touched = true;
+      } else if (char === '\r' || char === '\n') {
+        pushRow();
+        if (char === '\r' && text[i + 1] === '\n') i++;
+        line++; start = line;
+      } else if (char === '"') {
+        if (value !== '' || closed) throw new Error(`Unexpected quote at line ${line}.`);
+        quoted = true; touched = true;
+      } else {
+        if (closed) throw new Error(`Unexpected text after a closing quote at line ${line}.`);
+        value += char; touched = true;
+      }
+    }
+    if (quoted) throw new Error(`Unclosed quoted field starting at line ${start}.`);
+    pushRow();
+    if (!parsed.length) throw new Error('The file is empty. Add a header row.');
+    const headers = parsed.shift().values;
+    if (headers.some(h => h.trim() === '') || new Set(headers).size !== headers.length) throw new Error('Column names must be non-empty and unique.');
+    const rows = parsed.map((row, index) => {
+      if (row.values.length !== headers.length) throw new Error(`Line ${row.line}: expected ${headers.length} fields, received ${row.values.length}. Check the delimiter.`);
+      return { record: index + 1, line: row.line, values: row.values };
+    });
+    return { headers, rows, delimiter: ',' };
+  }
+
+  function compare(before, after, options = {}) {
+    const keys = options.keys || [];
+    if (keys.length !== 1 || !before.headers.includes(keys[0]) || !after.headers.includes(keys[0])) throw new Error('Choose one key column present in both files.');
+    if (before.headers.length !== after.headers.length || before.headers.some(h => !after.headers.includes(h))) throw new Error('Both files must contain the same columns.');
+    const columns = before.headers;
+    const records = [];
+    function cell(data, row, column) { return { present: true, value: row.values[data.headers.indexOf(column)] }; }
+    function group(data) {
+      const groups = new Map();
+      for (const row of data.rows) {
+        const key = [row.values[data.headers.indexOf(keys[0])]];
+        if (key[0].trim() === '') throw new Error(`Empty key at line ${row.line}.`);
+        const id = JSON.stringify(key);
+        if (groups.has(id)) throw new Error(`Duplicate key ${id} at line ${row.line}.`);
+        groups.set(id, { key, rows: [row] });
+      }
+      return groups;
+    }
+    const left = group(before), right = group(after);
+    function emit(type, key, oldRows, newRows) {
+      const fields = columns.map(column => ({ column, before: oldRows.length ? cell(before, oldRows[0], column) : { present: false }, after: newRows.length ? cell(after, newRows[0], column) : { present: false } })).filter(field => JSON.stringify(field.before) !== JSON.stringify(field.after));
+      records.push({ type, key, before: oldRows, after: newRows, fields });
+    }
+    for (const id of new Set([...left.keys(), ...right.keys()])) {
+      const a = left.get(id), b = right.get(id);
+      if (!a) emit('added', b.key, [], b.rows);
+      else if (!b) emit('removed', a.key, a.rows, []);
+      else {
+        const same = columns.every(column => cell(before, a.rows[0], column).value === cell(after, b.rows[0], column).value);
+        emit(same ? 'unchanged' : 'changed', a.key, a.rows, b.rows);
+      }
+    }
+    const counts = { added: 0, removed: 0, changed: 0, unchanged: 0, unresolved: 0 };
+    for (const record of records) counts[record.type]++;
+    return { rules: { keys }, schema: { before: before.headers, after: after.headers }, sources: { before: { rows: before.rows.length, delimiter: before.delimiter }, after: { rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics: [] };
+  }
+  const api = { parseCSV, compare };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.RowDelta = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script><script>'use strict';
+(() => {
+  const C = globalThis.RowDelta;
+  const $ = id => document.getElementById(id);
+  const state = { before: null, after: null, result: null };
+  const generation = { before: 0, after: 0 };
+  const make = (tag, text, className) => {
+    const element = document.createElement(tag);
+    if (text !== undefined) element.textContent = text;
+    if (className) element.className = className;
+    return element;
+  };
+  function error(message) { $('error').textContent = message; $('error').hidden = !message; }
+  function invalidate() { state.result = null; $('results').hidden = true; $('empty').hidden = false; error(''); }
+  function options() { return { keys: [...document.querySelectorAll('input[name="key"]:checked')].map(input => input.value) }; }
+  function updateKeys() {
+    $('keys').replaceChildren();
+    if (!state.before || !state.after) { $('compare').disabled = true; return; }
+    const common = state.before.headers.filter(column => state.after.headers.includes(column));
+    common.forEach((column, index) => {
+      const label = make('label', undefined, 'choice');
+      const input = make('input'); input.type = 'radio'; input.name = 'key'; input.value = column; input.checked = index === 0;
+      input.addEventListener('change', invalidate);
+      label.append(input, document.createTextNode(column)); $('keys').append(label);
+    });
+    $('compare').disabled = common.length === 0;
+    if (!common.length) error('No shared columns. Choose files with a common identity column.');
+  }
+  function loaded(side, data, name) {
+    state[side] = data;
+    $(side + '-name').textContent = name;
+    $(side + '-hint').textContent = `${data.rows.length} records · ${data.headers.length} columns`;
+    updateKeys();
+  }
+  for (const side of ['before', 'after']) {
+    $(side + '-file').addEventListener('change', async event => {
+      const file = event.target.files[0]; if (!file) return;
+      const token = ++generation[side]; invalidate(); state[side] = null; updateKeys();
+      $(side + '-name').textContent = file.name; $(side + '-hint').textContent = 'Reading locally…';
+      try {
+        const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+        if (token !== generation[side]) return;
+        loaded(side, C.parseCSV(text), file.name);
+      } catch (cause) {
+        if (token !== generation[side]) return;
+        $(side + '-hint').textContent = 'Could not read this file';
+        error(`${side === 'before' ? 'Before' : 'After'}: ${cause.message}`);
+      }
+    });
+  }
+  $('example').addEventListener('click', () => {
+    for (const side of ['before', 'after']) { generation[side]++; $(side + '-file').value = ''; }
+    invalidate();
+    loaded('before', C.parseCSV('id,item,stock,price\nSKU-001,Desk lamp,24,38.00\nSKU-002,Notebook,120,8.50\nSKU-003,Canvas bag,36,18.00\nSKU-004,Pencil set,60,6.00'), 'inventory-before.csv');
+    loaded('after', C.parseCSV('id,item,stock,price\nSKU-001,Desk lamp,18,38.00\nSKU-002,Notebook,120,9.00\nSKU-004,Pencil set,60,6.00\nSKU-005,Ceramic mug,48,16.00'), 'inventory-after.csv');
+    run();
+  });
+  function lineText(rows) { return rows.length ? rows.map(row => `L${row.line} (#${row.record})`).join(', ') : '—'; }
+  function showCell(value, className) {
+    const cell = make('td', undefined, className);
+    if (!value.present) cell.append(make('span', 'missing', 'missing'));
+    else if (value.value === '') cell.append(make('span', 'empty string', 'blank'));
+    else cell.textContent = value.value;
+    return cell;
+  }
+  function renderRecord(record) {
+    const card = make('article', undefined, 'record');
+    const head = make('div', undefined, 'record-head');
+    const identity = make('div', undefined, 'identity');
+    identity.append(make('span', record.type, 'badge ' + record.type), make('code', record.key.map(value => JSON.stringify(value)).join(' / ')));
+    head.append(identity, make('span', `Before ${lineText(record.before)} → After ${lineText(record.after)}`, 'source-lines'));
+    card.append(head);
+    if (record.fields.length) {
+      const table = make('table'); const thead = make('thead'); const headings = make('tr');
+      for (const title of ['Field', 'Before', 'After']) { const th = make('th', title); th.scope = 'col'; headings.append(th); }
+      thead.append(headings); table.append(thead); const body = make('tbody');
+      for (const field of record.fields) { const row = make('tr'); row.append(make('td', field.column), showCell(field.before, 'old'), showCell(field.after, 'new')); body.append(row); }
+      table.append(body); card.append(table);
+    } else card.append(make('p', 'All compared fields are equal.', 'explanation'));
+    return card;
+  }
+  function renderRecords() {
+    const visible = state.result.records.filter(record => record.type !== 'unchanged');
+    $('records').replaceChildren(...visible.map(renderRecord));
+    $('visible-count').textContent = `${visible.length} differences · ${state.result.counts.unchanged} unchanged records`;
+    if (!visible.length) $('records').append(make('p', 'No differences found under these comparison rules.', 'muted'));
+  }
+  function render() {
+    $('results').hidden = false; $('empty').hidden = true;
+    $('counts').replaceChildren();
+    for (const [type, count] of Object.entries(state.result.counts)) {
+      const metric = make('div', undefined, 'metric'); metric.append(make('strong', String(count)), make('span', type === 'unresolved' ? 'unresolved groups' : type)); $('counts').append(metric);
+    }
+    renderRecords();
+  }
+  function run() {
+    error('');
+    try { state.result = C.compare(state.before, state.after, options()); render(); }
+    catch (cause) { invalidate(); error(cause.message); }
+  }
+  $('compare').addEventListener('click', run);
+})();
+</script>
+</body></html>

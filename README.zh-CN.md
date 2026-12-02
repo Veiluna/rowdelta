@@ -1,0 +1,52 @@
+# RowDelta v0.1.0
+
+本地 CSV 比较工具：逐字段检查差异，并严格要求唯一键。
+
+[English](README.md) · [下载 rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v0.1.0/rowdelta.html) · [版本说明](https://github.com/Veiluna/rowdelta/releases/tag/v0.1.0) · [MIT 许可证](LICENSE)
+
+
+## 一分钟上手
+
+**Try the sample**：无需准备 CSV 文件，打开应用后点击此按钮即可体验内置示例。
+
+1. 从本版发布页下载 **rowdelta.html**，双击后在浏览器中打开；下载源码后可双击 **index.html**。
+2. 选择变更前、变更后的两份 CSV。
+3. 选择键列并比较，建议先试下方的虚构示例。
+4. 查看逐字段差异。
+
+独立 HTML 无需安装、账号或服务器。先下载文件；GitHub 的源码预览不会运行应用。
+
+## 示例
+
+使用 [before.csv](examples/before.csv) 和 [after.csv](examples/after.csv)，以 `sku` 为键：
+
+| 键 | 预期结果 |
+| --- | --- |
+| A100 | `stock` 从 8 → 10 |
+| B200 | 不变 |
+| C300 | 移除 |
+| E500 | 新增 |
+
+两份文件均使用唯一键；重复键会被拒绝。
+
+## v0.1.0 的功能
+
+- **按单列键比较两份 CSV**：选择一个键列，查看新增、移除和修改记录，以及逐字段差异。本版拒绝重复键。
+
+## 隐私
+
+独立应用在浏览器中读取你选择的文件，没有上传文件的步骤。下载 HTML 后可以在本地使用，无需托管服务。输入文件如含隐私数据，请妥善保管本地副本。
+
+## 适用边界
+
+适合核查库存导出等 CSV 快照。本版要求唯一键，遇到重复键会拒绝比较。它不是电子表格编辑器、数据库同步器或自动修复工具。输入为 UTF-8 CSV 文本，不是 Excel 工作簿。比较选项会影响差异判定，使用结果前应核对设置。大文件受浏览器可用内存限制，本文不承诺未经实测的容量或速度。
+
+## 下载与源码
+
+- [v0.1.0 独立 HTML](https://github.com/Veiluna/rowdelta/releases/download/v0.1.0/rowdelta.html)
+- [发布页及附件](https://github.com/Veiluna/rowdelta/releases/tag/v0.1.0)
+- [v0.1.0 对应源码](https://github.com/Veiluna/rowdelta/tree/v0.1.0)
+
+发布附件名为 `rowdelta.html`，源码入口为 `index.html`。以上均为本地使用方式，无需在线演示站点。
+
+[MIT 许可证](LICENSE)，Copyright © 2026 Veiluna。

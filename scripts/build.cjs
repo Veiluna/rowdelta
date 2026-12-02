@@ -1,0 +1,10 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const read = name => fs.readFileSync(path.join(root, name), 'utf8');
+const version = JSON.parse(read('package.json')).version;
+let html = read('src/template.html');
+for (const [token, value] of Object.entries({ VERSION: version, STYLE: read('src/style.css'), CORE: read('src/core.js'), APP: read('src/app.js') })) html = html.replace(`<!-- ${token} -->`, () => value);
+fs.writeFileSync(path.join(root, 'index.html'), html);
+console.log(`Built standalone index.html (${version})`);

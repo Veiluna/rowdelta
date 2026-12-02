@@ -1,0 +1,12 @@
+{
+  "name": "rowdelta",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Private, offline tabular reconciliation in one HTML file",
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node --test",
+    "lint": "node scripts/lint.cjs"
+  },
+  "engines": { "node": ">=20" }
+}
