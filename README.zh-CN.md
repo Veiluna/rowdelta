@@ -1,8 +1,8 @@
-# RowDelta v1.5.0
+# RowDelta v1.6.0
 
 本地 CSV 比较工具：先抵消相同副本，对无法确定配对的重复键展示证据。
 
-[English](README.md) · [下载 rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v1.5.0/rowdelta.html) · [版本说明](https://github.com/Veiluna/rowdelta/releases/tag/v1.5.0) · [MIT 许可证](LICENSE)
+[English](README.md) · [下载 rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v1.6.0/rowdelta.html) · [版本说明](https://github.com/Veiluna/rowdelta/releases/tag/v1.6.0) · [MIT 许可证](LICENSE)
 
 ![RowDelta 重复键对账界面](docs/preview.png)
 
@@ -33,7 +33,7 @@
 
 两份文件的第 6、7 行是 D400 冲突证据，第 8 行为空键（行号包含表头）。这些都是虚构的库存记录。
 
-## v1.5.0 的功能
+## v1.6.0 的功能
 
 - **按单列键比较两份 CSV**：选择一个键列，查看新增、移除和修改记录，以及逐字段差异。
 - **先按参与比较字段原值精确抵消副本**：重复键组先按参与比较字段的原值精确抵消副本；两侧各剩一条时配对。两侧仍有记录且无法确定对应关系时，展示冲突证据与源行；同时诊断空键。
@@ -56,9 +56,9 @@
 
 ## 下载与源码
 
-- [v1.5.0 独立 HTML](https://github.com/Veiluna/rowdelta/releases/download/v1.5.0/rowdelta.html)
-- [发布页及附件](https://github.com/Veiluna/rowdelta/releases/tag/v1.5.0)
-- [v1.5.0 对应源码](https://github.com/Veiluna/rowdelta/tree/v1.5.0)
+- [v1.6.0 独立 HTML](https://github.com/Veiluna/rowdelta/releases/download/v1.6.0/rowdelta.html)
+- [发布页及附件](https://github.com/Veiluna/rowdelta/releases/tag/v1.6.0)
+- [v1.6.0 对应源码](https://github.com/Veiluna/rowdelta/tree/v1.6.0)
 
 发布附件名为 `rowdelta.html`，源码入口为 `index.html`。以上均为本地使用方式，无需在线演示站点。
 
@@ -91,3 +91,7 @@ Full JSON does not store the raw search phrase; its scope records only whether s
 ## v1.5.0
 
 字段频次摘要按全量比较统计各参与列的已知修改、新增和移除，并按总次数排列；不受视图筛选影响，不推测未决组的字段差异。
+
+## v1.6.0
+
+候选键列概况分别展示两侧空键行数、非空重复值组数、组内行数及唯一性；统计针对单列，选择复合键后的唯一性可能不同。

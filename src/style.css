@@ -777,6 +777,12 @@ summary {
   border-bottom: 1px solid var(--line);
 }
 
+.key-profiles {
+  flex-basis: 100%;
+  order: 3;
+  width: 100%;
+}
+
 .paste-panel textarea {
   width: 100%;
   display: block;

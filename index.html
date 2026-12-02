@@ -784,6 +784,12 @@ summary {
   border-bottom: 1px solid var(--line);
 }
 
+.key-profiles {
+  flex-basis: 100%;
+  order: 3;
+  width: 100%;
+}
+
 .paste-panel textarea {
   width: 100%;
   display: block;
@@ -798,7 +804,7 @@ summary {
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.5.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.6.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
 <section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
 <section class="input-grid" aria-label="Source files">
 <label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
@@ -980,7 +986,7 @@ summary {
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.5.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.6.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -1019,7 +1025,17 @@ summary {
     }
     return [...summary.values()].sort((a, b) => b.total - a.total);
   }
-  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields };
+  function keyProfiles(before, after) {
+    function profile(data, column) {
+      const index = data.headers.indexOf(column), counts = new Map();
+      let emptyRows = 0;
+      for (const row of data.rows) { const value = row.values[index]; if (!value.trim()) emptyRows++; else counts.set(value, (counts.get(value) || 0) + 1); }
+      const duplicates = [...counts.values()].filter(count => count > 1);
+      return { rows: data.rows.length, emptyRows, duplicateGroups: duplicates.length, duplicateRows: duplicates.reduce((total, count) => total + count, 0), distinctNonEmpty: counts.size, unique: !emptyRows && !duplicates.length };
+    }
+    return before.headers.filter(column => after.headers.includes(column)).map(column => ({ column, before: profile(before, column), after: profile(after, column) }));
+  }
+  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -1070,11 +1086,21 @@ summary {
     $('more-rules').append(normalization);
   }
   function updateKeys(requestedKeys) {
+    $('key-profiles')?.remove();
     $('keys').replaceChildren();
     $('more-rules').replaceChildren();
     $('swap').disabled = !state.before || !state.after;
     if (!state.before || !state.after) { $('compare').disabled = true; return; }
     const common = state.before.headers.filter(column => state.after.headers.includes(column));
+    const profiles = make('details', undefined, 'key-profiles'); profiles.id = 'key-profiles';
+    profiles.append(make('summary', 'Key column profiles · each column separately'));
+    profiles.append(make('p', 'Empty counts include blank or whitespace-only cells. Duplicate row counts include all records in repeated non-empty values. Composite key uniqueness may differ.', 'muted'));
+    const profileList = make('div'); profiles.append(profileList); $('keys').after(profiles);
+    paged(profileList, C.keyProfiles(state.before, state.after), item => {
+      const row = make('div', undefined, 'field-frequency'); row.append(make('code', item.column));
+      for (const side of ['before', 'after']) { const value = item[side]; row.append(make('span', `${side}: ${value.emptyRows} empty · ${value.duplicateGroups} duplicate groups / ${value.duplicateRows} rows · ${value.unique ? 'unique' : 'not unique'}`)); }
+      return row;
+    }, 'candidate columns');
     const preferred = requestedKeys;
     const retained = (preferred || []).filter(column => common.includes(column));
     const useDefault = requestedKeys === undefined && retained.length === 0;

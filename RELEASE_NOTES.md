@@ -1,8 +1,8 @@
-# RowDelta v1.5.0
+# RowDelta v1.6.0
 
-A field-frequency summary shows known changes, additions and removals for every participating column in the full comparison, ranked by total frequency. It remains independent of view filters and excludes unresolved pairings.
+Candidate key profiles show empty-key rows, duplicate non-empty value groups, rows in those groups, and uniqueness separately for before and after. Counts describe each column individually; selecting a composite key can change uniqueness.
 
-字段频次摘要按全量比较统计各参与列的已知修改、新增和移除，并按总次数排列；不受视图筛选影响，不推测未决组的字段差异。
+候选键列概况分别展示两侧空键行数、非空重复值组数、组内行数及唯一性；统计针对单列，选择复合键后的唯一性可能不同。
 
 Includes the capabilities and reviewed fixes from the preceding version. / 包含上一版功能及已评审修正。
 

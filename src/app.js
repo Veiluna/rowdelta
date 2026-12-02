@@ -45,11 +45,21 @@
     $('more-rules').append(normalization);
   }
   function updateKeys(requestedKeys) {
+    $('key-profiles')?.remove();
     $('keys').replaceChildren();
     $('more-rules').replaceChildren();
     $('swap').disabled = !state.before || !state.after;
     if (!state.before || !state.after) { $('compare').disabled = true; return; }
     const common = state.before.headers.filter(column => state.after.headers.includes(column));
+    const profiles = make('details', undefined, 'key-profiles'); profiles.id = 'key-profiles';
+    profiles.append(make('summary', 'Key column profiles · each column separately'));
+    profiles.append(make('p', 'Empty counts include blank or whitespace-only cells. Duplicate row counts include all records in repeated non-empty values. Composite key uniqueness may differ.', 'muted'));
+    const profileList = make('div'); profiles.append(profileList); $('keys').after(profiles);
+    paged(profileList, C.keyProfiles(state.before, state.after), item => {
+      const row = make('div', undefined, 'field-frequency'); row.append(make('code', item.column));
+      for (const side of ['before', 'after']) { const value = item[side]; row.append(make('span', `${side}: ${value.emptyRows} empty · ${value.duplicateGroups} duplicate groups / ${value.duplicateRows} rows · ${value.unique ? 'unique' : 'not unique'}`)); }
+      return row;
+    }, 'candidate columns');
     const preferred = requestedKeys;
     const retained = (preferred || []).filter(column => common.includes(column));
     const useDefault = requestedKeys === undefined && retained.length === 0;
