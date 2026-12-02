@@ -131,7 +131,8 @@
     return result.records.filter(record => {
       const matchesType = type === 'all' || (type === 'differences' ? record.type !== 'unchanged' : record.type === type);
       const values = [...record.key, ...result.schema.before, ...result.schema.after, ...record.before.flatMap(row => row.values), ...record.after.flatMap(row => row.values)];
-      return matchesType && (!query || values.some(value => value.toLowerCase().includes(query)));
+      const matchesField = !filter.field || record.fields.some(field => field.column === filter.field);
+      return matchesType && matchesField && (!query || values.some(value => value.toLowerCase().includes(query)));
     });
   }
   function exportCSV(result, filter = {}) {
@@ -165,8 +166,8 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.3.0', formatVersion: 1,
-      scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', searchActive: !!filter.query } },
+      tool: 'RowDelta', toolVersion: '1.4.0', formatVersion: 1,
+      scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
     };

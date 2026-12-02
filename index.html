@@ -789,7 +789,7 @@ summary {
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.3.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.4.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
 <section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
 <section class="input-grid" aria-label="Source files">
 <label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
@@ -936,7 +936,8 @@ summary {
     return result.records.filter(record => {
       const matchesType = type === 'all' || (type === 'differences' ? record.type !== 'unchanged' : record.type === type);
       const values = [...record.key, ...result.schema.before, ...result.schema.after, ...record.before.flatMap(row => row.values), ...record.after.flatMap(row => row.values)];
-      return matchesType && (!query || values.some(value => value.toLowerCase().includes(query)));
+      const matchesField = !filter.field || record.fields.some(field => field.column === filter.field);
+      return matchesType && matchesField && (!query || values.some(value => value.toLowerCase().includes(query)));
     });
   }
   function exportCSV(result, filter = {}) {
@@ -970,8 +971,8 @@ summary {
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.3.0', formatVersion: 1,
-      scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', searchActive: !!filter.query } },
+      tool: 'RowDelta', toolVersion: '1.4.0', formatVersion: 1,
+      scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
     };
@@ -1211,7 +1212,7 @@ summary {
     $('visible-count').textContent = `Showing ${visible.length} of ${state.result.records.length} reconciliation entries · totals above include all entries · unresolved entries may contain multiple records`;
     if (!visible.length) $('records').append(make('p', 'No entries match these filters.', 'muted'));
   }
-  function currentFilter() { return { type: $('type-filter')?.value || 'differences', query: $('text-filter')?.value || '' }; }
+  function currentFilter() { return { type: $('type-filter')?.value || 'differences', query: $('text-filter')?.value || '', field: $('field-filter')?.value || '' }; }
   function setupFilters() {
     $('filters').replaceChildren(); const type = make('select'); type.id = 'type-filter'; type.setAttribute('aria-label', 'Filter by change type');
     for (const [value, title] of [['differences', 'All differences'], ['all', 'All records'], ['changed', 'Changed'], ['added', 'Added'], ['removed', 'Removed'], ['unresolved', 'Unresolved'], ['unchanged', 'Unchanged']]) {
@@ -1219,7 +1220,12 @@ summary {
     }
     const query = make('input'); query.type = 'search'; query.id = 'text-filter'; query.placeholder = 'Search keys, columns, or original values…'; query.setAttribute('aria-label', 'Search comparison');
     type.addEventListener('change', renderRecords); query.addEventListener('input', renderRecords);
-    $('filters').append(type, query);
+    const field = make('select'); field.id = 'field-filter'; field.setAttribute('aria-label', 'Filter by field with difference');
+    const allFields = make('option', 'All fields'); allFields.value = ''; field.append(allFields);
+    const fields = new Set(); for (const record of state.result.records) for (const value of record.fields) fields.add(value.column);
+    for (const column of fields) { const option = make('option', column); option.value = column; field.append(option); }
+    field.addEventListener('change', renderRecords);
+    $('filters').append(type, field, query);
   }
   function download(text, filename, mime) {
     const url = URL.createObjectURL(new Blob([text], { type: mime }));

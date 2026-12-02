@@ -205,7 +205,7 @@
     $('visible-count').textContent = `Showing ${visible.length} of ${state.result.records.length} reconciliation entries · totals above include all entries · unresolved entries may contain multiple records`;
     if (!visible.length) $('records').append(make('p', 'No entries match these filters.', 'muted'));
   }
-  function currentFilter() { return { type: $('type-filter')?.value || 'differences', query: $('text-filter')?.value || '' }; }
+  function currentFilter() { return { type: $('type-filter')?.value || 'differences', query: $('text-filter')?.value || '', field: $('field-filter')?.value || '' }; }
   function setupFilters() {
     $('filters').replaceChildren(); const type = make('select'); type.id = 'type-filter'; type.setAttribute('aria-label', 'Filter by change type');
     for (const [value, title] of [['differences', 'All differences'], ['all', 'All records'], ['changed', 'Changed'], ['added', 'Added'], ['removed', 'Removed'], ['unresolved', 'Unresolved'], ['unchanged', 'Unchanged']]) {
@@ -213,7 +213,12 @@
     }
     const query = make('input'); query.type = 'search'; query.id = 'text-filter'; query.placeholder = 'Search keys, columns, or original values…'; query.setAttribute('aria-label', 'Search comparison');
     type.addEventListener('change', renderRecords); query.addEventListener('input', renderRecords);
-    $('filters').append(type, query);
+    const field = make('select'); field.id = 'field-filter'; field.setAttribute('aria-label', 'Filter by field with difference');
+    const allFields = make('option', 'All fields'); allFields.value = ''; field.append(allFields);
+    const fields = new Set(); for (const record of state.result.records) for (const value of record.fields) fields.add(value.column);
+    for (const column of fields) { const option = make('option', column); option.value = column; field.append(option); }
+    field.addEventListener('change', renderRecords);
+    $('filters').append(type, field, query);
   }
   function download(text, filename, mime) {
     const url = URL.createObjectURL(new Blob([text], { type: mime }));

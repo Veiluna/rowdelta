@@ -1,8 +1,8 @@
-# RowDelta v1.3.0
+# RowDelta v1.4.0
 
-Each source independently detects comma, tab or semicolon from its header and valid CSV structure. The detected separator is shown. If multiple separators produce valid multi-column tables, choose the intended separator explicitly; single-column data uses comma. Try examples/semicolon.csv and examples/tab.tsv.
+Filter reconciliation entries by a field with a known difference, combined with text and type filters. Unresolved groups have no assumed field differences and are excluded when a field is selected. CSV exports all differences of the matching entries across every page.
 
-两侧根据表头与有效 CSV 结构分别探测逗号、制表符或分号，并显示结果；若多个分隔符均能解析出有效多列表格，需手动选择，单列数据按逗号处理。可试 examples/semicolon.csv 与 examples/tab.tsv。
+可按存在已知差异的字段过滤条目，并与文本、类型筛选组合。未决组不推测字段差异，选定字段时不会纳入；CSV 导出所有页面匹配条目的全部差异字段。
 
 Includes the capabilities and reviewed fixes from the preceding version. / 包含上一版功能及已评审修正。
 
