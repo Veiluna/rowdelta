@@ -1,8 +1,8 @@
-# RowDelta v1.8.0
+# RowDelta v1.9.0
 
-Explicitly map differently named columns one-to-one, including keys. Unmapped names stay distinct and collisions block comparison. Original source headers and values remain in JSON; CSV identifies before/after source columns. The renamed-before.csv / renamed-after.csv examples use id→account and price→cost. Swapping reverses mappings and their applicable rules. A collision in the reverse direction leaves both sources, rules, drafts and the current result in place.
+Export a reproducible comparison-config JSON containing source header names, resolved delimiters, keys, ignored columns, normalization, numeric tolerances and explicit column mappings. It contains no records, source filenames, result filters or raw search phrases. Only valid comparison rules can be exported.
 
-支持显式一对一映射两侧异名列（包括键列）；未映射名称保持独立，碰撞会阻止比较。JSON 保留原表头与原值，CSV 标识前后来源列；renamed 示例映射 id→account、price→cost。互换时反转映射及适用规则。若反向映射冲突，两侧来源、规则、草稿和当前结果均会保留。
+可导出可重现的比较配置 JSON，包含来源表头、实际分隔符、键、忽略列、归一化、数值容差和显式映射；不包含记录、来源文件名、结果筛选或原始搜索词。仅导出有效比较规则。
 
 Includes the capabilities and reviewed fixes from the preceding version. / 包含上一版功能及已评审修正。
 

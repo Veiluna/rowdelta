@@ -1,0 +1,43 @@
+{
+  "tool": "RowDelta",
+  "kind": "comparison-config",
+  "formatVersion": 1,
+  "headers": {
+    "before": [
+      "id",
+      "price"
+    ],
+    "after": [
+      "account",
+      "cost"
+    ]
+  },
+  "delimiters": {
+    "before": ",",
+    "after": ","
+  },
+  "rules": {
+    "keys": [
+      "id"
+    ],
+    "ignoreColumns": [],
+    "trimValues": false,
+    "ignoreCase": false,
+    "tolerances": [
+      {
+        "column": "price",
+        "absolute": "0.1"
+      }
+    ],
+    "columnMapping": [
+      {
+        "before": "id",
+        "after": "account"
+      },
+      {
+        "before": "price",
+        "after": "cost"
+      }
+    ]
+  }
+}

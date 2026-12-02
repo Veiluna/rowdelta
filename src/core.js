@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.8.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.9.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -258,7 +258,13 @@
     }
     return before.headers.filter(column => after.headers.includes(column)).map(column => ({ column, before: profile(before, column), after: profile(after, column) }));
   }
-  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, mappedHeaders };
+  function exportConfig(before, after, options) {
+    const validated = compare({ ...before, rows: [] }, { ...after, rows: [] }, options).rules;
+    const rules = {};
+    for (const name of ['keys', 'ignoreColumns', 'trimValues', 'ignoreCase', 'tolerances', 'columnMapping']) rules[name] = validated[name];
+    return JSON.stringify({ tool: 'RowDelta', kind: 'comparison-config', formatVersion: 1, headers: { before: before.headers, after: after.headers }, delimiters: { before: before.delimiter, after: after.delimiter }, rules }, null, 2) + '\n';
+  }
+  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, mappedHeaders, exportConfig };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

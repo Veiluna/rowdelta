@@ -83,6 +83,7 @@
     $('keys').replaceChildren();
     $('more-rules').replaceChildren();
     $('swap').disabled = !state.before || !state.after;
+    $('export-config').disabled = !state.before || !state.after;
     if (!state.before || !state.after) { $('compare').disabled = true; return; }
     renderMapping(mappingOpen);
     let mapped;
@@ -317,6 +318,10 @@
     catch (cause) { invalidate(); error(cause.message); }
   }
   $('compare').addEventListener('click', run);
+  $('export-config').addEventListener('click', () => {
+    try { const text = C.exportConfig(state.before, state.after, options()); error(''); download(text, 'rowdelta-config.json', 'application/json;charset=utf-8'); }
+    catch (cause) { error(cause.message); }
+  });
   $('swap').addEventListener('click', () => {
     const rules = options();
     const rename = column => columnMapping.find(pair => pair.before === column)?.after || column;

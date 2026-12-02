@@ -1,6 +1,6 @@
 {
   "name": "rowdelta",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "private": true,
   "description": "Private, offline tabular reconciliation in one HTML file",
   "scripts": {

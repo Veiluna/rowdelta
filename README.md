@@ -1,8 +1,8 @@
-# RowDelta v1.8.0
+# RowDelta v1.9.0
 
 A local CSV comparison tool that reconciles duplicate keys without guessing which record belongs to which.
 
-[中文说明](README.zh-CN.md) · [Download rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v1.8.0/rowdelta.html) · [Release notes](https://github.com/Veiluna/rowdelta/releases/tag/v1.8.0) · [MIT license](LICENSE)
+[中文说明](README.zh-CN.md) · [Download rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v1.9.0/rowdelta.html) · [Release notes](https://github.com/Veiluna/rowdelta/releases/tag/v1.9.0) · [MIT license](LICENSE)
 
 ## One-minute start
 
@@ -30,7 +30,7 @@ Load [before.csv](examples/before.csv) and [after.csv](examples/after.csv), usin
 
 CSV lines 6 and 7 hold the D400 conflict evidence on each side; line 8 has the blank key. Line numbers include the header. All inventory records are fictional.
 
-## Available in v1.8.0
+## Available in v1.9.0
 
 - **Compare two CSVs by one key** — Load a before file and an after file, choose one key column, and inspect added, removed, and changed records with field-by-field differences.
 - **Cancel exact copies** — For duplicate keys, cancel copies whose participating comparison fields have identical original values first. Pair a single remaining record on each side; when both sides still have records and a pairing cannot be determined, show conflict evidence and source rows. Diagnose blank keys.
@@ -53,9 +53,9 @@ Use RowDelta to inspect CSV snapshots such as inventory exports. Duplicate keys 
 
 ## Download and source
 
-- [Standalone HTML for v1.8.0](https://github.com/Veiluna/rowdelta/releases/download/v1.8.0/rowdelta.html)
-- [Release page and attachments](https://github.com/Veiluna/rowdelta/releases/tag/v1.8.0)
-- [Source at v1.8.0](https://github.com/Veiluna/rowdelta/tree/v1.8.0)
+- [Standalone HTML for v1.9.0](https://github.com/Veiluna/rowdelta/releases/download/v1.9.0/rowdelta.html)
+- [Release page and attachments](https://github.com/Veiluna/rowdelta/releases/tag/v1.9.0)
+- [Source at v1.9.0](https://github.com/Veiluna/rowdelta/tree/v1.9.0)
 
 The release attachment is named `rowdelta.html`; the source entry point is `index.html`. This README documents local use and does not require a hosted demo.
 
@@ -101,4 +101,10 @@ Set an absolute numeric tolerance per participating non-key column. Decimal comp
 
 Explicitly map differently named columns one-to-one, including keys. Unmapped names stay distinct and collisions block comparison. Original source headers and values remain in JSON; CSV identifies before/after source columns. The renamed-before.csv / renamed-after.csv examples use id→account and price→cost. Swapping reverses mappings and their applicable rules. A collision in the reverse direction leaves both sources, rules, drafts and the current result in place.
 
+## v1.9.0
+
+Export a reproducible comparison-config JSON containing source header names, resolved delimiters, keys, ignored columns, normalization, numeric tolerances and explicit column mappings. It contains no records, source filenames, result filters or raw search phrases. Only valid comparison rules can be exported.
+
 Numeric example: load [tolerance-before.csv](examples/tolerance-before.csv) and [tolerance-after.csv](examples/tolerance-after.csv), choose `id`, and set the `amount` absolute tolerance to `0.1`. Record `01` is unchanged under that rule; `02` remains changed.
+
+The [mapped-config.json](examples/mapped-config.json) example shows the exported configuration for the renamed source examples, including an absolute `price` tolerance of `0.1`.
