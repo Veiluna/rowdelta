@@ -1,8 +1,8 @@
-# RowDelta v0.1.0
+# RowDelta v0.2.0
 
-本地 CSV 比较工具：逐字段检查差异，并严格要求唯一键。
+本地 CSV 比较工具：先抵消相同副本，对无法确定配对的重复键展示证据。
 
-[English](README.md) · [下载 rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v0.1.0/rowdelta.html) · [版本说明](https://github.com/Veiluna/rowdelta/releases/tag/v0.1.0) · [MIT 许可证](LICENSE)
+[English](README.md) · [下载 rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v0.2.0/rowdelta.html) · [版本说明](https://github.com/Veiluna/rowdelta/releases/tag/v0.2.0) · [MIT 许可证](LICENSE)
 
 
 ## 一分钟上手
@@ -12,26 +12,29 @@
 1. 从本版发布页下载 **rowdelta.html**，双击后在浏览器中打开；下载源码后可双击 **index.html**。
 2. 选择变更前、变更后的两份 CSV。
 3. 选择键列并比较，建议先试下方的虚构示例。
-4. 查看逐字段差异。
+4. 查看逐字段差异，并核对冲突与空键证据。
 
 独立 HTML 无需安装、账号或服务器。先下载文件；GitHub 的源码预览不会运行应用。
 
 ## 示例
 
-使用 [before.csv](examples/before.csv) 和 [after.csv](examples/after.csv)，以 `sku` 为键：
+使用 [before.csv](examples/before.csv) 和 [after.csv](examples/after.csv)，以 `sku` 为键。保留默认比较选项：
 
-| 键 | 预期结果 |
+| 键 | 预期证据 |
 | --- | --- |
-| A100 | `stock` 从 8 → 10 |
+| A100 | 抵消一对相同副本，剩余 `stock` 为 8 → 10 |
 | B200 | 不变 |
 | C300 | 移除 |
 | E500 | 新增 |
+| D400 | 两侧各剩两条，无法确定配对，展示冲突与源行 |
+| 空 sku | 展示空键诊断 |
 
-两份文件均使用唯一键；重复键会被拒绝。
+两份文件的第 6、7 行是 D400 冲突证据，第 8 行为空键（行号包含表头）。这些都是虚构的库存记录。
 
-## v0.1.0 的功能
+## v0.2.0 的功能
 
-- **按单列键比较两份 CSV**：选择一个键列，查看新增、移除和修改记录，以及逐字段差异。本版拒绝重复键。
+- **按单列键比较两份 CSV**：选择一个键列，查看新增、移除和修改记录，以及逐字段差异。
+- **先抵消完全相同的副本**：重复键组先抵消完全相同的副本；两侧各剩一条时配对。两侧仍有记录且无法确定对应关系时，展示冲突证据与源行；同时诊断空键。
 
 ## 隐私
 
@@ -39,13 +42,13 @@
 
 ## 适用边界
 
-适合核查库存导出等 CSV 快照。本版要求唯一键，遇到重复键会拒绝比较。它不是电子表格编辑器、数据库同步器或自动修复工具。输入为 UTF-8 CSV 文本，不是 Excel 工作簿。比较选项会影响差异判定，使用结果前应核对设置。大文件受浏览器可用内存限制，本文不承诺未经实测的容量或速度。
+适合核查库存导出等 CSV 快照。重复键可能无法确定配对；冲突用于人工核查，不会据此猜测修改关系或自动合并。它不是电子表格编辑器、数据库同步器或自动修复工具。输入为 UTF-8 CSV 文本，不是 Excel 工作簿。比较选项会影响差异判定，使用结果前应核对设置。大文件受浏览器可用内存限制，本文不承诺未经实测的容量或速度。
 
 ## 下载与源码
 
-- [v0.1.0 独立 HTML](https://github.com/Veiluna/rowdelta/releases/download/v0.1.0/rowdelta.html)
-- [发布页及附件](https://github.com/Veiluna/rowdelta/releases/tag/v0.1.0)
-- [v0.1.0 对应源码](https://github.com/Veiluna/rowdelta/tree/v0.1.0)
+- [v0.2.0 独立 HTML](https://github.com/Veiluna/rowdelta/releases/download/v0.2.0/rowdelta.html)
+- [发布页及附件](https://github.com/Veiluna/rowdelta/releases/tag/v0.2.0)
+- [v0.2.0 对应源码](https://github.com/Veiluna/rowdelta/tree/v0.2.0)
 
 发布附件名为 `rowdelta.html`，源码入口为 `index.html`。以上均为本地使用方式，无需在线演示站点。
 

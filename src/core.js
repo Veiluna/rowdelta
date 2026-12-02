@@ -49,36 +49,58 @@
     if (keys.length !== 1 || !before.headers.includes(keys[0]) || !after.headers.includes(keys[0])) throw new Error('Choose one key column present in both files.');
     if (before.headers.length !== after.headers.length || before.headers.some(h => !after.headers.includes(h))) throw new Error('Both files must contain the same columns.');
     const columns = before.headers;
-    const records = [];
+    const records = [], diagnostics = [];
     function cell(data, row, column) { return { present: true, value: row.values[data.headers.indexOf(column)] }; }
-    function group(data) {
+    function group(data, side) {
       const groups = new Map();
       for (const row of data.rows) {
         const key = [row.values[data.headers.indexOf(keys[0])]];
-        if (key[0].trim() === '') throw new Error(`Empty key at line ${row.line}.`);
+        if (key[0].trim() === '') {
+          diagnostics.push({ kind: 'empty-key', side, key, rows: [row] });
+          records.push({ type: 'unresolved', key, before: side === 'before' ? [row] : [], after: side === 'after' ? [row] : [], fields: [], reason: 'Empty key: identity is unknown.' });
+          continue;
+        }
         const id = JSON.stringify(key);
-        if (groups.has(id)) throw new Error(`Duplicate key ${id} at line ${row.line}.`);
-        groups.set(id, { key, rows: [row] });
+        if (!groups.has(id)) groups.set(id, { key, rows: [] });
+        groups.get(id).rows.push(row);
       }
+      for (const entry of groups.values()) if (entry.rows.length > 1) diagnostics.push({ kind: 'duplicate-key', side, key: entry.key, rows: entry.rows });
       return groups;
     }
-    const left = group(before), right = group(after);
+    const left = group(before, 'before'), right = group(after, 'after');
     function emit(type, key, oldRows, newRows) {
-      const fields = columns.map(column => ({ column, before: oldRows.length ? cell(before, oldRows[0], column) : { present: false }, after: newRows.length ? cell(after, newRows[0], column) : { present: false } })).filter(field => JSON.stringify(field.before) !== JSON.stringify(field.after));
+      const fields = type === 'unresolved' ? [] : columns.map(column => ({ column, before: oldRows.length ? cell(before, oldRows[0], column) : { present: false }, after: newRows.length ? cell(after, newRows[0], column) : { present: false } })).filter(field => JSON.stringify(field.before) !== JSON.stringify(field.after));
       records.push({ type, key, before: oldRows, after: newRows, fields });
     }
     for (const id of new Set([...left.keys(), ...right.keys()])) {
       const a = left.get(id), b = right.get(id);
-      if (!a) emit('added', b.key, [], b.rows);
-      else if (!b) emit('removed', a.key, a.rows, []);
-      else {
-        const same = columns.every(column => cell(before, a.rows[0], column).value === cell(after, b.rows[0], column).value);
-        emit(same ? 'unchanged' : 'changed', a.key, a.rows, b.rows);
+      const key = (a || b).key;
+      const oldRows = [...(a ? a.rows : [])], newRows = [...(b ? b.rows : [])];
+      // Cancel only fully identical original values; never infer duplicate pairings.
+      const signatures = new Map();
+      for (const row of newRows) {
+        const signature = JSON.stringify(columns.map(column => cell(after, row, column)));
+        if (!signatures.has(signature)) signatures.set(signature, { rows: [], used: 0 });
+        signatures.get(signature).rows.push(row);
       }
+      const remainingOld = [], used = new Set();
+      for (const row of oldRows) {
+        const signature = JSON.stringify(columns.map(column => cell(before, row, column)));
+        const bucket = signatures.get(signature);
+        if (bucket && bucket.used < bucket.rows.length) {
+          const match = bucket.rows[bucket.used++]; used.add(match);
+          emit('unchanged', key, [row], [match]);
+        } else remainingOld.push(row);
+      }
+      const remainingNew = newRows.filter(row => !used.has(row));
+      if (remainingOld.length === 1 && remainingNew.length === 1) emit('changed', key, remainingOld, remainingNew);
+      else if (!remainingNew.length) for (const row of remainingOld) emit('removed', key, [row], []);
+      else if (!remainingOld.length) for (const row of remainingNew) emit('added', key, [], [row]);
+      else emit('unresolved', key, remainingOld, remainingNew);
     }
     const counts = { added: 0, removed: 0, changed: 0, unchanged: 0, unresolved: 0 };
     for (const record of records) counts[record.type]++;
-    return { rules: { keys }, schema: { before: before.headers, after: after.headers }, sources: { before: { rows: before.rows.length, delimiter: before.delimiter }, after: { rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics: [] };
+    return { rules: { keys }, schema: { before: before.headers, after: after.headers }, sources: { before: { rows: before.rows.length, delimiter: before.delimiter }, after: { rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
   }
   const api = { parseCSV, compare };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

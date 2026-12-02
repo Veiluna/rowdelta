@@ -76,6 +76,12 @@
       thead.append(headings); table.append(thead); const body = make('tbody');
       for (const field of record.fields) { const row = make('tr'); row.append(make('td', field.column), showCell(field.before, 'old'), showCell(field.after, 'new')); body.append(row); }
       table.append(body); card.append(table);
+    } else if (record.type === 'unresolved') {
+      card.append(make('p', record.reason || 'Multiple residual records share this key. Pairing remains unresolved; inspect the original rows below.', 'explanation'));
+      for (const side of ['before', 'after']) for (const row of record[side]) {
+        card.append(make('div', `${side === 'before' ? 'Before' : 'After'} · line ${row.line} · record #${row.record}`, 'raw-title'));
+        card.append(make('pre', JSON.stringify(state[side].headers.map((column, index) => [column, row.values[index]]), null, 2), 'raw'));
+      }
     } else card.append(make('p', 'All compared fields are equal.', 'explanation'));
     return card;
   }
@@ -90,6 +96,13 @@
     $('counts').replaceChildren();
     for (const [type, count] of Object.entries(state.result.counts)) {
       const metric = make('div', undefined, 'metric'); metric.append(make('strong', String(count)), make('span', type === 'unresolved' ? 'unresolved groups' : type)); $('counts').append(metric);
+    }
+    $('diagnostics').replaceChildren();
+    if (state.result.diagnostics.length) {
+      const panel = make('details', undefined, 'diagnostic');
+      panel.append(make('summary', `${state.result.diagnostics.length} key diagnostics · exact copies cancel first; ambiguous rows stay unresolved`));
+      for (const entry of state.result.diagnostics) panel.append(make('p', `${entry.side} · ${entry.kind} · ${JSON.stringify(entry.key)} · ${lineText(entry.rows)}`));
+      $('diagnostics').append(panel);
     }
     renderRecords();
   }

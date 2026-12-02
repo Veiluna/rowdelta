@@ -1,8 +1,8 @@
-# RowDelta v0.1.0
+# RowDelta v0.2.0
 
-A local CSV comparison tool with field-level differences and a strict unique-key check.
+A local CSV comparison tool that reconciles duplicate keys without guessing which record belongs to which.
 
-[中文说明](README.zh-CN.md) · [Download rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v0.1.0/rowdelta.html) · [Release notes](https://github.com/Veiluna/rowdelta/releases/tag/v0.1.0) · [MIT license](LICENSE)
+[中文说明](README.zh-CN.md) · [Download rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v0.2.0/rowdelta.html) · [Release notes](https://github.com/Veiluna/rowdelta/releases/tag/v0.2.0) · [MIT license](LICENSE)
 
 
 ## One-minute start
@@ -12,26 +12,29 @@ A local CSV comparison tool with field-level differences and a strict unique-key
 1. Download **rowdelta.html** from the release above and double-click it to open it in your browser. From a source checkout, double-click **index.html**.
 2. Choose the before and after CSV files.
 3. Select the key column and compare. Start with the fictional files below.
-4. Review field differences.
+4. Review field differences and any conflict or blank-key evidence.
 
 No installation, account, or server is needed for the standalone tool. Download the file first; a GitHub source preview does not run the app.
 
 ## Demo
 
-Load [before.csv](examples/before.csv) and [after.csv](examples/after.csv), using `sku` as the key:
+Load [before.csv](examples/before.csv) and [after.csv](examples/after.csv), using `sku` as the key. Keep the comparison options at their defaults:
 
-| Key | Expected result |
+| Key | Expected evidence |
 | --- | --- |
-| A100 | `stock`: 8 → 10 |
+| A100 | One identical pair cancels; remaining `stock`: 8 → 10 |
 | B200 | Unchanged |
 | C300 | Removed |
 | E500 | Added |
+| D400 | Two records remain on each side: conflict, with source rows |
+| Blank sku | Blank-key diagnostic |
 
-Both files use unique keys. Duplicate keys are rejected in this version.
+CSV lines 6 and 7 hold the D400 conflict evidence on each side; line 8 has the blank key. Line numbers include the header. All inventory records are fictional.
 
-## Available in v0.1.0
+## Available in v0.2.0
 
-- **Compare two CSVs by one key** — Load a before file and an after file, choose one key column, and inspect added, removed, and changed records with field-by-field differences. This version rejects duplicate keys.
+- **Compare two CSVs by one key** — Load a before file and an after file, choose one key column, and inspect added, removed, and changed records with field-by-field differences.
+- **Cancel exact copies** — For duplicate keys, cancel identical copies first. Pair a single remaining record on each side; when both sides still have records and a pairing cannot be determined, show conflict evidence and source rows. Diagnose blank keys.
 
 ## Privacy
 
@@ -39,13 +42,13 @@ The standalone app reads the files you choose in your browser, with no file-uplo
 
 ## Scope and limits
 
-Use RowDelta to inspect CSV snapshots such as inventory exports. Use unique keys: this release rejects duplicates. It is not a spreadsheet editor, database synchronizer, or automatic data repair tool. Inputs are UTF-8 CSV text, not Excel workbooks. Comparison options affect what counts as a difference; verify them before relying on a result. Large files depend on the memory available in your browser; no capacity or speed benchmark is claimed here.
+Use RowDelta to inspect CSV snapshots such as inventory exports. Duplicate keys can remain unresolved. A conflict is evidence to review, not a guessed update or an automatic merge. It is not a spreadsheet editor, database synchronizer, or automatic data repair tool. Inputs are UTF-8 CSV text, not Excel workbooks. Comparison options affect what counts as a difference; verify them before relying on a result. Large files depend on the memory available in your browser; no capacity or speed benchmark is claimed here.
 
 ## Download and source
 
-- [Standalone HTML for v0.1.0](https://github.com/Veiluna/rowdelta/releases/download/v0.1.0/rowdelta.html)
-- [Release page and attachments](https://github.com/Veiluna/rowdelta/releases/tag/v0.1.0)
-- [Source at v0.1.0](https://github.com/Veiluna/rowdelta/tree/v0.1.0)
+- [Standalone HTML for v0.2.0](https://github.com/Veiluna/rowdelta/releases/download/v0.2.0/rowdelta.html)
+- [Release page and attachments](https://github.com/Veiluna/rowdelta/releases/tag/v0.2.0)
+- [Source at v0.2.0](https://github.com/Veiluna/rowdelta/tree/v0.2.0)
 
 The release attachment is named `rowdelta.html`; the source entry point is `index.html`. This README documents local use and does not require a hosted demo.
 

@@ -28,9 +28,25 @@ test('column reordering and unusual names are safe and exact', () => {
   assert.equal(result.counts.unchanged, 1);
   assert.equal(Object.prototype.polluted, undefined);
 });
-test('ambiguous and empty keys reject v0.1 reconciliation', () => {
-  assert.throws(() => compare('id,v\n1,a\n1,b', 'id,v\n1,c'), /key/i);
-  assert.throws(() => compare('id,v\n,a', 'id,v\n1,c'), /key/i);
+test('duplicates cancel exact copies without guessing residual pairings', () => {
+  const result = compare('id,v\nk,A\nk,A\nk,B', 'id,v\nk,A\nk,C\nk,D');
+  assert.equal(result.counts.unchanged, 1);
+  assert.equal(result.counts.unresolved, 1);
+  const unresolved = result.records.find(r => r.type === 'unresolved');
+  assert.deepEqual(unresolved.before.map(row => row.line), [3, 4]);
+  assert.deepEqual(unresolved.after.map(row => row.line), [3, 4]);
+  assert.equal(unresolved.fields.length, 0);
+  const deletion = compare('id,v\nk,A\nk,A', 'id,v\nk,A');
+  assert.equal(deletion.counts.unchanged, 1);
+  assert.equal(deletion.counts.removed, 1);
+  assert.equal(deletion.records.find(r => r.type === 'removed').before[0].line, 3);
+});
+test('single residual pairs can change; empty keys never pair; unique groups continue', () => {
+  const result = compare('id,v\nk,A\nk,B\n,a\nu,old', 'id,v\nk,A\nk,C\n,a\nu,new');
+  assert.equal(result.counts.changed, 2);
+  assert.equal(result.counts.unresolved, 2);
+  assert.equal(result.diagnostics.filter(d => d.kind === 'empty-key').length, 2);
+  assert.equal(result.diagnostics.filter(d => d.kind === 'duplicate-key').length, 2);
 });
 test('key selection and schema are validated', () => {
   assert.throws(() => compare('id,v\n1,a', 'id,x\n1,b'), /columns/i);
