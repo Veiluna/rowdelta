@@ -63,3 +63,12 @@ test('composite keys are structured tuples, never joined strings', () => {
   assert.throws(() => C.compare(left, right, { keys: ['id', 'id'] }), /key/i);
   assert.equal(C.compare(csv('id,r,v\na,,x'), csv('id,r,v\na,,y'), { keys: ['id', 'r'] }).counts.unresolved, 2);
 });
+test('ignored non-key columns retain originals without affecting comparison', () => {
+  const result = compare('id,v,time\n1,a,t1\n2,b,t1', 'id,v,time\n1,a,t2\n2,c,t2', { ignoreColumns: ['time'] });
+  assert.equal(result.counts.unchanged, 1);
+  assert.equal(result.counts.changed, 1);
+  assert.deepEqual(result.records.find(r => r.type === 'changed').fields.map(f => f.column), ['v']);
+  assert.equal(result.records.find(r => r.type === 'unchanged').after[0].values[2], 't2');
+  assert.throws(() => compare('id,v\n1,a', 'id,v\n1,b', { ignoreColumns: ['id'] }), /key/i);
+  assert.throws(() => compare('id,v\n1,a', 'id,v\n1,b', { ignoreColumns: ['unknown'] }), /column/i);
+});

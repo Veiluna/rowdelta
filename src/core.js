@@ -48,7 +48,10 @@
     const keys = options.keys || [];
     if (!keys.length || new Set(keys).size !== keys.length || keys.some(key => !before.headers.includes(key) || !after.headers.includes(key))) throw new Error('Choose distinct key columns present in both files.');
     if (before.headers.length !== after.headers.length || before.headers.some(h => !after.headers.includes(h))) throw new Error('Both files must contain the same columns.');
-    const columns = before.headers;
+    const ignoreColumns = options.ignoreColumns || [];
+    if (ignoreColumns.some(column => keys.includes(column))) throw new Error('Key columns cannot be ignored.');
+    if (ignoreColumns.some(column => !before.headers.includes(column) && !after.headers.includes(column))) throw new Error('Unknown ignored column.');
+    const columns = before.headers.filter(column => !ignoreColumns.includes(column));
     const records = [], diagnostics = [];
     function cell(data, row, column) { return { present: true, value: row.values[data.headers.indexOf(column)] }; }
     function group(data, side) {
@@ -100,7 +103,7 @@
     }
     const counts = { added: 0, removed: 0, changed: 0, unchanged: 0, unresolved: 0 };
     for (const record of records) counts[record.type]++;
-    return { rules: { keys }, schema: { before: before.headers, after: after.headers }, sources: { before: { rows: before.rows.length, delimiter: before.delimiter }, after: { rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
+    return { rules: { keys, ignoreColumns }, schema: { before: before.headers, after: after.headers }, sources: { before: { rows: before.rows.length, delimiter: before.delimiter }, after: { rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
   }
   const api = { parseCSV, compare };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

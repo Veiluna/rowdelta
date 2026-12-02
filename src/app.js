@@ -3,6 +3,9 @@
   const C = globalThis.RowDelta;
   const $ = id => document.getElementById(id);
   const state = { before: null, after: null, result: null };
+  const fileErrors = { before: '', after: '' };
+  const savedRules = { ignoreColumns: [], trimValues: false, ignoreCase: false };
+  let comparisonError = '';
   const generation = { before: 0, after: 0 };
   const make = (tag, text, className) => {
     const element = document.createElement(tag);
@@ -10,24 +13,44 @@
     if (className) element.className = className;
     return element;
   };
-  function error(message) { $('error').textContent = message; $('error').hidden = !message; }
-  function invalidate() { state.result = null; $('results').hidden = true; $('empty').hidden = false; error(''); }
-  function options() { return { keys: [...document.querySelectorAll('input[name="key"]:checked')].map(input => input.value) }; }
+  function showErrors() {
+    const messages = ['before', 'after'].filter(side => fileErrors[side]).map(side => (side === 'before' ? 'Before: ' : 'After: ') + fileErrors[side]);
+    if (comparisonError) messages.push(comparisonError);
+    $('error').textContent = messages.join(' | '); $('error').hidden = !messages.length;
+  }
+  function error(message) { comparisonError = message; showErrors(); }
+  function invalidate() { if (state.before && state.after) Object.assign(savedRules, options()); state.result = null; $('results').hidden = true; $('empty').hidden = false; error(''); }
+  function options() { return { keys: [...document.querySelectorAll('input[name="key"]:checked')].map(input => input.value), ignoreColumns: [...document.querySelectorAll('input[name="ignore"]:checked')].map(input => input.value) }; }
+  function updateIgnore() {
+    $('more-rules').replaceChildren();
+    const group = make('div', undefined, 'rule-group'); group.append(make('span', 'Ignore fields', 'muted'));
+    const keys = options().keys;
+    savedRules.ignoreColumns = savedRules.ignoreColumns.filter(column => !keys.includes(column) && (state.before.headers.includes(column) || state.after.headers.includes(column)));
+    const columns = [...new Set([...state.before.headers, ...state.after.headers])].filter(column => !keys.includes(column));
+    for (const column of columns) {
+      const label = make('label', undefined, 'choice'); const input = make('input');
+      input.type = 'checkbox'; input.name = 'ignore'; input.value = column; input.checked = savedRules.ignoreColumns.includes(column); input.addEventListener('change', invalidate);
+      label.append(input, document.createTextNode(column)); group.append(label);
+    }
+    $('more-rules').append(group);
+  }
   function updateKeys() {
     $('keys').replaceChildren();
+    $('more-rules').replaceChildren();
     if (!state.before || !state.after) { $('compare').disabled = true; return; }
     const common = state.before.headers.filter(column => state.after.headers.includes(column));
     common.forEach((column, index) => {
       const label = make('label', undefined, 'choice');
       const input = make('input'); input.type = 'checkbox'; input.name = 'key'; input.value = column; input.checked = index === 0;
-      input.addEventListener('change', () => { invalidate(); $('compare').disabled = !options().keys.length; });
+      input.addEventListener('change', () => { invalidate(); updateIgnore(); $('compare').disabled = !options().keys.length; });
       label.append(input, document.createTextNode(column)); $('keys').append(label);
     });
     $('compare').disabled = common.length === 0;
+    updateIgnore();
     if (!common.length) error('No shared columns. Choose files with a common identity column.');
   }
   function loaded(side, data, name) {
-    state[side] = data;
+    state[side] = data; fileErrors[side] = ''; error('');
     $(side + '-name').textContent = name;
     $(side + '-hint').textContent = `${data.rows.length} records · ${data.headers.length} columns`;
     updateKeys();
@@ -35,7 +58,7 @@
   for (const side of ['before', 'after']) {
     $(side + '-file').addEventListener('change', async event => {
       const file = event.target.files[0]; if (!file) return;
-      const token = ++generation[side]; invalidate(); state[side] = null; updateKeys();
+      const token = ++generation[side]; fileErrors[side] = ''; invalidate(); state[side] = null; updateKeys();
       $(side + '-name').textContent = file.name; $(side + '-hint').textContent = 'Reading locally…';
       try {
         const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
@@ -44,18 +67,18 @@
       } catch (cause) {
         if (token !== generation[side]) return;
         $(side + '-hint').textContent = 'Could not read this file';
-        error(`${side === 'before' ? 'Before' : 'After'}: ${cause.message}`);
+        fileErrors[side] = cause.message; showErrors();
       }
     });
   }
   $('example').addEventListener('click', () => {
     for (const side of ['before', 'after']) { generation[side]++; $(side + '-file').value = ''; }
-    invalidate();
+    fileErrors.before = ''; fileErrors.after = ''; invalidate();
     loaded('before', C.parseCSV('id,item,stock,price\nSKU-001,Desk lamp,24,38.00\nSKU-002,Notebook,120,8.50\nSKU-003,Canvas bag,36,18.00\nSKU-004,Pencil set,60,6.00'), 'inventory-before.csv');
     loaded('after', C.parseCSV('id,item,stock,price\nSKU-001,Desk lamp,18,38.00\nSKU-002,Notebook,120,9.00\nSKU-004,Pencil set,60,6.00\nSKU-005,Ceramic mug,48,16.00'), 'inventory-after.csv');
     run();
   });
-  function lineText(rows) { return rows.length ? rows.map(row => `L${row.line} (#${row.record})`).join(', ') : '—'; }
+  function lineText(rows) { return rows.length ? rows.slice(0, 5).map(row => `L${row.line} (#${row.record})`).join(', ') + (rows.length > 5 ? ` … ${rows.length - 5} more source records` : '') : '—'; }
   function showCell(value, className) {
     const cell = make('td', undefined, className);
     if (!value.present) cell.append(make('span', 'missing', 'missing'));
@@ -78,16 +101,49 @@
       table.append(body); card.append(table);
     } else if (record.type === 'unresolved') {
       card.append(make('p', record.reason || 'Multiple residual records share this key. Pairing remains unresolved; inspect the original rows below.', 'explanation'));
-      for (const side of ['before', 'after']) for (const row of record[side]) {
-        card.append(make('div', `${side === 'before' ? 'Before' : 'After'} · line ${row.line} · record #${row.record}`, 'raw-title'));
-        card.append(make('pre', JSON.stringify(state[side].headers.map((column, index) => [column, row.values[index]]), null, 2), 'raw'));
+      for (const side of ['before', 'after']) {
+        const rows = make('div'); card.append(rows);
+        paged(rows, record[side], row => {
+          const evidence = make('div');
+          evidence.append(make('div', (side === 'before' ? 'Before' : 'After') + ' · line ' + row.line + ' · record #' + row.record, 'raw-title'));
+          evidence.append(make('pre', JSON.stringify(state[side].headers.map((column, index) => [column, row.values[index]]), null, 2), 'raw'));
+          return evidence;
+        }, side + ' source records');
       }
     } else card.append(make('p', 'All compared fields are equal.', 'explanation'));
     return card;
   }
+  function paged(container, items, renderer, label = 'entries', id = '') {
+    const size = 100, pages = Math.max(1, Math.ceil(items.length / size));
+    let page = 1;
+    const body = make('div'), nav = make('div', undefined, 'pagination');
+    if (id) nav.id = id;
+    const previous = make('button', 'Previous', 'secondary');
+    const next = make('button', 'Next', 'secondary');
+    if (id) { previous.id = id + '-previous'; next.id = id + '-next'; }
+    const status = make('span', undefined, 'muted');
+    const number = make('input'); number.type = 'number'; number.min = '1'; number.max = String(pages); number.value = '1';
+    number.setAttribute('aria-label', 'Page number for ' + label);
+    if (id) number.id = id + '-number';
+    const go = make('button', 'Go', 'secondary');
+    go.setAttribute('aria-label', 'Go to page for ' + label);
+    if (id) go.id = id + '-go';
+    nav.append(previous, status, next, number, go); nav.hidden = pages === 1;
+    container.replaceChildren(body, nav);
+    function draw() {
+      body.replaceChildren();
+      for (const item of items.slice((page - 1) * size, page * size)) body.append(renderer(item));
+      status.textContent = 'Page ' + page + ' of ' + pages + ' · ' + items.length + ' ' + label;
+      number.value = String(page); previous.disabled = page === 1; next.disabled = page === pages;
+    }
+    previous.addEventListener('click', () => { page--; draw(); });
+    next.addEventListener('click', () => { page++; draw(); });
+    go.addEventListener('click', () => { page = Math.min(pages, Math.max(1, Math.trunc(Number(number.value)) || 1)); draw(); });
+    draw();
+  }
   function renderRecords() {
     const visible = state.result.records.filter(record => record.type !== 'unchanged');
-    $('records').replaceChildren(...visible.map(renderRecord));
+    paged($('records'), visible, renderRecord, 'reconciliation entries', 'record-page');
     $('visible-count').textContent = `${visible.length} differences · ${state.result.counts.unchanged} unchanged records`;
     if (!visible.length) $('records').append(make('p', 'No differences found under these comparison rules.', 'muted'));
   }
@@ -100,8 +156,9 @@
     $('diagnostics').replaceChildren();
     if (state.result.diagnostics.length) {
       const panel = make('details', undefined, 'diagnostic');
-      panel.append(make('summary', `${state.result.diagnostics.length} key diagnostics · exact copies cancel first; ambiguous rows stay unresolved`));
-      for (const entry of state.result.diagnostics) panel.append(make('p', `${entry.side} · ${entry.kind} · ${JSON.stringify(entry.key)} · ${lineText(entry.rows)}`));
+      panel.append(make('summary', `${state.result.diagnostics.length} key diagnostics · exact original values in compared fields cancel first; ambiguous rows stay unresolved`));
+      const entries = make('div'); panel.append(entries);
+      paged(entries, state.result.diagnostics, entry => make('p', `${entry.side} · ${entry.kind} · ${JSON.stringify(entry.key)} · ${lineText(entry.rows)}`), 'key diagnostics');
       $('diagnostics').append(panel);
     }
     renderRecords();
