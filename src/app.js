@@ -61,6 +61,7 @@
   }
   function loaded(side, data, name, original) {
     state[side] = data; fileErrors[side] = ''; error('');
+    data.name = name;
     if (original !== undefined) originals[side] = original;
     names[side] = name;
     $(side + '-name').textContent = name;
@@ -197,6 +198,9 @@
     const button = make('button', 'Export visible CSV ↓', 'secondary');
     button.addEventListener('click', () => download(C.exportCSV(state.result, currentFilter()), 'rowdelta-visible.csv', 'text/csv;charset=utf-8'));
     $('exports').append(button);
+    const json = make('button', 'Export full JSON ↓', 'secondary');
+    json.addEventListener('click', () => download(C.exportJSON(state.result, currentFilter()), 'rowdelta-full.json', 'application/json;charset=utf-8'));
+    $('exports').append(json);
   }
   function render() {
     $('results').hidden = false; $('empty').hidden = true;

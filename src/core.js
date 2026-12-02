@@ -123,7 +123,7 @@
     }
     const counts = { added: 0, removed: 0, changed: 0, unchanged: 0, unresolved: 0 };
     for (const record of records) counts[record.type]++;
-    return { rules: { keys, ignoreColumns, trimValues: !!options.trimValues, ignoreCase: !!options.ignoreCase, keyNormalization: 'none', duplicateMatching: 'raw-compared-fields' }, schema, sources: { before: { rows: before.rows.length, delimiter: before.delimiter }, after: { rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
+    return { rules: { keys, ignoreColumns, trimValues: !!options.trimValues, ignoreCase: !!options.ignoreCase, keyNormalization: 'none', duplicateMatching: 'raw-compared-fields' }, schema, sources: { before: { name: before.name ?? null, rows: before.rows.length, delimiter: before.delimiter }, after: { name: after.name ?? null, rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
   }
   function filterRecords(result, filter = {}) {
     const type = filter.type || 'differences';
@@ -163,7 +163,16 @@
     }
     return '\uFEFF' + rows.map(row => row.map(escape).join(',')).join('\r\n') + '\r\n';
   }
-  const api = { parseCSV, compare, filterRecords, exportCSV };
+  function exportJSON(result, filter = {}) {
+    const report = {
+      tool: 'RowDelta', toolVersion: '1.0.0', formatVersion: 1,
+      scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', searchActive: !!filter.query } },
+      parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
+      rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
+    };
+    return JSON.stringify(report, null, 2) + '\n';
+  }
+  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

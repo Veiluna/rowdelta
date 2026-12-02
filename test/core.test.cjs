@@ -141,10 +141,40 @@ test('spreadsheet formula-like CSV cells are escaped and unresolved rows stay un
   assert.ok(values.every(row => !(row[beforeIndex] === 'true' && row[afterIndex] === 'true')));
   assert.equal(result.records[0].before[0].values[1], '=1+1');
 });
+test('JSON is reproducible and explicitly full, including unchanged and unresolved evidence', () => {
+  const result = compare('id,v\nk,A\nk,A\nk,B\n,x\nu,=1+1', 'id,v\nk,A\nk,C\nk,D\n,x\nu,=1+1', { ignoreCase: true });
+  const filter = { type: 'changed', query: 'no match' };
+  const encoded = C.exportJSON(result, filter);
+  assert.equal(encoded, C.exportJSON(result, filter));
+  const report = JSON.parse(encoded);
+  assert.equal(report.formatVersion, 1);
+  assert.equal(report.scope.kind, 'full');
+  assert.equal(report.scope.visibleEntryCount, 0);
+  assert.equal(report.records.length, result.records.length);
+  assert.ok(report.records.some(r => r.type === 'unchanged'));
+  assert.ok(report.records.some(r => r.type === 'unresolved'));
+  assert.deepEqual(report.rules.keys, ['id']);
+  assert.equal(report.rules.ignoreCase, true);
+  for (const side of ['before', 'after']) {
+    const evidence = report.records.flatMap(r => r[side]);
+    assert.equal(evidence.length, 5);
+    assert.equal(new Set(evidence.map(row => row.record)).size, 5);
+    assert.ok(evidence.every(row => Number.isInteger(row.line)));
+  }
+  assert.ok(encoded.includes('=1+1'));
+  assert.equal(report.generatedAt, undefined);
+});
 
 test('unresolved CSV explicitly discloses inclusion of ignored source fields', () => {
   const result = compare('id,v,memo\nk,a,SECRET1\nk,b,SECRET2', 'id,v,memo\nk,c,SECRET3\nk,d,SECRET4', { ignoreColumns: ['memo'] });
   const report = csv(C.exportCSV(result));
   assert.ok(report.rows.some(row => row.values.includes('SECRET1')));
   assert.ok(report.rows.every(row => row.values.some(value => value.includes('even ignored fields'))));
+});
+
+test('full JSON removes unmatched raw search text', () => {
+  const result = compare('id,v\n1,a', 'id,v\n1,b');
+  const text = C.exportJSON(result, { query: 'PRIVATE_UNMATCHED_SEARCH' });
+  assert.equal(text.includes('PRIVATE_UNMATCHED_SEARCH'), false);
+  assert.equal(JSON.parse(text).scope.viewFilter.searchActive, true);
 });

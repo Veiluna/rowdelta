@@ -759,7 +759,7 @@ summary {
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v0.9.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.0.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
 <section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
 <section class="input-grid" aria-label="Source files">
 <label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
@@ -770,7 +770,7 @@ summary {
 <p id="error" class="error" role="alert" hidden></p>
 <section id="results" hidden aria-label="Comparison results"><div class="result-heading"><div><h2>Comparison results</h2></div><div id="exports"></div></div><div id="counts" class="counts"></div><div id="schema" class="schema" hidden></div><div id="diagnostics"></div><div id="filters" class="filters"></div><p id="visible-count" class="muted" aria-live="polite"></p><div id="records"></div></section>
 <section id="empty" class="empty"><h2>Choose two files to begin</h2><p>Use Browse file above, or try the sample to explore a completed comparison.</p><div class="assurances"><span>✓ Values stay as text</span><span>✓ Source lines included</span><span>✓ Works without internet</span></div></section>
-<p class="muted">CSV exports all filter-matching entries across every page. Unresolved entries include all original source fields, including ignored columns, without pairing rows. CSV exports only filter-matching entries. Formula-like cells are prefixed with an apostrophe for spreadsheet safety; original values stay unchanged in the comparison.</p>
+<p class="muted">CSV exports all filter-matching entries across every page. Unresolved entries include all original source fields, including ignored columns, without pairing rows. CSV exports only filter-matching entries and prefixes formula-like cells with an apostrophe for spreadsheet safety. JSON exports the full reconciliation, including unchanged and unresolved entries, original values, rules, structure, and source lines. JSON always includes all records regardless of the active filters.</p>
 <footer><span>RowDelta · Offline CSV comparison</span><span>Local files · UTF-8 · No telemetry</span></footer>
 </main><script>'use strict';
 (function (root) {
@@ -897,7 +897,7 @@ summary {
     }
     const counts = { added: 0, removed: 0, changed: 0, unchanged: 0, unresolved: 0 };
     for (const record of records) counts[record.type]++;
-    return { rules: { keys, ignoreColumns, trimValues: !!options.trimValues, ignoreCase: !!options.ignoreCase, keyNormalization: 'none', duplicateMatching: 'raw-compared-fields' }, schema, sources: { before: { rows: before.rows.length, delimiter: before.delimiter }, after: { rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
+    return { rules: { keys, ignoreColumns, trimValues: !!options.trimValues, ignoreCase: !!options.ignoreCase, keyNormalization: 'none', duplicateMatching: 'raw-compared-fields' }, schema, sources: { before: { name: before.name ?? null, rows: before.rows.length, delimiter: before.delimiter }, after: { name: after.name ?? null, rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
   }
   function filterRecords(result, filter = {}) {
     const type = filter.type || 'differences';
@@ -937,7 +937,16 @@ summary {
     }
     return '\uFEFF' + rows.map(row => row.map(escape).join(',')).join('\r\n') + '\r\n';
   }
-  const api = { parseCSV, compare, filterRecords, exportCSV };
+  function exportJSON(result, filter = {}) {
+    const report = {
+      tool: 'RowDelta', toolVersion: '1.0.0', formatVersion: 1,
+      scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', searchActive: !!filter.query } },
+      parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
+      rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
+    };
+    return JSON.stringify(report, null, 2) + '\n';
+  }
+  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -1004,6 +1013,7 @@ summary {
   }
   function loaded(side, data, name, original) {
     state[side] = data; fileErrors[side] = ''; error('');
+    data.name = name;
     if (original !== undefined) originals[side] = original;
     names[side] = name;
     $(side + '-name').textContent = name;
@@ -1140,6 +1150,9 @@ summary {
     const button = make('button', 'Export visible CSV ↓', 'secondary');
     button.addEventListener('click', () => download(C.exportCSV(state.result, currentFilter()), 'rowdelta-visible.csv', 'text/csv;charset=utf-8'));
     $('exports').append(button);
+    const json = make('button', 'Export full JSON ↓', 'secondary');
+    json.addEventListener('click', () => download(C.exportJSON(state.result, currentFilter()), 'rowdelta-full.json', 'application/json;charset=utf-8'));
+    $('exports').append(json);
   }
   function render() {
     $('results').hidden = false; $('empty').hidden = true;
