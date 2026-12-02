@@ -1,8 +1,8 @@
-# RowDelta v1.2.0
+# RowDelta v1.3.0
 
-Swap the before and after sources, including applied data, source names, separator choices and each side’s unsubmitted paste draft. Applicable keys and comparison rules remain selected; compare again to inspect the reversed changes.
+Each source independently detects comma, tab or semicolon from its header and valid CSV structure. The detected separator is shown. If multiple separators produce valid multi-column tables, choose the intended separator explicitly; single-column data uses comma. Try examples/semicolon.csv and examples/tab.tsv.
 
-可互换前后来源，同时交换已载入的数据、来源名称、分隔符及各自尚未应用的粘贴草稿；保留适用键列和比较规则，再次比较即可查看反向变更。
+两侧根据表头与有效 CSV 结构分别探测逗号、制表符或分号，并显示结果；若多个分隔符均能解析出有效多列表格，需手动选择，单列数据按逗号处理。可试 examples/semicolon.csv 与 examples/tab.tsv。
 
 Includes the capabilities and reviewed fixes from the preceding version. / 包含上一版功能及已评审修正。
 

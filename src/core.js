@@ -165,14 +165,37 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.2.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.3.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
     };
     return JSON.stringify(report, null, 2) + '\n';
   }
-  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON };
+  function detectDelimiter(source) {
+    function width(delimiter) {
+      let quoted = false, fields = 1, touched = false;
+      for (let index = 0; index < source.length; index++) {
+        const char = source[index];
+        if (char === '"') { if (quoted && source[index + 1] === '"') index++; else quoted = !quoted; touched = true; }
+        else if (!quoted && (char === '\r' || char === '\n')) { if (touched) break; }
+        else if (!quoted && char === delimiter) { fields++; touched = true; }
+        else if (char !== '\uFEFF') touched = true;
+      }
+      return fields;
+    }
+    const candidates = [',', ';', '\t'].map(delimiter => {
+      try { return { delimiter, width: width(delimiter), data: parseCSV(source, delimiter) }; }
+      catch (error) { return { delimiter, width: width(delimiter), error }; }
+    });
+    const valid = candidates.filter(candidate => candidate.data && candidate.data.headers.length > 1);
+    if (valid.length > 1) throw new Error('Ambiguous delimiter. Choose comma, semicolon, or tab explicitly.');
+    if (valid.length === 1) return { delimiter: valid[0].delimiter, singleColumn: false };
+    const widest = candidates.reduce((best, candidate) => candidate.width > best.width ? candidate : best);
+    if (widest.width > 1 || !widest.data) throw new Error('Could not detect delimiter. ' + widest.error.message);
+    return { delimiter: ',', singleColumn: true };
+  }
+  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -65,6 +65,11 @@
     updateIgnore();
     if (!common.length) error('No shared columns. Choose files with a common identity column.');
   }
+  function parseSource(side, text) {
+    const choice = $(side + '-delimiter').value;
+    const delimiter = choice === 'auto' ? C.detectDelimiter(text).delimiter : choice;
+    return C.parseCSV(text, delimiter);
+  }
   function loaded(side, data, name, original) {
     state[side] = data; fileErrors[side] = ''; error('');
     data.name = name;
@@ -76,13 +81,13 @@
   function displaySource(side) {
     const data = state[side];
     $(side + '-name').textContent = names[side];
-    $(side + '-hint').textContent = `${data.rows.length} records · ${data.headers.length} columns`;
+    $(side + '-hint').textContent = `${data.rows.length} records · ${data.headers.length} columns · ${data.delimiter === '\t' ? 'tab' : data.delimiter === ';' ? 'semicolon' : 'comma'}${$(side + '-delimiter').value === 'auto' ? ' (detected)' : ''}`;
   }
   for (const side of ['before', 'after']) {
     const wrapper = make('label', undefined, 'delimiter-wrap'); wrapper.append(document.createTextNode('Separator'));
     const select = make('select', undefined, 'delimiter'); select.id = side + '-delimiter';
     select.setAttribute('aria-label', `${side} file delimiter`);
-    for (const [value, title] of [[',', 'CSV · comma'], ['\t', 'TSV · tab'], [';', 'CSV · semicolon']]) {
+    for (const [value, title] of [['auto', 'Auto-detect'], [',', 'CSV · comma'], ['\t', 'TSV · tab'], [';', 'CSV · semicolon']]) {
       const option = make('option', title); option.value = value; select.append(option);
     }
     wrapper.append(select); $(side + '-file').closest('label').after(wrapper);
@@ -95,7 +100,7 @@
       generation[side]++; fileErrors[side] = ''; invalidate(); state[side] = null; updateKeys();
       const text = area.value; originals[side] = text; names[side] = side + '-pasted.csv';
       $(side + '-name').textContent = names[side]; $(side + '-file').value = '';
-      try { loaded(side, C.parseCSV(text, select.value), names[side], text); }
+      try { loaded(side, parseSource(side, text), names[side], text); }
       catch (cause) { $(side + '-hint').textContent = 'Pasted text could not be read'; fileErrors[side] = cause.message; showErrors(); }
     });
     paste.append(area, use); container.append(paste);
@@ -103,7 +108,7 @@
     select.addEventListener('change', () => {
       fileErrors[side] = ''; invalidate(); state[side] = null; updateKeys();
       if (originals[side] === null) return;
-      try { loaded(side, C.parseCSV(originals[side], select.value), names[side]); }
+      try { loaded(side, parseSource(side, originals[side]), names[side]); }
       catch (cause) { $(side + '-hint').textContent = 'Check the separator'; fileErrors[side] = cause.message; showErrors(); }
     });
     $(side + '-file').addEventListener('change', async event => {
@@ -114,7 +119,7 @@
         const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
         if (token !== generation[side]) return;
         originals[side] = text; names[side] = file.name;
-        loaded(side, C.parseCSV(text, select.value), file.name, text);
+        loaded(side, parseSource(side, text), file.name, text);
       } catch (cause) {
         if (token !== generation[side]) return;
         $(side + '-hint').textContent = 'Could not read this file';
