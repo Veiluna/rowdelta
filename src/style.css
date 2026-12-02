@@ -820,3 +820,27 @@ summary {
   resize: vertical;
   font: 12px monospace;
 }
+
+.selected-key-profile {
+  flex-basis: 100%;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.selected-key-profile h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.selected-key-profile p {
+  margin: 7px 0;
+  font-size: 12px;
+}
+
+.tuple-columns {
+  font-family: ui-monospace, monospace;
+}

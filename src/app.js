@@ -78,9 +78,31 @@
     }
     $('more-rules').append(tolerance);
   }
+  function updateSelectedKeyProfile() {
+    let panel = $('selected-key-profile');
+    if (!panel) {
+      panel = make('section', undefined, 'selected-key-profile'); panel.id = 'selected-key-profile'; panel.setAttribute('aria-live', 'polite');
+      $('keys').after(panel);
+    }
+    panel.hidden = false;
+    panel.replaceChildren();
+    panel.append(make('h3', 'Selected key tuple quality'));
+    const keys = options().keys;
+    if (!keys.length) panel.append(make('p', 'Select at least one key to inspect the full tuple.', 'muted'));
+    else {
+      const profile = C.selectedKeyProfile(state.before, state.after, keys, columnMapping);
+      for (const side of ['before', 'after']) {
+        panel.append(make('p', `${side === 'before' ? 'Before' : 'After'} tuple: ${JSON.stringify(profile.columns[side])}`, 'tuple-columns'));
+        const value = profile[side];
+        panel.append(make('p', `${side}: ${value.emptyRows} empty key rows · ${value.distinctNonEmpty} distinct non-empty key groups · ${value.duplicateGroups} duplicate groups / ${value.duplicateRows} rows`));
+      }
+      panel.append(make('p', 'Counts use the entire selected tuple, with exact original text. Any blank or whitespace-only component makes an empty key row; duplicate rows include every row in repeated non-empty tuples.', 'muted'));
+    }
+  }
   function updateKeys(requestedKeys, allowDefault = requestedKeys === undefined) {
     const mappingOpen = !!$('column-mapping')?.open, profilesOpen = !!$('key-profiles')?.open;
     $('key-profiles')?.remove();
+    if ($('selected-key-profile')) { $('selected-key-profile').replaceChildren(); $('selected-key-profile').hidden = true; }
     $('column-mapping')?.remove();
     $('keys').replaceChildren();
     $('more-rules').replaceChildren();
@@ -109,11 +131,12 @@
     ordered.forEach(column => {
       const label = make('label', undefined, 'choice');
       const input = make('input'); input.type = 'checkbox'; input.name = 'key'; input.value = column; input.checked = selected.includes(column);
-      input.addEventListener('change', () => { invalidate(); updateIgnore(); $('compare').disabled = !options().keys.length; });
+      input.addEventListener('change', () => { invalidate(); updateIgnore(); updateSelectedKeyProfile(); $('compare').disabled = !options().keys.length; });
       label.append(input, document.createTextNode(column)); $('keys').append(label);
     });
     $('compare').disabled = selected.length === 0;
     updateIgnore();
+    updateSelectedKeyProfile();
     if (!common.length) error('No shared columns. Choose files with a common identity column.');
   }
   function parseSource(side, text) {

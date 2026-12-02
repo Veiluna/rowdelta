@@ -1,9 +1,7 @@
-# RowDelta v1.10.0
+# RowDelta v1.11.0
 
-Import a comparison-config after loading both sources. It validates the exact ordered source headers, format, delimiters and every editable rule, then reparses locally and applies the settings together. Unsupported fields or any mismatch keep the current settings and result view unchanged. Imported composite keys appear in configuration order. Record identities and subsequent exports use that order. Review the restored rules before comparing again.
+Added an always-visible quality panel for the entire selected key tuple. Before and After each show empty key rows, distinct non-empty groups, duplicate groups and all rows in those duplicate groups. Tuple identities avoid concatenation collisions and retain exact source text. Mapped source names, key order, selection changes, imported settings and swaps are reflected immediately. Existing candidate profiles remain per-column.
 
-载入两侧来源后可导入比较配置；校验表头名称与顺序、格式、分隔符及全部可编辑规则，先在本地重新解析，再统一应用。未知字段或任何不匹配都会保留原设置与结果视图；导入成功后，界面、记录标识及再次导出的配置均沿用复合键的原有顺序。核对规则后可再次比较。
+新增当前完整主键元组的两侧质量统计，字段映射显示实际左右列名，保留原文精确分组。空键行与非空重复组分别计数，不推测身份或配对。
 
-Includes the capabilities and reviewed fixes from the preceding version. / 包含上一版功能及已评审修正。
-
-Open index.html locally, or download rowdelta.html from this release. Run npm test and npm run lint for source checks. The examples directory contains fictional data. / 本地打开 index.html，或从发布页下载 rowdelta.html。源码检查使用 npm test 与 npm run lint；examples 仅含虚构数据。
+Includes preceding capabilities. MIT licensed, zero runtime dependencies. Open index.html locally; the release attachment is rowdelta.html. Source verification: npm test, npm run build and npm run lint. Independent review is required before publication.

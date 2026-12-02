@@ -827,11 +827,35 @@ summary {
   resize: vertical;
   font: 12px monospace;
 }
+
+.selected-key-profile {
+  flex-basis: 100%;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.selected-key-profile h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.selected-key-profile p {
+  margin: 7px 0;
+  font-size: 12px;
+}
+
+.tuple-columns {
+  font-family: ui-monospace, monospace;
+}
 </style>
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.10.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.11.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
 <section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
 <section class="input-grid" aria-label="Source files">
 <label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
@@ -1039,7 +1063,7 @@ summary {
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.10.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.11.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -1106,6 +1130,24 @@ summary {
     }
     return before.headers.filter(column => after.headers.includes(column)).map(column => ({ column, before: profile(before, column), after: profile(after, column) }));
   }
+  function selectedKeyProfile(before, after, keys, columnMapping = []) {
+    const headers = mappedHeaders(before, after, columnMapping);
+    if (!Array.isArray(keys) || !keys.length || new Set(keys).size !== keys.length || keys.some(key => !before.headers.includes(key) || !headers.includes(key))) throw new Error('Choose distinct key columns present in both files.');
+    const columns = { before: [...keys], after: keys.map(key => after.headers[headers.indexOf(key)]) };
+    function profile(data, names) {
+      const indices = names.map(name => data.headers.indexOf(name)), counts = new Map();
+      let emptyRows = 0;
+      for (const row of data.rows) {
+        const tuple = indices.map(index => row.values[index]);
+        if (tuple.some(value => !value.trim())) { emptyRows++; continue; }
+        const identity = JSON.stringify(tuple);
+        counts.set(identity, (counts.get(identity) || 0) + 1);
+      }
+      const duplicates = [...counts.values()].filter(count => count > 1);
+      return { rows: data.rows.length, emptyRows, distinctNonEmpty: counts.size, duplicateGroups: duplicates.length, duplicateRows: duplicates.reduce((total, count) => total + count, 0), unique: !emptyRows && !duplicates.length };
+    }
+    return { columns, before: profile(before, columns.before), after: profile(after, columns.after) };
+  }
   function exportConfig(before, after, options) {
     const validated = compare({ ...before, rows: [] }, { ...after, rows: [] }, options).rules;
     const rules = {};
@@ -1139,7 +1181,7 @@ summary {
     sanitized.delimiters = { before: config.delimiters.before, after: config.delimiters.after };
     return sanitized;
   }
-  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, mappedHeaders, exportConfig, importConfig };
+  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, selectedKeyProfile, mappedHeaders, exportConfig, importConfig };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -1223,9 +1265,31 @@ summary {
     }
     $('more-rules').append(tolerance);
   }
+  function updateSelectedKeyProfile() {
+    let panel = $('selected-key-profile');
+    if (!panel) {
+      panel = make('section', undefined, 'selected-key-profile'); panel.id = 'selected-key-profile'; panel.setAttribute('aria-live', 'polite');
+      $('keys').after(panel);
+    }
+    panel.hidden = false;
+    panel.replaceChildren();
+    panel.append(make('h3', 'Selected key tuple quality'));
+    const keys = options().keys;
+    if (!keys.length) panel.append(make('p', 'Select at least one key to inspect the full tuple.', 'muted'));
+    else {
+      const profile = C.selectedKeyProfile(state.before, state.after, keys, columnMapping);
+      for (const side of ['before', 'after']) {
+        panel.append(make('p', `${side === 'before' ? 'Before' : 'After'} tuple: ${JSON.stringify(profile.columns[side])}`, 'tuple-columns'));
+        const value = profile[side];
+        panel.append(make('p', `${side}: ${value.emptyRows} empty key rows · ${value.distinctNonEmpty} distinct non-empty key groups · ${value.duplicateGroups} duplicate groups / ${value.duplicateRows} rows`));
+      }
+      panel.append(make('p', 'Counts use the entire selected tuple, with exact original text. Any blank or whitespace-only component makes an empty key row; duplicate rows include every row in repeated non-empty tuples.', 'muted'));
+    }
+  }
   function updateKeys(requestedKeys, allowDefault = requestedKeys === undefined) {
     const mappingOpen = !!$('column-mapping')?.open, profilesOpen = !!$('key-profiles')?.open;
     $('key-profiles')?.remove();
+    if ($('selected-key-profile')) { $('selected-key-profile').replaceChildren(); $('selected-key-profile').hidden = true; }
     $('column-mapping')?.remove();
     $('keys').replaceChildren();
     $('more-rules').replaceChildren();
@@ -1254,11 +1318,12 @@ summary {
     ordered.forEach(column => {
       const label = make('label', undefined, 'choice');
       const input = make('input'); input.type = 'checkbox'; input.name = 'key'; input.value = column; input.checked = selected.includes(column);
-      input.addEventListener('change', () => { invalidate(); updateIgnore(); $('compare').disabled = !options().keys.length; });
+      input.addEventListener('change', () => { invalidate(); updateIgnore(); updateSelectedKeyProfile(); $('compare').disabled = !options().keys.length; });
       label.append(input, document.createTextNode(column)); $('keys').append(label);
     });
     $('compare').disabled = selected.length === 0;
     updateIgnore();
+    updateSelectedKeyProfile();
     if (!common.length) error('No shared columns. Choose files with a common identity column.');
   }
   function parseSource(side, text) {

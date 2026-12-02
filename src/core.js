@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.10.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.11.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -258,6 +258,24 @@
     }
     return before.headers.filter(column => after.headers.includes(column)).map(column => ({ column, before: profile(before, column), after: profile(after, column) }));
   }
+  function selectedKeyProfile(before, after, keys, columnMapping = []) {
+    const headers = mappedHeaders(before, after, columnMapping);
+    if (!Array.isArray(keys) || !keys.length || new Set(keys).size !== keys.length || keys.some(key => !before.headers.includes(key) || !headers.includes(key))) throw new Error('Choose distinct key columns present in both files.');
+    const columns = { before: [...keys], after: keys.map(key => after.headers[headers.indexOf(key)]) };
+    function profile(data, names) {
+      const indices = names.map(name => data.headers.indexOf(name)), counts = new Map();
+      let emptyRows = 0;
+      for (const row of data.rows) {
+        const tuple = indices.map(index => row.values[index]);
+        if (tuple.some(value => !value.trim())) { emptyRows++; continue; }
+        const identity = JSON.stringify(tuple);
+        counts.set(identity, (counts.get(identity) || 0) + 1);
+      }
+      const duplicates = [...counts.values()].filter(count => count > 1);
+      return { rows: data.rows.length, emptyRows, distinctNonEmpty: counts.size, duplicateGroups: duplicates.length, duplicateRows: duplicates.reduce((total, count) => total + count, 0), unique: !emptyRows && !duplicates.length };
+    }
+    return { columns, before: profile(before, columns.before), after: profile(after, columns.after) };
+  }
   function exportConfig(before, after, options) {
     const validated = compare({ ...before, rows: [] }, { ...after, rows: [] }, options).rules;
     const rules = {};
@@ -291,7 +309,7 @@
     sanitized.delimiters = { before: config.delimiters.before, after: config.delimiters.after };
     return sanitized;
   }
-  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, mappedHeaders, exportConfig, importConfig };
+  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, selectedKeyProfile, mappedHeaders, exportConfig, importConfig };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

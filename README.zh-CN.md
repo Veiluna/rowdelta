@@ -1,8 +1,11 @@
-# RowDelta v1.10.0
+# RowDelta v1.11.0
+
+本版新增常显的“Selected key tuple quality”面板，按当前选中的完整主键元组，分别显示两侧的空键行数、非空不同键组数、重复组数及这些重复组内的全部行数。任一分量为空或仅含空白，该行即计为空键行；非空元组按原始文本精确分组，不受值规范化或数值容差影响。选择主键、更改字段映射、导入配置、交换或重载来源后同步刷新。Before/After 元组标签按键顺序显示各侧真实字段名；可展开的候选列统计仍逐列展示。
+
 
 本地 CSV 比较工具：先抵消相同副本，对无法确定配对的重复键展示证据。
 
-[English](README.md) · [下载 rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v1.10.0/rowdelta.html) · [版本说明](https://github.com/Veiluna/rowdelta/releases/tag/v1.10.0) · [MIT 许可证](LICENSE)
+[English](README.md) · [下载 rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v1.11.0/rowdelta.html) · [版本说明](https://github.com/Veiluna/rowdelta/releases/tag/v1.11.0) · [MIT 许可证](LICENSE)
 
 ![RowDelta 重复键对账界面](docs/preview.png)
 
@@ -33,7 +36,7 @@
 
 两份文件的第 6、7 行是 D400 冲突证据，第 8 行为空键（行号包含表头）。这些都是虚构的库存记录。
 
-## v1.10.0 的功能
+## v1.11.0 的功能
 
 - **按单列键比较两份 CSV**：选择一个键列，查看新增、移除和修改记录，以及逐字段差异。
 - **先按参与比较字段原值精确抵消副本**：重复键组先按参与比较字段的原值精确抵消副本；两侧各剩一条时配对。两侧仍有记录且无法确定对应关系时，展示冲突证据与源行；同时诊断空键。
@@ -56,9 +59,9 @@
 
 ## 下载与源码
 
-- [v1.10.0 独立 HTML](https://github.com/Veiluna/rowdelta/releases/download/v1.10.0/rowdelta.html)
-- [发布页及附件](https://github.com/Veiluna/rowdelta/releases/tag/v1.10.0)
-- [v1.10.0 对应源码](https://github.com/Veiluna/rowdelta/tree/v1.10.0)
+- [v1.11.0 独立 HTML](https://github.com/Veiluna/rowdelta/releases/download/v1.11.0/rowdelta.html)
+- [发布页及附件](https://github.com/Veiluna/rowdelta/releases/tag/v1.11.0)
+- [v1.11.0 对应源码](https://github.com/Veiluna/rowdelta/tree/v1.11.0)
 
 发布附件名为 `rowdelta.html`，源码入口为 `index.html`。以上均为本地使用方式，无需在线演示站点。
 
