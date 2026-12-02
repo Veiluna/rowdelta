@@ -54,6 +54,14 @@
     const columns = before.headers.filter(column => !ignoreColumns.includes(column));
     const records = [], diagnostics = [];
     function cell(data, row, column) { return { present: true, value: row.values[data.headers.indexOf(column)] }; }
+    function normalize(value) {
+      if (options.trimValues) value = value.trim();
+      if (options.ignoreCase) value = value.toLowerCase();
+      return value;
+    }
+    function equal(a, b, column) {
+      return a.present === b.present && (!a.present || (keys.includes(column) ? a.value === b.value : normalize(a.value) === normalize(b.value)));
+    }
     function group(data, side) {
       const groups = new Map();
       for (const row of data.rows) {
@@ -72,7 +80,7 @@
     }
     const left = group(before, 'before'), right = group(after, 'after');
     function emit(type, key, oldRows, newRows) {
-      const fields = type === 'unresolved' ? [] : columns.map(column => ({ column, before: oldRows.length ? cell(before, oldRows[0], column) : { present: false }, after: newRows.length ? cell(after, newRows[0], column) : { present: false } })).filter(field => JSON.stringify(field.before) !== JSON.stringify(field.after));
+      const fields = type === 'unresolved' ? [] : columns.map(column => ({ column, before: oldRows.length ? cell(before, oldRows[0], column) : { present: false }, after: newRows.length ? cell(after, newRows[0], column) : { present: false } })).filter(field => !equal(field.before, field.after, field.column));
       records.push({ type, key, before: oldRows, after: newRows, fields });
     }
     for (const id of new Set([...left.keys(), ...right.keys()])) {
@@ -96,14 +104,17 @@
         } else remainingOld.push(row);
       }
       const remainingNew = newRows.filter(row => !used.has(row));
-      if (remainingOld.length === 1 && remainingNew.length === 1) emit('changed', key, remainingOld, remainingNew);
+      if (remainingOld.length === 1 && remainingNew.length === 1) {
+        const same = columns.every(column => equal(cell(before, remainingOld[0], column), cell(after, remainingNew[0], column), column));
+        emit(same ? 'unchanged' : 'changed', key, remainingOld, remainingNew);
+      }
       else if (!remainingNew.length) for (const row of remainingOld) emit('removed', key, [row], []);
       else if (!remainingOld.length) for (const row of remainingNew) emit('added', key, [], [row]);
       else emit('unresolved', key, remainingOld, remainingNew);
     }
     const counts = { added: 0, removed: 0, changed: 0, unchanged: 0, unresolved: 0 };
     for (const record of records) counts[record.type]++;
-    return { rules: { keys, ignoreColumns }, schema: { before: before.headers, after: after.headers }, sources: { before: { rows: before.rows.length, delimiter: before.delimiter }, after: { rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
+    return { rules: { keys, ignoreColumns, trimValues: !!options.trimValues, ignoreCase: !!options.ignoreCase, keyNormalization: 'none', duplicateMatching: 'raw-compared-fields' }, schema: { before: before.headers, after: after.headers }, sources: { before: { rows: before.rows.length, delimiter: before.delimiter }, after: { rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
   }
   const api = { parseCSV, compare };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

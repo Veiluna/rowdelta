@@ -72,3 +72,17 @@ test('ignored non-key columns retain originals without affecting comparison', ()
   assert.throws(() => compare('id,v\n1,a', 'id,v\n1,b', { ignoreColumns: ['id'] }), /key/i);
   assert.throws(() => compare('id,v\n1,a', 'id,v\n1,b', { ignoreColumns: ['unknown'] }), /column/i);
 });
+test('optional value normalization preserves originals and exact key identity', () => {
+  const result = compare('id,v\n01, Hello ', 'id,v\n01,hello', { trimValues: true, ignoreCase: true });
+  assert.equal(result.counts.unchanged, 1);
+  assert.equal(result.records[0].before[0].values[1], ' Hello ');
+  assert.equal(result.records[0].after[0].values[1], 'hello');
+  assert.equal(compare('id,v\n01, Hello ', 'id,v\n01,hello').counts.changed, 1);
+  const identity = compare('id,v\n A,x', 'id,v\na,x', { trimValues: true, ignoreCase: true });
+  assert.equal(identity.counts.added, 1);
+  assert.equal(identity.counts.removed, 1);
+});
+test('normalization never guesses duplicate pairings', () => {
+  const result = compare('id,v\nk,A\nk,A', 'id,v\nk,a\nk,a', { ignoreCase: true });
+  assert.equal(result.counts.unresolved, 1);
+});

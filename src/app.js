@@ -20,7 +20,7 @@
   }
   function error(message) { comparisonError = message; showErrors(); }
   function invalidate() { if (state.before && state.after) Object.assign(savedRules, options()); state.result = null; $('results').hidden = true; $('empty').hidden = false; error(''); }
-  function options() { return { keys: [...document.querySelectorAll('input[name="key"]:checked')].map(input => input.value), ignoreColumns: [...document.querySelectorAll('input[name="ignore"]:checked')].map(input => input.value) }; }
+  function options() { return { keys: [...document.querySelectorAll('input[name="key"]:checked')].map(input => input.value), ignoreColumns: [...document.querySelectorAll('input[name="ignore"]:checked')].map(input => input.value), trimValues: !!$('trim-values')?.checked, ignoreCase: !!$('ignore-case')?.checked }; }
   function updateIgnore() {
     $('more-rules').replaceChildren();
     const group = make('div', undefined, 'rule-group'); group.append(make('span', 'Ignore fields', 'muted'));
@@ -33,6 +33,14 @@
       label.append(input, document.createTextNode(column)); group.append(label);
     }
     $('more-rules').append(group);
+    const normalization = make('div', undefined, 'rule-group');
+    for (const [id, title] of [['trim-values', 'Trim value whitespace'], ['ignore-case', 'Ignore value case']]) {
+      const label = make('label', undefined, 'choice'); const input = make('input');
+      input.type = 'checkbox'; input.id = id; input.checked = id === 'trim-values' ? savedRules.trimValues : savedRules.ignoreCase; input.addEventListener('change', invalidate);
+      label.append(input, document.createTextNode(title)); normalization.append(label);
+    }
+    normalization.append(make('span', 'Non-key values only · original text is retained', 'muted'));
+    $('more-rules').append(normalization);
   }
   function updateKeys() {
     $('keys').replaceChildren();
