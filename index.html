@@ -759,7 +759,7 @@ summary {
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v0.5.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v0.6.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
 <section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
 <section class="input-grid" aria-label="Source files">
 <label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
@@ -820,13 +820,21 @@ summary {
   function compare(before, after, options = {}) {
     const keys = options.keys || [];
     if (!keys.length || new Set(keys).size !== keys.length || keys.some(key => !before.headers.includes(key) || !after.headers.includes(key))) throw new Error('Choose distinct key columns present in both files.');
-    if (before.headers.length !== after.headers.length || before.headers.some(h => !after.headers.includes(h))) throw new Error('Both files must contain the same columns.');
     const ignoreColumns = options.ignoreColumns || [];
     if (ignoreColumns.some(column => keys.includes(column))) throw new Error('Key columns cannot be ignored.');
     if (ignoreColumns.some(column => !before.headers.includes(column) && !after.headers.includes(column))) throw new Error('Unknown ignored column.');
-    const columns = before.headers.filter(column => !ignoreColumns.includes(column));
+    const columns = [...new Set([...before.headers, ...after.headers])].filter(column => !ignoreColumns.includes(column));
+    const schema = {
+      before: before.headers, after: after.headers,
+      added: after.headers.filter(column => !before.headers.includes(column)),
+      removed: before.headers.filter(column => !after.headers.includes(column)),
+      reordered: JSON.stringify(before.headers.filter(column => after.headers.includes(column))) !== JSON.stringify(after.headers.filter(column => before.headers.includes(column)))
+    };
     const records = [], diagnostics = [];
-    function cell(data, row, column) { return { present: true, value: row.values[data.headers.indexOf(column)] }; }
+    function cell(data, row, column) {
+      const index = data.headers.indexOf(column);
+      return index < 0 ? { present: false } : { present: true, value: row.values[index] };
+    }
     function normalize(value) {
       if (options.trimValues) value = value.trim();
       if (options.ignoreCase) value = value.toLowerCase();
@@ -887,7 +895,7 @@ summary {
     }
     const counts = { added: 0, removed: 0, changed: 0, unchanged: 0, unresolved: 0 };
     for (const record of records) counts[record.type]++;
-    return { rules: { keys, ignoreColumns, trimValues: !!options.trimValues, ignoreCase: !!options.ignoreCase, keyNormalization: 'none', duplicateMatching: 'raw-compared-fields' }, schema: { before: before.headers, after: after.headers }, sources: { before: { rows: before.rows.length, delimiter: before.delimiter }, after: { rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
+    return { rules: { keys, ignoreColumns, trimValues: !!options.trimValues, ignoreCase: !!options.ignoreCase, keyNormalization: 'none', duplicateMatching: 'raw-compared-fields' }, schema, sources: { before: { rows: before.rows.length, delimiter: before.delimiter }, after: { rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
   }
   const api = { parseCSV, compare };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -1057,6 +1065,9 @@ summary {
       const metric = make('div', undefined, 'metric'); metric.append(make('strong', String(count)), make('span', type === 'unresolved' ? 'unresolved groups' : type)); $('counts').append(metric);
     }
     $('diagnostics').replaceChildren();
+    const schema = state.result.schema;
+    $('schema').hidden = !(schema.added.length || schema.removed.length || schema.reordered);
+    $('schema').textContent = `Column structure · Added: ${schema.added.length ? JSON.stringify(schema.added) : 'none'} · Removed: ${schema.removed.length ? JSON.stringify(schema.removed) : 'none'} · Shared column order changed: ${schema.reordered ? 'yes' : 'no'}. Missing columns differ from empty strings.`;
     if (state.result.diagnostics.length) {
       const panel = make('details', undefined, 'diagnostic');
       panel.append(make('summary', `${state.result.diagnostics.length} key diagnostics · exact original values in compared fields cancel first; ambiguous rows stay unresolved`));

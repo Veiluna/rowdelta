@@ -162,6 +162,9 @@
       const metric = make('div', undefined, 'metric'); metric.append(make('strong', String(count)), make('span', type === 'unresolved' ? 'unresolved groups' : type)); $('counts').append(metric);
     }
     $('diagnostics').replaceChildren();
+    const schema = state.result.schema;
+    $('schema').hidden = !(schema.added.length || schema.removed.length || schema.reordered);
+    $('schema').textContent = `Column structure · Added: ${schema.added.length ? JSON.stringify(schema.added) : 'none'} · Removed: ${schema.removed.length ? JSON.stringify(schema.removed) : 'none'} · Shared column order changed: ${schema.reordered ? 'yes' : 'no'}. Missing columns differ from empty strings.`;
     if (state.result.diagnostics.length) {
       const panel = make('details', undefined, 'diagnostic');
       panel.append(make('summary', `${state.result.diagnostics.length} key diagnostics · exact original values in compared fields cancel first; ambiguous rows stay unresolved`));

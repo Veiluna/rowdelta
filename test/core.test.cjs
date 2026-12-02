@@ -48,9 +48,22 @@ test('single residual pairs can change; empty keys never pair; unique groups con
   assert.equal(result.diagnostics.filter(d => d.kind === 'empty-key').length, 2);
   assert.equal(result.diagnostics.filter(d => d.kind === 'duplicate-key').length, 2);
 });
-test('key selection and schema are validated', () => {
-  assert.throws(() => compare('id,v\n1,a', 'id,x\n1,b'), /columns/i);
+test('key selection is validated', () => {
   assert.throws(() => compare('id,v\n1,a', 'id,v\n1,b', { keys: ['missing'] }), /key/i);
+});
+test('schema changes distinguish absent columns from empty strings', () => {
+  const result = compare('id,old,shared\n1,,x', 'shared,id,new\nx,1,');
+  assert.deepEqual(result.schema.added, ['new']);
+  assert.deepEqual(result.schema.removed, ['old']);
+  assert.equal(result.schema.reordered, true);
+  const fields = result.records[0].fields;
+  assert.deepEqual(fields.find(f => f.column === 'old'), { column: 'old', before: { present: true, value: '' }, after: { present: false } });
+  assert.deepEqual(fields.find(f => f.column === 'new'), { column: 'new', before: { present: false }, after: { present: true, value: '' } });
+});
+test('duplicates do not cancel across absent versus empty columns', () => {
+  const result = compare('id,v\nk,a\nk,a', 'id,v,extra\nk,a,\nk,a,');
+  assert.equal(result.counts.unchanged, 0);
+  assert.equal(result.counts.unresolved, 1);
 });
 test('composite keys are structured tuples, never joined strings', () => {
   const left = csv('id,region,v\na|b,c,old\na,b|c,same');
