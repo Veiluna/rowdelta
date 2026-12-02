@@ -1,7 +1,8 @@
 'use strict';
 (function (root) {
-  function parseCSV(source) {
+  function parseCSV(source, delimiter = ',') {
     if (typeof source !== 'string') throw new Error('Expected UTF-8 text.');
+    if (![',', ';', '\t'].includes(delimiter)) throw new Error('Choose comma, semicolon, or tab as the delimiter.');
     const text = source.replace(/^\uFEFF/, '');
     const parsed = [];
     let cells = [], value = '', quoted = false, closed = false, touched = false, line = 1, start = 1;
@@ -18,7 +19,7 @@
           value += char;
           if (char === '\n' || (char === '\r' && text[i + 1] !== '\n')) line++;
         }
-      } else if (char === ',') {
+      } else if (char === delimiter) {
         cells.push(value); value = ''; closed = false; touched = true;
       } else if (char === '\r' || char === '\n') {
         pushRow();
@@ -41,7 +42,7 @@
       if (row.values.length !== headers.length) throw new Error(`Line ${row.line}: expected ${headers.length} fields, received ${row.values.length}. Check the delimiter.`);
       return { record: index + 1, line: row.line, values: row.values };
     });
-    return { headers, rows, delimiter: ',' };
+    return { headers, rows, delimiter };
   }
 
   function compare(before, after, options = {}) {

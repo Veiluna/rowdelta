@@ -1,8 +1,8 @@
-# RowDelta v0.7.0
+# RowDelta v0.8.0
 
 A local CSV comparison tool that reconciles duplicate keys without guessing which record belongs to which.
 
-[中文说明](README.zh-CN.md) · [Download rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v0.7.0/rowdelta.html) · [Release notes](https://github.com/Veiluna/rowdelta/releases/tag/v0.7.0) · [MIT license](LICENSE)
+[中文说明](README.zh-CN.md) · [Download rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v0.8.0/rowdelta.html) · [Release notes](https://github.com/Veiluna/rowdelta/releases/tag/v0.8.0) · [MIT license](LICENSE)
 
 
 ## One-minute start
@@ -31,7 +31,7 @@ Load [before.csv](examples/before.csv) and [after.csv](examples/after.csv), usin
 
 CSV lines 6 and 7 hold the D400 conflict evidence on each side; line 8 has the blank key. Line numbers include the header. All inventory records are fictional.
 
-## Available in v0.7.0
+## Available in v0.8.0
 
 - **Compare two CSVs by one key** — Load a before file and an after file, choose one key column, and inspect added, removed, and changed records with field-by-field differences.
 - **Cancel exact copies** — For duplicate keys, cancel copies whose participating comparison fields have identical original values first. Pair a single remaining record on each side; when both sides still have records and a pairing cannot be determined, show conflict evidence and source rows. Diagnose blank keys.
@@ -40,6 +40,7 @@ CSV lines 6 and 7 hold the D400 conflict evidence on each side; line 8 has the b
 - **Normalize compared values** — Optionally ignore letter case and leading or trailing whitespace when comparing values. Leave these options off when exact text matters.
 - **Schema changes and column order** — Inspect added and removed fields, and detect changes to shared column order.
 - **Search and type filters** — Search comparison results and filter by result type to focus the review.
+- **Independent delimiters** — Choose comma, semicolon, or Tab separately for each input file.
 
 ## Privacy
 
@@ -51,9 +52,9 @@ Use RowDelta to inspect CSV snapshots such as inventory exports. Duplicate keys 
 
 ## Download and source
 
-- [Standalone HTML for v0.7.0](https://github.com/Veiluna/rowdelta/releases/download/v0.7.0/rowdelta.html)
-- [Release page and attachments](https://github.com/Veiluna/rowdelta/releases/tag/v0.7.0)
-- [Source at v0.7.0](https://github.com/Veiluna/rowdelta/tree/v0.7.0)
+- [Standalone HTML for v0.8.0](https://github.com/Veiluna/rowdelta/releases/download/v0.8.0/rowdelta.html)
+- [Release page and attachments](https://github.com/Veiluna/rowdelta/releases/tag/v0.8.0)
+- [Source at v0.8.0](https://github.com/Veiluna/rowdelta/tree/v0.8.0)
 
 The release attachment is named `rowdelta.html`; the source entry point is `index.html`. This README documents local use and does not require a hosted demo.
 

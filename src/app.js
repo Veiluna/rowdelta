@@ -7,6 +7,8 @@
   const savedRules = { ignoreColumns: [], trimValues: false, ignoreCase: false };
   let comparisonError = '';
   const generation = { before: 0, after: 0 };
+  const originals = { before: null, after: null };
+  const names = { before: '', after: '' };
   const make = (tag, text, className) => {
     const element = document.createElement(tag);
     if (text !== undefined) element.textContent = text;
@@ -57,21 +59,39 @@
     updateIgnore();
     if (!common.length) error('No shared columns. Choose files with a common identity column.');
   }
-  function loaded(side, data, name) {
+  function loaded(side, data, name, original) {
     state[side] = data; fileErrors[side] = ''; error('');
+    if (original !== undefined) originals[side] = original;
+    names[side] = name;
     $(side + '-name').textContent = name;
     $(side + '-hint').textContent = `${data.rows.length} records · ${data.headers.length} columns`;
     updateKeys();
   }
   for (const side of ['before', 'after']) {
+    const wrapper = make('label', undefined, 'delimiter-wrap'); wrapper.append(document.createTextNode('Separator'));
+    const select = make('select', undefined, 'delimiter'); select.id = side + '-delimiter';
+    select.setAttribute('aria-label', `${side} file delimiter`);
+    for (const [value, title] of [[',', 'CSV · comma'], ['\t', 'TSV · tab'], [';', 'CSV · semicolon']]) {
+      const option = make('option', title); option.value = value; select.append(option);
+    }
+    wrapper.append(select); $(side + '-file').closest('label').after(wrapper);
+    const card = $(side + '-file').closest('label'); const container = make('div'); card.before(container); container.append(card, wrapper);
+    card.style.display = 'block'; $(side + '-file').accept = '.csv,.tsv,.txt,text/csv,text/tab-separated-values';
+    select.addEventListener('change', () => {
+      fileErrors[side] = ''; invalidate(); state[side] = null; updateKeys();
+      if (originals[side] === null) return;
+      try { loaded(side, C.parseCSV(originals[side], select.value), names[side]); }
+      catch (cause) { $(side + '-hint').textContent = 'Check the separator'; fileErrors[side] = cause.message; showErrors(); }
+    });
     $(side + '-file').addEventListener('change', async event => {
       const file = event.target.files[0]; if (!file) return;
-      const token = ++generation[side]; fileErrors[side] = ''; invalidate(); state[side] = null; updateKeys();
+      const token = ++generation[side]; fileErrors[side] = ''; invalidate(); state[side] = null; originals[side] = null; updateKeys();
       $(side + '-name').textContent = file.name; $(side + '-hint').textContent = 'Reading locally…';
       try {
         const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
         if (token !== generation[side]) return;
-        loaded(side, C.parseCSV(text), file.name);
+        originals[side] = text; names[side] = file.name;
+        loaded(side, C.parseCSV(text, select.value), file.name, text);
       } catch (cause) {
         if (token !== generation[side]) return;
         $(side + '-hint').textContent = 'Could not read this file';
@@ -80,10 +100,12 @@
     });
   }
   $('example').addEventListener('click', () => {
-    for (const side of ['before', 'after']) { generation[side]++; $(side + '-file').value = ''; }
+    for (const side of ['before', 'after']) { generation[side]++; $(side + '-file').value = ''; $(side + '-delimiter').value = ','; }
     fileErrors.before = ''; fileErrors.after = ''; invalidate();
-    loaded('before', C.parseCSV('id,item,stock,price\nSKU-001,Desk lamp,24,38.00\nSKU-002,Notebook,120,8.50\nSKU-003,Canvas bag,36,18.00\nSKU-004,Pencil set,60,6.00'), 'inventory-before.csv');
-    loaded('after', C.parseCSV('id,item,stock,price\nSKU-001,Desk lamp,18,38.00\nSKU-002,Notebook,120,9.00\nSKU-004,Pencil set,60,6.00\nSKU-005,Ceramic mug,48,16.00'), 'inventory-after.csv');
+    const before = 'id,item,stock,price\nSKU-001,Desk lamp,24,38.00\nSKU-002,Notebook,120,8.50\nSKU-003,Canvas bag,36,18.00\nSKU-004,Pencil set,60,6.00';
+    const after = 'id,item,stock,price\nSKU-001,Desk lamp,18,38.00\nSKU-002,Notebook,120,9.00\nSKU-004,Pencil set,60,6.00\nSKU-005,Ceramic mug,48,16.00';
+    loaded('before', C.parseCSV(before), 'inventory-before.csv', before);
+    loaded('after', C.parseCSV(after), 'inventory-after.csv', after);
     run();
   });
   function lineText(rows) { return rows.length ? rows.slice(0, 5).map(row => `L${row.line} (#${row.record})`).join(', ') + (rows.length > 5 ? ` … ${rows.length - 5} more source records` : '') : '—'; }

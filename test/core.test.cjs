@@ -108,3 +108,13 @@ test('filters combine type and literal text, preserving full result counts', () 
   assert.equal(C.filterRecords(result, { query: '[.*]' }).length, 0);
   assert.equal(result.records.length, 4);
 });
+test('each source can use its own explicit delimiter', () => {
+  const before = csv('id;v\n01;"a;b"', ';');
+  const after = csv('v\tid\n"a;b"\t01', '\t');
+  const result = C.compare(before, after, { keys: ['id'] });
+  assert.equal(result.counts.unchanged, 1);
+  assert.equal(result.sources.before.delimiter, ';');
+  assert.equal(result.sources.after.delimiter, '\t');
+  assert.equal(csv('id\tv\n1\t"x\ty"', '\t').rows[0].values[1], 'x\ty');
+  assert.throws(() => csv('id|v\n1|a', '|'), /delimiter/i);
+});
