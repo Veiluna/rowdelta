@@ -99,3 +99,12 @@ test('normalization never guesses duplicate pairings', () => {
   const result = compare('id,v\nk,A\nk,A', 'id,v\nk,a\nk,a', { ignoreCase: true });
   assert.equal(result.counts.unresolved, 1);
 });
+test('filters combine type and literal text, preserving full result counts', () => {
+  const result = compare('id,v\n1,Old\n2,same\n3,remove', 'id,v\n1,Needle\n2,same\n4,new');
+  assert.equal(C.filterRecords(result).length, 3);
+  assert.equal(C.filterRecords(result, { type: 'all' }).length, 4);
+  assert.equal(C.filterRecords(result, { type: 'changed', query: 'NEEDLE' }).length, 1);
+  assert.equal(C.filterRecords(result, { type: 'removed', query: 'needle' }).length, 0);
+  assert.equal(C.filterRecords(result, { query: '[.*]' }).length, 0);
+  assert.equal(result.records.length, 4);
+});

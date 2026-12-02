@@ -124,7 +124,16 @@
     for (const record of records) counts[record.type]++;
     return { rules: { keys, ignoreColumns, trimValues: !!options.trimValues, ignoreCase: !!options.ignoreCase, keyNormalization: 'none', duplicateMatching: 'raw-compared-fields' }, schema, sources: { before: { rows: before.rows.length, delimiter: before.delimiter }, after: { rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
   }
-  const api = { parseCSV, compare };
+  function filterRecords(result, filter = {}) {
+    const type = filter.type || 'differences';
+    const query = (filter.query || '').toLowerCase();
+    return result.records.filter(record => {
+      const matchesType = type === 'all' || (type === 'differences' ? record.type !== 'unchanged' : record.type === type);
+      const values = [...record.key, ...result.schema.before, ...result.schema.after, ...record.before.flatMap(row => row.values), ...record.after.flatMap(row => row.values)];
+      return matchesType && (!query || values.some(value => value.toLowerCase().includes(query)));
+    });
+  }
+  const api = { parseCSV, compare, filterRecords };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

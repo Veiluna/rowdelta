@@ -150,10 +150,20 @@
     draw();
   }
   function renderRecords() {
-    const visible = state.result.records.filter(record => record.type !== 'unchanged');
+    const visible = C.filterRecords(state.result, currentFilter());
     paged($('records'), visible, renderRecord, 'reconciliation entries', 'record-page');
-    $('visible-count').textContent = `${visible.length} differences · ${state.result.counts.unchanged} unchanged records`;
-    if (!visible.length) $('records').append(make('p', 'No differences found under these comparison rules.', 'muted'));
+    $('visible-count').textContent = `Showing ${visible.length} of ${state.result.records.length} reconciliation entries · totals above include all entries · unresolved entries may contain multiple records`;
+    if (!visible.length) $('records').append(make('p', 'No entries match these filters.', 'muted'));
+  }
+  function currentFilter() { return { type: $('type-filter')?.value || 'differences', query: $('text-filter')?.value || '' }; }
+  function setupFilters() {
+    $('filters').replaceChildren(); const type = make('select'); type.id = 'type-filter'; type.setAttribute('aria-label', 'Filter by change type');
+    for (const [value, title] of [['differences', 'All differences'], ['all', 'All records'], ['changed', 'Changed'], ['added', 'Added'], ['removed', 'Removed'], ['unresolved', 'Unresolved'], ['unchanged', 'Unchanged']]) {
+      const option = make('option', title); option.value = value; type.append(option);
+    }
+    const query = make('input'); query.type = 'search'; query.id = 'text-filter'; query.placeholder = 'Search keys, columns, or original values…'; query.setAttribute('aria-label', 'Search comparison');
+    type.addEventListener('change', renderRecords); query.addEventListener('input', renderRecords);
+    $('filters').append(type, query);
   }
   function render() {
     $('results').hidden = false; $('empty').hidden = true;
@@ -172,7 +182,7 @@
       paged(entries, state.result.diagnostics, entry => make('p', `${entry.side} · ${entry.kind} · ${JSON.stringify(entry.key)} · ${lineText(entry.rows)}`), 'key diagnostics');
       $('diagnostics').append(panel);
     }
-    renderRecords();
+    setupFilters(); renderRecords();
   }
   function run() {
     error('');

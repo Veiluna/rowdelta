@@ -759,7 +759,7 @@ summary {
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v0.6.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v0.7.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
 <section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
 <section class="input-grid" aria-label="Source files">
 <label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
@@ -897,7 +897,16 @@ summary {
     for (const record of records) counts[record.type]++;
     return { rules: { keys, ignoreColumns, trimValues: !!options.trimValues, ignoreCase: !!options.ignoreCase, keyNormalization: 'none', duplicateMatching: 'raw-compared-fields' }, schema, sources: { before: { rows: before.rows.length, delimiter: before.delimiter }, after: { rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
   }
-  const api = { parseCSV, compare };
+  function filterRecords(result, filter = {}) {
+    const type = filter.type || 'differences';
+    const query = (filter.query || '').toLowerCase();
+    return result.records.filter(record => {
+      const matchesType = type === 'all' || (type === 'differences' ? record.type !== 'unchanged' : record.type === type);
+      const values = [...record.key, ...result.schema.before, ...result.schema.after, ...record.before.flatMap(row => row.values), ...record.after.flatMap(row => row.values)];
+      return matchesType && (!query || values.some(value => value.toLowerCase().includes(query)));
+    });
+  }
+  const api = { parseCSV, compare, filterRecords };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -1053,10 +1062,20 @@ summary {
     draw();
   }
   function renderRecords() {
-    const visible = state.result.records.filter(record => record.type !== 'unchanged');
+    const visible = C.filterRecords(state.result, currentFilter());
     paged($('records'), visible, renderRecord, 'reconciliation entries', 'record-page');
-    $('visible-count').textContent = `${visible.length} differences · ${state.result.counts.unchanged} unchanged records`;
-    if (!visible.length) $('records').append(make('p', 'No differences found under these comparison rules.', 'muted'));
+    $('visible-count').textContent = `Showing ${visible.length} of ${state.result.records.length} reconciliation entries · totals above include all entries · unresolved entries may contain multiple records`;
+    if (!visible.length) $('records').append(make('p', 'No entries match these filters.', 'muted'));
+  }
+  function currentFilter() { return { type: $('type-filter')?.value || 'differences', query: $('text-filter')?.value || '' }; }
+  function setupFilters() {
+    $('filters').replaceChildren(); const type = make('select'); type.id = 'type-filter'; type.setAttribute('aria-label', 'Filter by change type');
+    for (const [value, title] of [['differences', 'All differences'], ['all', 'All records'], ['changed', 'Changed'], ['added', 'Added'], ['removed', 'Removed'], ['unresolved', 'Unresolved'], ['unchanged', 'Unchanged']]) {
+      const option = make('option', title); option.value = value; type.append(option);
+    }
+    const query = make('input'); query.type = 'search'; query.id = 'text-filter'; query.placeholder = 'Search keys, columns, or original values…'; query.setAttribute('aria-label', 'Search comparison');
+    type.addEventListener('change', renderRecords); query.addEventListener('input', renderRecords);
+    $('filters').append(type, query);
   }
   function render() {
     $('results').hidden = false; $('empty').hidden = true;
@@ -1075,7 +1094,7 @@ summary {
       paged(entries, state.result.diagnostics, entry => make('p', `${entry.side} · ${entry.kind} · ${JSON.stringify(entry.key)} · ${lineText(entry.rows)}`), 'key diagnostics');
       $('diagnostics').append(panel);
     }
-    renderRecords();
+    setupFilters(); renderRecords();
   }
   function run() {
     error('');
