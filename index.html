@@ -790,6 +790,33 @@ summary {
   width: 100%;
 }
 
+.config-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.config-file {
+  position: relative;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.config-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.config-file:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
 .paste-panel textarea {
   width: 100%;
   display: block;
@@ -804,7 +831,7 @@ summary {
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.9.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.10.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
 <section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
 <section class="input-grid" aria-label="Source files">
 <label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
@@ -812,7 +839,8 @@ summary {
 <label class="file-card after"><span class="file-top"><span class="tag">AFTER</span></span><strong id="after-name">Choose your revision</strong><span class="file-hint" id="after-hint">Select a UTF-8 CSV file</span><input id="after-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
 </section>
 <section class="rules-panel"><div class="rule-title"><div><h2>Match by identity</h2><p id="key-help">Select one or more shared key columns.</p></div></div><div class="key-list" id="keys"></div><div id="more-rules"></div><button id="compare" class="primary" disabled>Compare files <span aria-hidden="true">→</span></button></section>
-<p><button id="swap" class="secondary" disabled>Swap before and after ⇄</button> <button id="export-config" class="secondary" disabled>Export comparison config JSON ↓</button></p>
+<p class="config-actions"><button id="swap" class="secondary" disabled>Swap before and after ⇄</button> <button id="export-config" class="secondary" disabled>Export comparison config JSON ↓</button> <label class="secondary config-file">Import comparison config JSON ↑<input id="import-config" type="file" accept=".json,application/json" disabled></label></p>
+<p id="config-status" class="muted" role="status"></p>
 <p id="error" class="error" role="alert" hidden></p>
 <section id="results" hidden aria-label="Comparison results"><div class="result-heading"><div><h2>Comparison results</h2></div><div id="exports"></div></div><div id="counts" class="counts"></div><div id="schema" class="schema" hidden></div><div id="diagnostics"></div><div id="filters" class="filters"></div><p id="visible-count" class="muted" aria-live="polite"></p><div id="records"></div></section>
 <section id="empty" class="empty"><h2>Choose two files to begin</h2><p>Use Browse file above, or try the sample to explore a completed comparison.</p><div class="assurances"><span>✓ Values stay as text</span><span>✓ Source lines included</span><span>✓ Works without internet</span></div></section>
@@ -1011,7 +1039,7 @@ summary {
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.9.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.10.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -1084,7 +1112,34 @@ summary {
     for (const name of ['keys', 'ignoreColumns', 'trimValues', 'ignoreCase', 'tolerances', 'columnMapping']) rules[name] = validated[name];
     return JSON.stringify({ tool: 'RowDelta', kind: 'comparison-config', formatVersion: 1, headers: { before: before.headers, after: after.headers }, delimiters: { before: before.delimiter, after: after.delimiter }, rules }, null, 2) + '\n';
   }
-  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, mappedHeaders, exportConfig };
+  function importConfig(text, before, after) {
+    const config = JSON.parse(text);
+    function shape(value, names, label) {
+      if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== names.length || names.some(name => !Object.prototype.hasOwnProperty.call(value, name))) throw new Error('Unsupported ' + label + ' fields.');
+    }
+    function strings(value, label) {
+      if (!Array.isArray(value) || value.some(item => typeof item !== 'string' || !item.trim()) || new Set(value).size !== value.length) throw new Error('Invalid ' + label + ' list.');
+    }
+    shape(config, ['tool', 'kind', 'formatVersion', 'headers', 'delimiters', 'rules'], 'config');
+    if (config.tool !== 'RowDelta' || config.kind !== 'comparison-config' || config.formatVersion !== 1) throw new Error('Unsupported RowDelta configuration format.');
+    shape(config.headers, ['before', 'after'], 'header'); shape(config.delimiters, ['before', 'after'], 'delimiter');
+    for (const side of ['before', 'after']) {
+      strings(config.headers[side], side + ' headers');
+      const source = side === 'before' ? before : after;
+      if (JSON.stringify(config.headers[side]) !== JSON.stringify(source.headers)) throw new Error('Config ' + side + ' headers do not match the loaded source names and order.');
+      if (![',', ';', '\t'].includes(config.delimiters[side])) throw new Error('Invalid source delimiter.');
+    }
+    shape(config.rules, ['keys', 'ignoreColumns', 'trimValues', 'ignoreCase', 'tolerances', 'columnMapping'], 'rule');
+    const rules = config.rules; strings(rules.keys, 'key'); strings(rules.ignoreColumns, 'ignored column');
+    if (typeof rules.trimValues !== 'boolean' || typeof rules.ignoreCase !== 'boolean') throw new Error('Normalization flags must be booleans.');
+    if (!Array.isArray(rules.tolerances) || !Array.isArray(rules.columnMapping)) throw new Error('Invalid tolerance or mapping list.');
+    for (const item of rules.tolerances) { shape(item, ['column', 'absolute'], 'tolerance'); if (typeof item.column !== 'string' || typeof item.absolute !== 'string') throw new Error('Invalid numeric tolerance.'); }
+    for (const item of rules.columnMapping) { shape(item, ['before', 'after'], 'mapping'); if (typeof item.before !== 'string' || typeof item.after !== 'string') throw new Error('Invalid column mapping.'); }
+    const sanitized = JSON.parse(exportConfig(before, after, rules));
+    sanitized.delimiters = { before: config.delimiters.before, after: config.delimiters.after };
+    return sanitized;
+  }
+  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, mappedHeaders, exportConfig, importConfig };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -1097,6 +1152,8 @@ summary {
   const savedRules = { ignoreColumns: [], trimValues: false, ignoreCase: false, tolerances: [] };
   let comparisonError = '';
   let columnMapping = [];
+  let configGeneration = 0;
+  let settingsRevision = 0;
   const generation = { before: 0, after: 0 };
   const originals = { before: null, after: null };
   const names = { before: '', after: '' };
@@ -1112,7 +1169,7 @@ summary {
     $('error').textContent = messages.join(' | '); $('error').hidden = !messages.length;
   }
   function error(message) { comparisonError = message; showErrors(); }
-  function invalidate() { if ($('trim-values')) Object.assign(savedRules, options()); state.result = null; $('results').hidden = true; $('empty').hidden = false; error(''); }
+  function invalidate() { settingsRevision++; if ($('trim-values')) Object.assign(savedRules, options()); state.result = null; $('results').hidden = true; $('empty').hidden = false; error(''); }
   function options() { return { keys: [...document.querySelectorAll('input[name="key"]:checked')].map(input => input.value), ignoreColumns: [...document.querySelectorAll('input[name="ignore"]:checked')].map(input => input.value), trimValues: !!$('trim-values')?.checked, ignoreCase: !!$('ignore-case')?.checked, tolerances: [...document.querySelectorAll('input[name="tolerance"]')].filter(input => input.value !== '' && !input.disabled).map(input => ({ column: input.columnName, absolute: input.value })), columnMapping }; }
   function effectiveAfter() { return { ...state.after, headers: C.mappedHeaders(state.before, state.after, columnMapping) }; }
   function renderMapping(open = false) {
@@ -1174,6 +1231,7 @@ summary {
     $('more-rules').replaceChildren();
     $('swap').disabled = !state.before || !state.after;
     $('export-config').disabled = !state.before || !state.after;
+    $('import-config').disabled = !state.before || !state.after;
     if (!state.before || !state.after) { $('compare').disabled = true; return; }
     renderMapping(mappingOpen);
     let mapped;
@@ -1411,6 +1469,29 @@ summary {
   $('export-config').addEventListener('click', () => {
     try { const text = C.exportConfig(state.before, state.after, options()); error(''); download(text, 'rowdelta-config.json', 'application/json;charset=utf-8'); }
     catch (cause) { error(cause.message); }
+  });
+  $('import-config').addEventListener('change', async event => {
+    const file = event.target.files[0]; if (!file) return;
+    const token = ++configGeneration, revision = settingsRevision, before = state.before, after = state.after;
+    try {
+      const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+      if (token !== configGeneration) return;
+      if (settingsRevision !== revision || state.before !== before || state.after !== after) throw new Error('Sources or rules changed while reading config. Import it again for the current settings.');
+      const config = C.importConfig(text, before, after);
+      const next = {};
+      for (const side of ['before', 'after']) next[side] = C.parseCSV(originals[side], config.delimiters[side]);
+      C.importConfig(text, next.before, next.after);
+      invalidate(); columnMapping = config.rules.columnMapping;
+      Object.assign(savedRules, config.rules);
+      for (const side of ['before', 'after']) {
+        generation[side]++; $(side + '-delimiter').value = config.delimiters[side];
+        state[side] = next[side]; state[side].name = names[side];
+        displaySource(side);
+      }
+      updateKeys(config.rules.keys);
+      $('config-status').textContent = 'Configuration imported. Review the restored rules, then compare again.';
+    } catch (cause) { error('Config: ' + cause.message); }
+    finally { event.target.value = ''; }
   });
   $('swap').addEventListener('click', () => {
     const rules = options();

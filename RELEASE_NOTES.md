@@ -1,8 +1,8 @@
-# RowDelta v1.9.0
+# RowDelta v1.10.0
 
-Export a reproducible comparison-config JSON containing source header names, resolved delimiters, keys, ignored columns, normalization, numeric tolerances and explicit column mappings. It contains no records, source filenames, result filters or raw search phrases. Only valid comparison rules can be exported.
+Import a comparison-config after loading both sources. It validates the exact ordered source headers, format, delimiters and every editable rule, then reparses locally and applies the settings together. Unsupported fields or any mismatch keep the current settings and result view unchanged. Imported composite keys appear in configuration order. Record identities and subsequent exports use that order. Review the restored rules before comparing again.
 
-可导出可重现的比较配置 JSON，包含来源表头、实际分隔符、键、忽略列、归一化、数值容差和显式映射；不包含记录、来源文件名、结果筛选或原始搜索词。仅导出有效比较规则。
+载入两侧来源后可导入比较配置；校验表头名称与顺序、格式、分隔符及全部可编辑规则，先在本地重新解析，再统一应用。未知字段或任何不匹配都会保留原设置与结果视图；导入成功后，界面、记录标识及再次导出的配置均沿用复合键的原有顺序。核对规则后可再次比较。
 
 Includes the capabilities and reviewed fixes from the preceding version. / 包含上一版功能及已评审修正。
 

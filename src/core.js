@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.9.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.10.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -264,7 +264,34 @@
     for (const name of ['keys', 'ignoreColumns', 'trimValues', 'ignoreCase', 'tolerances', 'columnMapping']) rules[name] = validated[name];
     return JSON.stringify({ tool: 'RowDelta', kind: 'comparison-config', formatVersion: 1, headers: { before: before.headers, after: after.headers }, delimiters: { before: before.delimiter, after: after.delimiter }, rules }, null, 2) + '\n';
   }
-  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, mappedHeaders, exportConfig };
+  function importConfig(text, before, after) {
+    const config = JSON.parse(text);
+    function shape(value, names, label) {
+      if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== names.length || names.some(name => !Object.prototype.hasOwnProperty.call(value, name))) throw new Error('Unsupported ' + label + ' fields.');
+    }
+    function strings(value, label) {
+      if (!Array.isArray(value) || value.some(item => typeof item !== 'string' || !item.trim()) || new Set(value).size !== value.length) throw new Error('Invalid ' + label + ' list.');
+    }
+    shape(config, ['tool', 'kind', 'formatVersion', 'headers', 'delimiters', 'rules'], 'config');
+    if (config.tool !== 'RowDelta' || config.kind !== 'comparison-config' || config.formatVersion !== 1) throw new Error('Unsupported RowDelta configuration format.');
+    shape(config.headers, ['before', 'after'], 'header'); shape(config.delimiters, ['before', 'after'], 'delimiter');
+    for (const side of ['before', 'after']) {
+      strings(config.headers[side], side + ' headers');
+      const source = side === 'before' ? before : after;
+      if (JSON.stringify(config.headers[side]) !== JSON.stringify(source.headers)) throw new Error('Config ' + side + ' headers do not match the loaded source names and order.');
+      if (![',', ';', '\t'].includes(config.delimiters[side])) throw new Error('Invalid source delimiter.');
+    }
+    shape(config.rules, ['keys', 'ignoreColumns', 'trimValues', 'ignoreCase', 'tolerances', 'columnMapping'], 'rule');
+    const rules = config.rules; strings(rules.keys, 'key'); strings(rules.ignoreColumns, 'ignored column');
+    if (typeof rules.trimValues !== 'boolean' || typeof rules.ignoreCase !== 'boolean') throw new Error('Normalization flags must be booleans.');
+    if (!Array.isArray(rules.tolerances) || !Array.isArray(rules.columnMapping)) throw new Error('Invalid tolerance or mapping list.');
+    for (const item of rules.tolerances) { shape(item, ['column', 'absolute'], 'tolerance'); if (typeof item.column !== 'string' || typeof item.absolute !== 'string') throw new Error('Invalid numeric tolerance.'); }
+    for (const item of rules.columnMapping) { shape(item, ['before', 'after'], 'mapping'); if (typeof item.before !== 'string' || typeof item.after !== 'string') throw new Error('Invalid column mapping.'); }
+    const sanitized = JSON.parse(exportConfig(before, after, rules));
+    sanitized.delimiters = { before: config.delimiters.before, after: config.delimiters.after };
+    return sanitized;
+  }
+  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, mappedHeaders, exportConfig, importConfig };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -7,6 +7,8 @@
   const savedRules = { ignoreColumns: [], trimValues: false, ignoreCase: false, tolerances: [] };
   let comparisonError = '';
   let columnMapping = [];
+  let configGeneration = 0;
+  let settingsRevision = 0;
   const generation = { before: 0, after: 0 };
   const originals = { before: null, after: null };
   const names = { before: '', after: '' };
@@ -22,7 +24,7 @@
     $('error').textContent = messages.join(' | '); $('error').hidden = !messages.length;
   }
   function error(message) { comparisonError = message; showErrors(); }
-  function invalidate() { if ($('trim-values')) Object.assign(savedRules, options()); state.result = null; $('results').hidden = true; $('empty').hidden = false; error(''); }
+  function invalidate() { settingsRevision++; if ($('trim-values')) Object.assign(savedRules, options()); state.result = null; $('results').hidden = true; $('empty').hidden = false; error(''); }
   function options() { return { keys: [...document.querySelectorAll('input[name="key"]:checked')].map(input => input.value), ignoreColumns: [...document.querySelectorAll('input[name="ignore"]:checked')].map(input => input.value), trimValues: !!$('trim-values')?.checked, ignoreCase: !!$('ignore-case')?.checked, tolerances: [...document.querySelectorAll('input[name="tolerance"]')].filter(input => input.value !== '' && !input.disabled).map(input => ({ column: input.columnName, absolute: input.value })), columnMapping }; }
   function effectiveAfter() { return { ...state.after, headers: C.mappedHeaders(state.before, state.after, columnMapping) }; }
   function renderMapping(open = false) {
@@ -84,6 +86,7 @@
     $('more-rules').replaceChildren();
     $('swap').disabled = !state.before || !state.after;
     $('export-config').disabled = !state.before || !state.after;
+    $('import-config').disabled = !state.before || !state.after;
     if (!state.before || !state.after) { $('compare').disabled = true; return; }
     renderMapping(mappingOpen);
     let mapped;
@@ -321,6 +324,29 @@
   $('export-config').addEventListener('click', () => {
     try { const text = C.exportConfig(state.before, state.after, options()); error(''); download(text, 'rowdelta-config.json', 'application/json;charset=utf-8'); }
     catch (cause) { error(cause.message); }
+  });
+  $('import-config').addEventListener('change', async event => {
+    const file = event.target.files[0]; if (!file) return;
+    const token = ++configGeneration, revision = settingsRevision, before = state.before, after = state.after;
+    try {
+      const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+      if (token !== configGeneration) return;
+      if (settingsRevision !== revision || state.before !== before || state.after !== after) throw new Error('Sources or rules changed while reading config. Import it again for the current settings.');
+      const config = C.importConfig(text, before, after);
+      const next = {};
+      for (const side of ['before', 'after']) next[side] = C.parseCSV(originals[side], config.delimiters[side]);
+      C.importConfig(text, next.before, next.after);
+      invalidate(); columnMapping = config.rules.columnMapping;
+      Object.assign(savedRules, config.rules);
+      for (const side of ['before', 'after']) {
+        generation[side]++; $(side + '-delimiter').value = config.delimiters[side];
+        state[side] = next[side]; state[side].name = names[side];
+        displaySource(side);
+      }
+      updateKeys(config.rules.keys);
+      $('config-status').textContent = 'Configuration imported. Review the restored rules, then compare again.';
+    } catch (cause) { error('Config: ' + cause.message); }
+    finally { event.target.value = ''; }
   });
   $('swap').addEventListener('click', () => {
     const rules = options();
