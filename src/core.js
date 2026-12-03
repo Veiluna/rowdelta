@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.14.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.15.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -313,6 +313,7 @@
     { id: 'types', title: 'Change type totals' },
     { id: 'shares', title: 'Status proportions' },
     { id: 'index', title: 'Matched physical line index' },
+    { id: 'line', title: 'Locate a physical source line' },
   ];
   function review(result, before, after, mode, options = {}) {
     if (!reviewModes.some((item) => item.id === mode)) throw new Error('Unknown review view.');
@@ -346,6 +347,17 @@
             : {}),
         });
     if (mode === 'index') for (const record of result.records) items.push(index(record));
+    if (mode === 'line') {
+      if (
+        !['before', 'after'].includes(options.side || 'before') ||
+        !Number.isInteger(Number(options.line)) ||
+        Number(options.line) < 1
+      )
+        throw new Error('Choose a source and a positive physical line.');
+      for (const record of result.records)
+        if (record[options.side || 'before'].some((row) => row.line === Number(options.line)))
+          items.push(index(record));
+    }
     return report;
   }
 

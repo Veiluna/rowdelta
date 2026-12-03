@@ -1,8 +1,8 @@
-# RowDelta v1.14.0
+# RowDelta v1.15.0
 
-[Try online (latest)](https://veiluna.github.io/rowdelta/) · [Download offline HTML v1.14.0](https://github.com/Veiluna/rowdelta/releases/download/v1.14.0/rowdelta.html) · [中文说明](README.zh-CN.md)
+[Try online (latest)](https://veiluna.github.io/rowdelta/) · [Download offline HTML v1.15.0](https://github.com/Veiluna/rowdelta/releases/download/v1.15.0/rowdelta.html) · [中文说明](README.zh-CN.md)
 
-**Matched physical line index**. Download `rowdelta.html` and double-click it, or open source `index.html`. Click **Try the sample**, then use **Local review workbench → Matched physical line index → Run review**. Zero install; the downloaded HTML works offline.
+**Locate a physical source line**. Download `rowdelta.html` and double-click it, or open source `index.html`. Click **Try the sample**, then use **Local review workbench → Locate a physical source line → Run review**. Zero install; the downloaded HTML works offline.
 
 The built-in inventory demo produces **1 added, 1 removed, 2 changed, 1 unchanged and 0 unresolved entries**. The downloadable duplicate-key CSV fixture has different results, documented in the [comparison reference](docs/COMPARISON_REFERENCE.md). Each review view explains a separate question while retaining the same comparison and original source lines.
 
@@ -10,12 +10,14 @@ The built-in inventory demo produces **1 added, 1 removed, 2 changed, 1 unchange
 
 1. Load or paste Before and After CSV, select keys and rules, then Compare.
 2. Select a view in **Local review workbench** and click **Run review**. Views cover the full comparison, independently of existing text/type/field filters.
+3. For physical-line lookup, choose Before or After and the positive starting line of a source record. A multiline quoted record is located by its start line.
 
 ## Available review views
 
 - **Change type totals** (`types`)
 - **Status proportions** (`shares`)
 - **Matched physical line index** (`index`)
+- **Locate a physical source line** (`line`)
 
 Counts are reconciliation entries unless a field explicitly says source rows. An unresolved entry can contain multiple original rows; its field differences remain unknown. No review summary includes cell or key values. Headers and line indexes can still be sensitive. The original comparison cards retain the source evidence. Unknown denominators are `null`, never zero.
 

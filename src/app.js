@@ -430,6 +430,20 @@
       option.value = item.id;
       mode.append(option);
     }
+    const side = make('select');
+    side.id = 'review-side';
+    side.setAttribute('aria-label', 'Review source side');
+    for (const value of ['before', 'after']) {
+      const option = make('option', value);
+      option.value = value;
+      side.append(option);
+    }
+    const line = make('input');
+    line.id = 'review-line';
+    line.type = 'number';
+    line.min = '1';
+    line.value = '2';
+    line.setAttribute('aria-label', 'Physical source line');
     const run = make('button', 'Run review', 'secondary');
     run.id = 'review-run';
     const output = make('pre');
@@ -441,11 +455,19 @@
       label.append(control);
       return label;
     };
+    const sideLabel = wrap('Source', side);
+    const lineLabel = wrap('Physical line', line);
     panel.append(wrap('View', mode));
+    panel.append(sideLabel);
+    panel.append(lineLabel);
     panel.append(run, output);
     function draw() {
+      sideLabel.hidden = !['line', 'side'].includes(mode.value);
+      lineLabel.hidden = mode.value !== 'line';
       try {
         const reviewOptions = {};
+        reviewOptions.side = side.value;
+        reviewOptions.line = Number(line.value);
         output.textContent = JSON.stringify(
           C.review(state.result, state.before, state.after, mode.value, reviewOptions),
           null,

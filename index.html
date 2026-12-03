@@ -855,7 +855,7 @@ summary {
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.14.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.15.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
 <section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
 <section class="input-grid" aria-label="Source files">
 <label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
@@ -1063,7 +1063,7 @@ summary {
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.14.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.15.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -1185,6 +1185,7 @@ summary {
     { id: 'types', title: 'Change type totals' },
     { id: 'shares', title: 'Status proportions' },
     { id: 'index', title: 'Matched physical line index' },
+    { id: 'line', title: 'Locate a physical source line' },
   ];
   function review(result, before, after, mode, options = {}) {
     if (!reviewModes.some((item) => item.id === mode)) throw new Error('Unknown review view.');
@@ -1218,6 +1219,17 @@ summary {
             : {}),
         });
     if (mode === 'index') for (const record of result.records) items.push(index(record));
+    if (mode === 'line') {
+      if (
+        !['before', 'after'].includes(options.side || 'before') ||
+        !Number.isInteger(Number(options.line)) ||
+        Number(options.line) < 1
+      )
+        throw new Error('Choose a source and a positive physical line.');
+      for (const record of result.records)
+        if (record[options.side || 'before'].some((row) => row.line === Number(options.line)))
+          items.push(index(record));
+    }
     return report;
   }
 
@@ -1657,6 +1669,20 @@ summary {
       option.value = item.id;
       mode.append(option);
     }
+    const side = make('select');
+    side.id = 'review-side';
+    side.setAttribute('aria-label', 'Review source side');
+    for (const value of ['before', 'after']) {
+      const option = make('option', value);
+      option.value = value;
+      side.append(option);
+    }
+    const line = make('input');
+    line.id = 'review-line';
+    line.type = 'number';
+    line.min = '1';
+    line.value = '2';
+    line.setAttribute('aria-label', 'Physical source line');
     const run = make('button', 'Run review', 'secondary');
     run.id = 'review-run';
     const output = make('pre');
@@ -1668,11 +1694,19 @@ summary {
       label.append(control);
       return label;
     };
+    const sideLabel = wrap('Source', side);
+    const lineLabel = wrap('Physical line', line);
     panel.append(wrap('View', mode));
+    panel.append(sideLabel);
+    panel.append(lineLabel);
     panel.append(run, output);
     function draw() {
+      sideLabel.hidden = !['line', 'side'].includes(mode.value);
+      lineLabel.hidden = mode.value !== 'line';
       try {
         const reviewOptions = {};
+        reviewOptions.side = side.value;
+        reviewOptions.line = Number(line.value);
         output.textContent = JSON.stringify(
           C.review(state.result, state.before, state.after, mode.value, reviewOptions),
           null,

@@ -1,3 +1,3 @@
-# v1.14.0
+# v1.15.0
 
-Adds Matched physical line index to the offline local review workbench. This release retains all prior reconciliation behavior and review views. All statistics disclose their scope; unresolved field differences remain unknown.
+Adds Locate a physical source line to the offline local review workbench. This release retains all prior reconciliation behavior and review views. All statistics disclose their scope; unresolved field differences remain unknown.
