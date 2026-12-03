@@ -1,8 +1,8 @@
-# RowDelta 2.2.0
+# RowDelta 2.3.0
 
-[Download single-file release](https://github.com/Veiluna/rowdelta/releases/download/v2.2.0/rowdelta.html) · [Try online](https://veiluna.github.io/rowdelta/) · [中文说明](README.zh-CN.md)
+[Download single-file release](https://github.com/Veiluna/rowdelta/releases/download/v2.3.0/rowdelta.html) · [Try online](https://veiluna.github.io/rowdelta/) · [中文说明](README.zh-CN.md)
 
-**Removed-entry budgets.**
+**Changed-entry budgets.**
 
 Download only `rowdelta.html` into an empty directory and open it locally. Click **Try the sample**, then **Run rulebook demo**. Edit the JSON, **Run acceptance rules**, import another rulebook, or **Download rulebook**.
 
@@ -28,6 +28,11 @@ The editable demo rulebook intentionally fails budgets so the output demonstrate
       "id": "budget-max-removed",
       "kind": "max-removed",
       "limit": 0
+    },
+    {
+      "id": "budget-max-changed",
+      "kind": "max-changed",
+      "limit": 0
     }
   ]
 }
@@ -42,6 +47,7 @@ Rulebooks use `rowdelta.rules/1`, distinct nonempty `id` values and exact suppor
 - Executable acceptance rulebooks
 - Added-entry budgets
 - Removed-entry budgets
+- Changed-entry budgets
 
 ## Retained 1.x comparison and review guide
 
