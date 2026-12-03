@@ -180,5 +180,5 @@ test('synthetic review resets comparison rules for reproducible counts', async (
   );
 });
 
-test('v1.29.0 provides its new view', () =>
-  assert.ok(C.reviewModes.some((item) => item.id === 'demo')));
+test('v1.30.0 provides its new view', () =>
+  assert.ok(C.reviewModes.some((item) => item.id === 'summary')));

@@ -519,6 +519,19 @@
       });
       panel.append(demo);
     }
+    {
+      const save = make('button', 'Download value-free summary ↓', 'secondary');
+      save.id = 'review-download';
+      save.addEventListener('click', () =>
+        download(
+          JSON.stringify(C.review(state.result, state.before, state.after, 'summary'), null, 2) +
+            '\n',
+          'rowdelta-review.json',
+          'application/json;charset=utf-8',
+        ),
+      );
+      panel.append(save);
+    }
     draw();
   }
 

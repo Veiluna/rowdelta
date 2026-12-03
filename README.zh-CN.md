@@ -1,8 +1,8 @@
-# RowDelta v1.29.0
+# RowDelta v1.30.0
 
-[在线体验最新版本](https://veiluna.github.io/rowdelta/) · [下载离线 HTML](https://github.com/Veiluna/rowdelta/releases/download/v1.29.0/rowdelta.html) · [完整英文说明](README.md)
+[在线体验最新版本](https://veiluna.github.io/rowdelta/) · [下载离线 HTML](https://github.com/Veiluna/rowdelta/releases/download/v1.30.0/rowdelta.html) · [完整英文说明](README.md)
 
-**合成演示一键审阅摘要**。双击单文件 `rowdelta.html`（源码入口 `index.html`），点击 **Try the sample**，在 **Local review workbench** 选择 **One-click synthetic review summary** 后点击 **Run review**。零依赖，离线运行。
+**下载无单元格值的摘要**。双击单文件 `rowdelta.html`（源码入口 `index.html`），点击 **Try the sample**，在 **Local review workbench** 选择 **Download value-free review summary** 后点击 **Run review**。零依赖，离线运行。
 
 内置示例得到 added=1、removed=1、changed=2、unchanged=1、unresolved=0；下载的重复键 CSV 示例不同，详见完整对比指南。统计单位是协调条目，未决条目可含多行。审阅面板不输出单元格或键值；原始证据仍在普通卡片。
 
@@ -26,6 +26,7 @@
 - 非空不同值数（`distinct`）
 - 重复值频率分桶（`buckets`）
 - 合成演示一键审阅摘要（`demo`）
+- 下载无单元格值的摘要（`summary`）
 
 全量审阅独立于原有筛选。未知分母为 null；未决配对不参与已知字段差异。按侧查看保留源行号。字段名与行号本身仍可能敏感。
 

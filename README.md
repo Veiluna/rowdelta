@@ -1,8 +1,8 @@
-# RowDelta v1.29.0
+# RowDelta v1.30.0
 
-[Try online (latest)](https://veiluna.github.io/rowdelta/) · [Download offline HTML v1.29.0](https://github.com/Veiluna/rowdelta/releases/download/v1.29.0/rowdelta.html) · [中文说明](README.zh-CN.md)
+[Try online (latest)](https://veiluna.github.io/rowdelta/) · [Download offline HTML v1.30.0](https://github.com/Veiluna/rowdelta/releases/download/v1.30.0/rowdelta.html) · [中文说明](README.zh-CN.md)
 
-**One-click synthetic review summary**. Download `rowdelta.html` and double-click it, or open source `index.html`. Click **Try the sample**, then use **Local review workbench → One-click synthetic review summary → Run review**. Zero install; the downloaded HTML works offline.
+**Download value-free review summary**. Download `rowdelta.html` and double-click it, or open source `index.html`. Click **Try the sample**, then use **Local review workbench → Download value-free review summary → Run review**. Zero install; the downloaded HTML works offline.
 
 The built-in inventory demo produces **1 added, 1 removed, 2 changed, 1 unchanged and 0 unresolved entries**. The downloadable duplicate-key CSV fixture has different results, documented in the [comparison reference](docs/COMPARISON_REFERENCE.md). Each review view explains a separate question while retaining the same comparison and original source lines.
 
@@ -15,6 +15,7 @@ The built-in inventory demo produces **1 added, 1 removed, 2 changed, 1 unchange
 - For source-side evidence, choose Before or After; entries without records on that side are omitted.
 - For exact keys, enter a JSON array of strings in selected-key order, e.g. `["SKU-001"]`. Matching uses original text; `01` and `1` differ. Keys are used for lookup but omitted from the summary output.
 - **Review synthetic demo** resets to the built-in example and computes its review summary through the real comparison pipeline.
+- **Download value-free summary** saves aggregate full-comparison counts, with no cell values, key tuples or source filenames. Saving requires clicking the button.
 
 ## Available review views
 
@@ -36,6 +37,7 @@ The built-in inventory demo produces **1 added, 1 removed, 2 changed, 1 unchange
 - **Exact nonblank distinct counts** (`distinct`)
 - **Value-free frequency buckets** (`buckets`)
 - **One-click synthetic review summary** (`demo`)
+- **Download value-free review summary** (`summary`)
 
 Counts are reconciliation entries unless a field explicitly says source rows. An unresolved entry can contain multiple original rows; its field differences remain unknown. No review summary includes cell or key values. Headers and line indexes can still be sensitive. The original comparison cards retain the source evidence. Unknown denominators are `null`, never zero.
 
