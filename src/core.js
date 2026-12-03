@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.19.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.20.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -318,6 +318,7 @@
     { id: 'cochange', title: 'Field co-change matrix' },
     { id: 'widths', title: 'Modified field count distribution' },
     { id: 'width-filter', title: 'Filter exact modification width' },
+    { id: 'side', title: 'Entries with source-side evidence' },
   ];
   function review(result, before, after, mode, options = {}) {
     if (!reviewModes.some((item) => item.id === mode)) throw new Error('Unknown review view.');
@@ -404,6 +405,12 @@
         throw new Error('Width must be a non-negative integer.');
       for (const record of changed)
         if (record.fields.length === Number(options.width)) items.push(index(record));
+    }
+    if (mode === 'side') {
+      if (!['before', 'after'].includes(options.side || 'before'))
+        throw new Error('Choose before or after.');
+      for (const record of result.records)
+        if (record[options.side || 'before'].length) items.push(index(record));
     }
     return report;
   }
