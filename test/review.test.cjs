@@ -160,6 +160,25 @@ test('co-change reports only field pairs that changed together', () => {
     [],
   );
 });
+test('synthetic review resets comparison rules for reproducible counts', async () => {
+  if (!modes.some((mode) => mode.id === 'demo')) return;
+  const { openApp } = require('./dom-harness.cjs');
+  const path = require('node:path');
+  const app = openApp(path.resolve(__dirname, '..'));
+  await app.get('example').click();
+  const ignored = app.controls('ignore').find((item) => item.value === 'stock');
+  ignored.checked = true;
+  await ignored.fire('change');
+  await app.get('compare').click();
+  await app.get('review-demo').click();
+  const summary = JSON.parse(app.get('review-output').textContent);
+  assert.equal(summary.items[0].counts.changed, 2);
+  assert.equal(summary.items[0].counts.unchanged, 1);
+  assert.equal(
+    app.controls('ignore').some((item) => item.checked),
+    false,
+  );
+});
 
-test('v1.28.0 provides its new view', () =>
-  assert.ok(C.reviewModes.some((item) => item.id === 'buckets')));
+test('v1.29.0 provides its new view', () =>
+  assert.ok(C.reviewModes.some((item) => item.id === 'demo')));

@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.28.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.29.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -327,6 +327,7 @@
     { id: 'density', title: 'Source column blank density' },
     { id: 'distinct', title: 'Exact nonblank distinct counts' },
     { id: 'buckets', title: 'Value-free frequency buckets' },
+    { id: 'demo', title: 'One-click synthetic review summary' },
   ];
   function review(result, before, after, mode, options = {}) {
     if (!reviewModes.some((item) => item.id === mode)) throw new Error('Unknown review view.');
@@ -504,6 +505,14 @@
             });
           }
         }
+    if (mode === 'demo' || mode === 'summary')
+      items.push({
+        entries: result.records.length,
+        counts: { ...result.counts },
+        knownDifferenceFields: fields.length,
+        unresolvedEntries: result.counts.unresolved,
+        sourceRows: { before: before.rows.length, after: after.rows.length },
+      });
     return report;
   }
 

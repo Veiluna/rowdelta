@@ -498,6 +498,27 @@
     }
     run.addEventListener('click', draw);
     mode.addEventListener('change', draw);
+    {
+      const demo = make('button', 'Review synthetic demo', 'secondary');
+      demo.id = 'review-demo';
+      demo.addEventListener('click', () => {
+        $('example').click();
+        Object.assign(savedRules, {
+          keys: ['id'],
+          ignoreColumns: [],
+          trimValues: false,
+          ignoreCase: false,
+          tolerances: [],
+        });
+        columnMapping = [];
+        updateKeys(['id']);
+        $('compare').click();
+        const selected = $('review-mode');
+        selected.value = 'demo';
+        selected.fire ? selected.fire('change') : selected.dispatchEvent(new Event('change'));
+      });
+      panel.append(demo);
+    }
     draw();
   }
 
