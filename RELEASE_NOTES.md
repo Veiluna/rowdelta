@@ -1,3 +1,3 @@
-# v1.27.0
+# v1.28.0
 
-Adds Exact nonblank distinct counts to the offline local review workbench. This release retains all prior reconciliation behavior and review views. All statistics disclose their scope; unresolved field differences remain unknown.
+Adds Value-free frequency buckets to the offline local review workbench. This release retains all prior reconciliation behavior and review views. All statistics disclose their scope; unresolved field differences remain unknown.

@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.27.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.28.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -326,6 +326,7 @@
     { id: 'unmapped', title: 'Unmatched source columns' },
     { id: 'density', title: 'Source column blank density' },
     { id: 'distinct', title: 'Exact nonblank distinct counts' },
+    { id: 'buckets', title: 'Value-free frequency buckets' },
   ];
   function review(result, before, after, mode, options = {}) {
     if (!reviewModes.some((item) => item.id === mode)) throw new Error('Unknown review view.');
@@ -490,6 +491,18 @@
               distinctNonempty: new Set(nonempty).size,
               comparison: 'exact original nonblank text',
             });
+          if (mode === 'buckets') {
+            const counts = new Map();
+            for (const value of nonempty) counts.set(value, (counts.get(value) || 0) + 1);
+            items.push({
+              side,
+              column: data.headers[i],
+              singletons: [...counts.values()].filter((n) => n === 1).length,
+              repeated2to4: [...counts.values()].filter((n) => n >= 2 && n <= 4).length,
+              repeated5plus: [...counts.values()].filter((n) => n >= 5).length,
+              denominator: counts.size,
+            });
+          }
         }
     return report;
   }

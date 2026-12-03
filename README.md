@@ -1,8 +1,8 @@
-# RowDelta v1.27.0
+# RowDelta v1.28.0
 
-[Try online (latest)](https://veiluna.github.io/rowdelta/) · [Download offline HTML v1.27.0](https://github.com/Veiluna/rowdelta/releases/download/v1.27.0/rowdelta.html) · [中文说明](README.zh-CN.md)
+[Try online (latest)](https://veiluna.github.io/rowdelta/) · [Download offline HTML v1.28.0](https://github.com/Veiluna/rowdelta/releases/download/v1.28.0/rowdelta.html) · [中文说明](README.zh-CN.md)
 
-**Exact nonblank distinct counts**. Download `rowdelta.html` and double-click it, or open source `index.html`. Click **Try the sample**, then use **Local review workbench → Exact nonblank distinct counts → Run review**. Zero install; the downloaded HTML works offline.
+**Value-free frequency buckets**. Download `rowdelta.html` and double-click it, or open source `index.html`. Click **Try the sample**, then use **Local review workbench → Value-free frequency buckets → Run review**. Zero install; the downloaded HTML works offline.
 
 The built-in inventory demo produces **1 added, 1 removed, 2 changed, 1 unchanged and 0 unresolved entries**. The downloadable duplicate-key CSV fixture has different results, documented in the [comparison reference](docs/COMPARISON_REFERENCE.md). Each review view explains a separate question while retaining the same comparison and original source lines.
 
@@ -33,6 +33,7 @@ The built-in inventory demo produces **1 added, 1 removed, 2 changed, 1 unchange
 - **Unmatched source columns** (`unmapped`)
 - **Source column blank density** (`density`)
 - **Exact nonblank distinct counts** (`distinct`)
+- **Value-free frequency buckets** (`buckets`)
 
 Counts are reconciliation entries unless a field explicitly says source rows. An unresolved entry can contain multiple original rows; its field differences remain unknown. No review summary includes cell or key values. Headers and line indexes can still be sensitive. The original comparison cards retain the source evidence. Unknown denominators are `null`, never zero.
 
@@ -45,6 +46,8 @@ Explicit mappings pair columns first. Among the remaining columns, matching name
 Blank density treats whitespace-only cells as blank and uses all source data rows as denominator.
 
 Distinct counts use exact original nonblank text; normalization and tolerances do not alter source statistics.
+
+Frequency buckets count distinct nonblank values occurring once, 2–4 times or 5+ times. Their denominator is the number of distinct nonblank values; values themselves never appear.
 
 ## Full comparison features and compatibility
 

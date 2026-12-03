@@ -855,7 +855,7 @@ summary {
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.27.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.28.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
 <section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
 <section class="input-grid" aria-label="Source files">
 <label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
@@ -1063,7 +1063,7 @@ summary {
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.27.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.28.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -1198,6 +1198,7 @@ summary {
     { id: 'unmapped', title: 'Unmatched source columns' },
     { id: 'density', title: 'Source column blank density' },
     { id: 'distinct', title: 'Exact nonblank distinct counts' },
+    { id: 'buckets', title: 'Value-free frequency buckets' },
   ];
   function review(result, before, after, mode, options = {}) {
     if (!reviewModes.some((item) => item.id === mode)) throw new Error('Unknown review view.');
@@ -1362,6 +1363,18 @@ summary {
               distinctNonempty: new Set(nonempty).size,
               comparison: 'exact original nonblank text',
             });
+          if (mode === 'buckets') {
+            const counts = new Map();
+            for (const value of nonempty) counts.set(value, (counts.get(value) || 0) + 1);
+            items.push({
+              side,
+              column: data.headers[i],
+              singletons: [...counts.values()].filter((n) => n === 1).length,
+              repeated2to4: [...counts.values()].filter((n) => n >= 2 && n <= 4).length,
+              repeated5plus: [...counts.values()].filter((n) => n >= 5).length,
+              denominator: counts.size,
+            });
+          }
         }
     return report;
   }
