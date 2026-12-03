@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.16.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.17.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -315,10 +315,12 @@
     { id: 'index', title: 'Matched physical line index' },
     { id: 'line', title: 'Locate a physical source line' },
     { id: 'field-cross', title: 'Known field changes by status' },
+    { id: 'cochange', title: 'Field co-change matrix' },
   ];
   function review(result, before, after, mode, options = {}) {
     if (!reviewModes.some((item) => item.id === mode)) throw new Error('Unknown review view.');
     const known = result.records.filter((record) => record.type !== 'unresolved');
+    const changed = known.filter((record) => record.type === 'changed');
     const index = (record) => ({
       type: record.type,
       beforeLines: record.before.map((row) => row.line),
@@ -373,6 +375,20 @@
             ]),
           ),
         });
+    if (mode === 'cochange') {
+      const pairs = new Map();
+      for (const record of changed) {
+        const columns = record.fields.map((field) => field.column).sort();
+        for (let i = 0; i < columns.length; i++)
+          for (let j = i + 1; j < columns.length; j++) {
+            const pair = [columns[i], columns[j]],
+              id = JSON.stringify(pair);
+            if (!pairs.has(id)) pairs.set(id, { fields: pair, entries: 0 });
+            pairs.get(id).entries++;
+          }
+      }
+      for (const id of [...pairs.keys()].sort()) items.push(pairs.get(id));
+    }
     return report;
   }
 
