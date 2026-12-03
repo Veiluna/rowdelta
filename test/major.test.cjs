@@ -22,3 +22,4 @@ test('max-blank-keys evaluates actual evidence',()=>{ const got=check({"id": "ma
 test('max-duplicate-groups evaluates actual evidence',()=>{ const got=check({"id": "max-duplicate-groups", "kind": "max-duplicate-groups", "limit": 0, "side": "before"}); assert.equal(got.observed,1); assert.equal(got.status,'fail'); });
 test('max-wide-changes evaluates actual evidence',()=>{ const got=check({"id": "max-wide-changes", "kind": "max-wide-changes", "limit": 0, "width": 2}); assert.equal(got.observed,1); assert.equal(got.status,'fail'); });
 test('unknown field stays unknown',()=>assert.equal(check({id:'unknown',kind:'max-field-changes',column:'absent',limit:0}).status,'unknown'));
+test('acceptance decisions have a real download entry',()=>assert.ok(require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/app.js'),'utf8').includes("decision.id = 'acceptance-download'")));

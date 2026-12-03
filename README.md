@@ -1,8 +1,8 @@
-# RowDelta 2.8.0
+# RowDelta 2.9.0
 
-[Download single-file release](https://github.com/Veiluna/rowdelta/releases/download/v2.8.0/rowdelta.html) · [Try online](https://veiluna.github.io/rowdelta/) · [中文说明](README.zh-CN.md)
+[Download single-file release](https://github.com/Veiluna/rowdelta/releases/download/v2.9.0/rowdelta.html) · [Try online](https://veiluna.github.io/rowdelta/) · [中文说明](README.zh-CN.md)
 
-**Modification width budgets.**
+**Downloadable acceptance decisions.**
 
 Download only `rowdelta.html` into an empty directory and open it locally. Click **Try the sample**, then **Run rulebook demo**. Edit the JSON, **Run acceptance rules**, import another rulebook, or **Download rulebook**.
 
@@ -82,6 +82,7 @@ Rulebooks use `rowdelta.rules/1`, distinct nonempty `id` values and exact suppor
 - Source blank-key budgets
 - Composite duplicate-group budgets
 - Modification width budgets
+- Downloadable acceptance decisions
 
 ## Retained 1.x comparison and review guide
 

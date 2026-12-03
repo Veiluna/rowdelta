@@ -566,7 +566,7 @@
     });
     const importLabel = make('label', 'Import rulebook '); importLabel.append(file);
     panel.append(book, importLabel, run, save, demo, output);
-
+    const decision = make('button', 'Download acceptance decisions', 'secondary'); decision.id = 'acceptance-download'; decision.addEventListener('click', () => { try { download(JSON.stringify(C.acceptance(state.result, state.before, state.after, book.value), null, 2) + '\n', 'rowdelta-acceptance.json', 'application/json'); } catch { output.textContent = 'Invalid rulebook.'; } }); panel.append(decision);
 
   }
 

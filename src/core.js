@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '2.8.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '2.9.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -552,7 +552,7 @@
       const minimum = rule.kind === 'min-unchanged';
       return { rule, observed: observed ?? null, status: observed === undefined ? 'unknown' : (minimum ? observed >= rule.limit : observed <= rule.limit) ? 'pass' : 'fail' };
     });
-    return { schema: 'rowdelta.acceptance/1', toolVersion: '2.8.0', scope: 'Current comparison; counts do not certify production correctness.', status: checks.some(item => item.status === 'fail') ? 'fail' : checks.some(item => item.status === 'unknown') ? 'unknown' : 'pass', checks };
+    return { schema: 'rowdelta.acceptance/1', toolVersion: '2.9.0', scope: 'Current comparison; counts do not certify production correctness.', status: checks.some(item => item.status === 'fail') ? 'fail' : checks.some(item => item.status === 'unknown') ? 'unknown' : 'pass', checks };
   }
   function acceptanceDemo() {
     return { schema: 'rowdelta.rules/1', rules: [{"id": "budget-max-unresolved", "kind": "max-unresolved", "limit": 0}, {"id": "budget-max-added", "kind": "max-added", "limit": 0}, {"id": "budget-max-removed", "kind": "max-removed", "limit": 0}, {"id": "budget-max-changed", "kind": "max-changed", "limit": 0}, {"id": "budget-min-unchanged", "kind": "min-unchanged", "limit": 100}, {"id": "budget-max-field-changes", "kind": "max-field-changes", "limit": 0, "column": "stock"}, {"id": "budget-max-blank-keys", "kind": "max-blank-keys", "limit": 0, "side": "before"}, {"id": "budget-max-duplicate-groups", "kind": "max-duplicate-groups", "limit": 0, "side": "before"}, {"id": "budget-max-wide-changes", "kind": "max-wide-changes", "limit": 0, "width": 1}] };

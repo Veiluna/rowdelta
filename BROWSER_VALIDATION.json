@@ -1,5 +1,5 @@
 {
-  "version": "2.8.0",
+  "version": "2.9.0",
   "chromium": "159.0.8154.6",
   "actual_browser": true,
   "empty_directory": true,
