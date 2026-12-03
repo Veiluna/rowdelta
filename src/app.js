@@ -24,7 +24,7 @@
     $('error').textContent = messages.join(' | '); $('error').hidden = !messages.length;
   }
   function error(message) { comparisonError = message; showErrors(); }
-  function invalidate() { settingsRevision++; if ($('trim-values')) Object.assign(savedRules, options()); state.result = null; $('results').hidden = true; $('empty').hidden = false; error(''); }
+  function invalidate() { settingsRevision++; if ($('trim-values')) Object.assign(savedRules, options()); state.result = null; const decision = $('acceptance-output'); if (decision && decision.textContent) decision.textContent = 'Comparison changed. Run acceptance rules again.'; $('results').hidden = true; $('empty').hidden = false; error(''); }
   function options() { return { keys: [...document.querySelectorAll('input[name="key"]:checked')].map(input => input.value), ignoreColumns: [...document.querySelectorAll('input[name="ignore"]:checked')].map(input => input.value), trimValues: !!$('trim-values')?.checked, ignoreCase: !!$('ignore-case')?.checked, tolerances: [...document.querySelectorAll('input[name="tolerance"]')].filter(input => input.value !== '' && !input.disabled).map(input => ({ column: input.columnName, absolute: input.value })), columnMapping }; }
   function effectiveAfter() { return { ...state.after, headers: C.mappedHeaders(state.before, state.after, columnMapping) }; }
   function renderMapping(open = false) {
@@ -309,7 +309,7 @@
     $('exports').append(json);
   }
   function render() {
-    $('results').hidden = false; $('empty').hidden = true;
+    $('results').hidden = false; $('empty').hidden = true; const decision = $('acceptance-output'); if (decision && decision.textContent) decision.textContent = 'Comparison changed. Run acceptance rules again.';
     $('counts').replaceChildren();
     for (const [type, count] of Object.entries(state.result.counts)) {
       const metric = make('div', undefined, 'metric'); metric.append(make('strong', String(count)), make('span', type === 'unresolved' ? 'unresolved groups' : type)); $('counts').append(metric);
@@ -336,7 +336,7 @@
       row.append(make('code', field.column), make('span', `${field.total} total · ${field.changed} changed · ${field.added} added · ${field.removed} removed`));
       return row;
     }, 'fields');
-    setupFilters(); setupExports(); renderRecords(); setupReview();
+    setupFilters(); setupExports(); renderRecords(); setupReview(); setupMajor();
   }
   function run() {
     error('');
@@ -535,4 +535,40 @@
     draw();
   }
 
+  function setupMajor() {
+    let panel = $('major-panel');
+    if (panel) return;
+    panel = make('section', undefined, 'schema'); panel.id = 'major-panel'; $('results').before(panel);
+    panel.append(make('h2', 'Acceptance rulebook'));
+    panel.append(make('p', 'Edit local JSON rules, import a rulebook, then run against the current comparison. Rule IDs and column names appear in reports; no cell values are exported.', 'muted'));
+    const book = make('textarea'); book.id = 'acceptance-book'; book.rows = 12; book.setAttribute('aria-label', 'Acceptance rulebook JSON'); book.value = JSON.stringify(C.acceptanceDemo(), null, 2);
+    const output = make('pre'); output.id = 'acceptance-output'; output.className = 'raw'; output.setAttribute('aria-live', 'polite');
+    const run = make('button', 'Run acceptance rules', 'secondary'); run.id = 'acceptance-run';
+    const execute = () => { try { output.textContent = JSON.stringify(C.acceptance(state.result, state.before, state.after, book.value), null, 2); } catch { output.textContent = 'Invalid rulebook or comparison. No input fragments are displayed.'; } };
+    run.addEventListener('click', execute);
+    const save = make('button', 'Download rulebook', 'secondary'); save.id = 'acceptance-save';
+    save.addEventListener('click', () => { try { download(JSON.stringify(C.rulebook(book.value), null, 2) + '\n', 'rowdelta-rules.json', 'application/json'); } catch { output.textContent = 'Invalid rulebook.'; } });
+    const file = make('input'); file.type = 'file'; file.id = 'acceptance-import'; file.accept = '.json,application/json'; file.setAttribute('aria-label', 'Import rulebook');
+    file.addEventListener('change', async () => { try { const text = await file.files[0].text(); book.value = JSON.stringify(C.rulebook(text), null, 2); execute(); } catch { output.textContent = 'Invalid rulebook import.'; } });
+    const demo = make('button', 'Run rulebook demo', 'secondary'); demo.id = 'acceptance-demo';
+    demo.addEventListener('click', () => {
+      $('example').click();
+      $('before-paste').value = 'id,stock,other\n1,10,a\n2,20,b\n,30,c\n9,90,d\n9,91,e';
+      $('before-use-paste').click();
+      $('after-paste').value = 'id,stock,other\n1,11,b\n3,30,f\n,30,g\n9,92,h\n9,93,i';
+      $('after-use-paste').click();
+      Object.assign(savedRules, { keys: ['id'], ignoreColumns: [], trimValues: false, ignoreCase: false, tolerances: [] });
+      columnMapping = [];
+      updateKeys(['id']);
+      $('compare').click();
+      book.value = JSON.stringify(C.acceptanceDemo(), null, 2);
+      $('acceptance-run').click();
+    });
+    const importLabel = make('label', 'Import rulebook '); importLabel.append(file);
+    panel.append(book, importLabel, run, save, demo, output);
+
+
+  }
+
+  setupMajor();
 })();

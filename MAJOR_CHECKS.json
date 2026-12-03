@@ -1,0 +1,44 @@
+{
+  "project": "rowdelta",
+  "version": "2.0.0",
+  "red": {
+    "command": [
+      "node",
+      "--test",
+      "test/major.test.cjs"
+    ],
+    "exit": 1,
+    "stdout": "\u2716 rulebook parser rejects duplicate IDs and unknown arguments without echoing payload (0.7455ms)\n\u2716 max-unresolved evaluates actual evidence (0.1266ms)\n\u2714 future rule kinds are unavailable (0.1571ms)\n\u2139 tests 3\n\u2139 suites 0\n\u2139 pass 1\n\u2139 fail 2\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 85.819\n\n\u2716 failing tests:\n\ntest at test\\major.test.cjs:9:1\n\u2716 rulebook parser rejects duplicate IDs and unknown arguments without echoing payload (0.7455ms)\n  TypeError: C.acceptanceDemo is not a function\n      at TestContext.<anonymous> (G:\\Projects\\githubProjects\\.rowdelta-stage\\v2.0.0\\test\\major.test.cjs:13:37)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)\n\ntest at test\\major.test.cjs:15:1\n\u2716 max-unresolved evaluates actual evidence (0.1266ms)\n  TypeError: C.acceptance is not a function\n      at check (G:\\Projects\\githubProjects\\.rowdelta-stage\\v2.0.0\\test\\major.test.cjs:8:33)\n      at TestContext.<anonymous> (G:\\Projects\\githubProjects\\.rowdelta-stage\\v2.0.0\\test\\major.test.cjs:15:65)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\n",
+    "stderr": ""
+  },
+  "checks": [
+    {
+      "command": [
+        "node",
+        "scripts/build.cjs"
+      ],
+      "exit": 0,
+      "stdout": "Built standalone index.html (2.0.0)\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "--test"
+      ],
+      "exit": 0,
+      "stdout": "\u2714 configuration export contains only headers, resolved delimiters and validated editable rules (3.2664ms)\n\u2714 configuration import validates exact source headers and rejects unsupported or malformed rules (4.0662ms)\n\u2714 import preserves configured separators when single-column input permits multiple separators (0.5266ms)\n\u2714 successful import restores rules; failed import preserves current settings and result view (20.7116ms)\n\u2714 an asynchronous config read cannot overwrite a newer rule change (9.0408ms)\n\u2714 imported composite key order is visible and drives the record identity (9.8203ms)\n\u2714 CSV preserves BOM, escaped quotes, multiline text and physical source lines (3.5801ms)\n\u2714 malformed CSV and ambiguous headers fail explicitly (0.5675ms)\n\u2714 unique string keys produce added, removed, changed and unchanged records (1.3505ms)\n\u2714 column reordering and unusual names are safe and exact (0.3037ms)\n\u2714 duplicates cancel exact copies without guessing residual pairings (0.4774ms)\n\u2714 single residual pairs can change; empty keys never pair; unique groups continue (0.4046ms)\n\u2714 key selection is validated (0.459ms)\n\u2714 schema changes distinguish absent columns from empty strings (0.4258ms)\n\u2714 duplicates do not cancel across absent versus empty columns (0.4303ms)\n\u2714 composite keys are structured tuples, never joined strings (0.5974ms)\n\u2714 ignored non-key columns retain originals without affecting comparison (1.4204ms)\n\u2714 optional value normalization preserves originals and exact key identity (1.3465ms)\n\u2714 normalization never guesses duplicate pairings (0.5024ms)\n\u2714 filters combine type and literal text, preserving full result counts (0.6142ms)\n\u2714 each source can use its own explicit delimiter (0.3467ms)\n\u2714 CSV report exports visible fields with explicit presence and source evidence (0.8063ms)\n\u2714 spreadsheet formula-like CSV cells are escaped and unresolved rows stay unpaired (0.6689ms)\n\u2714 JSON is reproducible and explicitly full, including unchanged and unresolved evidence (0.7357ms)\n\u2714 unresolved CSV explicitly discloses inclusion of ignored source fields (0.5865ms)\n\u2714 full JSON removes unmatched raw search text (0.3561ms)\n\u2714 delimiter detection honors quoting and refuses equal-width ambiguity (2.2005ms)\n\u2714 each side auto-detects independently and explicit override reparses source (24.6389ms)\n\u2714 auto detection considers every valid multi-column interpretation (0.4746ms)\n\u2714 test\\dom-harness.cjs (227.7318ms)\n\u2714 field filtering selects entries with that field different and combines with other filters (3.9542ms)\n\u2714 field selector filters the actual result view (16.7377ms)\n\u2714 field frequencies count known changes, additions and removals without guessing unresolved fields (3.1189ms)\n\u2714 candidate key profiles expose empty rows and repeated value groups separately per side (1.6928ms)\n\u2714 rulebook parser rejects duplicate IDs and unknown arguments without echoing payload (2.0147ms)\n\u2714 max-unresolved evaluates actual evidence (1.2092ms)\n\u2714 future rule kinds are unavailable (0.227ms)\n\u2714 explicit one-to-one mappings support renamed keys and values without changing original evidence (3.4226ms)\n\u2714 mapping rejects missing targets and collisions instead of hiding source columns (1.5705ms)\n\u2714 mapping controls can establish a renamed key when no common column exists (19.1521ms)\n\u2714 swapping mapped and reordered columns preserves an ignored renamed field (10.3873ms)\n\u2714 a mapping that collides only in reverse leaves the current comparison intact (8.4041ms)\n\u2714 recovering from a mapping collision restores the composite key and comparison rules (9.458ms)\n\u2714 loading a new source pair selects its first shared key after a transient partial schema (11.0641ms)\n\u2714 pasted sources work independently and malformed paste stays associated with its side (21.738ms)\n\u2714 review R1: custom rule drafts and imported policies survive every comparison render (32.9953ms)\n\u2714 review R4: retained documentation links and release scope are truthful (1.6183ms)\n\u2714 every shipped review view has value-free, deterministic output (5.6401ms)\n\u2714 review views retain evidence boundaries and empty denominators (1.8406ms)\n\u2714 unmatched column review respects consumed explicit mappings (0.5832ms)\n\u2714 exact-key input is opt-in and malformed JSON errors do not disclose input (20.7034ms)\n\u2714 large legitimate index streams do not use variadic append (50.987ms)\n\u2714 co-change reports only field pairs that changed together (0.596ms)\n\u2714 synthetic review resets comparison rules for reproducible counts (23.1219ms)\n\u2714 v1.30.0 provides its new view (0.2095ms)\n\u2714 public JSON report version matches the standalone package release (4.1599ms)\n\u2714 selected tuple metrics count whole non-empty identities without concatenation collisions (3.104ms)\n\u2714 tuple metrics preserve exact key text, support three keys, and match comparison diagnostics (0.655ms)\n\u2714 visible selected tuple profile updates on selection, mapping, clearing, and swapping (22.9895ms)\n\u2714 selected key live region persists across key changes, mapping and swaps (11.8288ms)\n\u2714 swap exchanges source data, separators and evidence while retaining keys and rules (24.7966ms)\n\u2714 swapping reordered headers retains the ignored first column of the new source (10.6649ms)\n\u2714 unapplied drafts travel with their source without replacing the applied data (11.6339ms)\n\u2714 an invalid pasted replacement immediately shows the new source identity (6.1124ms)\n\u2714 absolute tolerances compare exact decimal boundaries and preserve original values (3.3857ms)\n\u2714 tolerances never coerce blanks, non-numbers or keys, and never match ambiguous duplicates (2.3513ms)\n\u2714 one side loading cannot erase the other side parsing error (15.4652ms)\n\u2714 changing keys preserves applicable ignore and normalization rules (9.349ms)\n\u2714 large result sets are paged without hiding results or dropping entries (17.8381ms)\n\u2714 snapshot includes its project-specific review autonomy (1.2676ms)\n\u2139 tests 70\n\u2139 suites 0\n\u2139 pass 70\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 469.764\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "scripts/lint.cjs"
+      ],
+      "exit": 0,
+      "stdout": "Syntax, whitespace, safe DOM, offline artifact checks passed (21 files).\n",
+      "stderr": ""
+    }
+  ],
+  "artifact_sha256": "fc9bf34863b325e55f1e23fca1376ac8ac26db91179d6508a317edee2d46b33d"
+}

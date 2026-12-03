@@ -1,87 +1,12 @@
 {
-  "version": "1.30.0",
+  "version": "2.0.0",
   "chromium": "159.0.8154.6",
-  "modes": [
-    {
-      "mode": "types",
-      "items": 5
-    },
-    {
-      "mode": "shares",
-      "items": 5
-    },
-    {
-      "mode": "index",
-      "items": 5
-    },
-    {
-      "mode": "line",
-      "items": 1
-    },
-    {
-      "mode": "field-cross",
-      "items": 4
-    },
-    {
-      "mode": "cochange",
-      "items": 0
-    },
-    {
-      "mode": "widths",
-      "items": 1
-    },
-    {
-      "mode": "width-filter",
-      "items": 2
-    },
-    {
-      "mode": "side",
-      "items": 4
-    },
-    {
-      "mode": "key",
-      "items": 1
-    },
-    {
-      "mode": "blanks",
-      "items": 2
-    },
-    {
-      "mode": "residual",
-      "items": 0
-    },
-    {
-      "mode": "mapping",
-      "items": 1
-    },
-    {
-      "mode": "unmapped",
-      "items": 0
-    },
-    {
-      "mode": "density",
-      "items": 8
-    },
-    {
-      "mode": "distinct",
-      "items": 8
-    },
-    {
-      "mode": "buckets",
-      "items": 8
-    },
-    {
-      "mode": "demo",
-      "items": 1
-    },
-    {
-      "mode": "summary",
-      "items": 1
-    }
-  ],
-  "pageerrors": [],
-  "network": [],
-  "artifact": "rowdelta.html",
   "actual_browser": true,
-  "sha256": "fc8d6fe0855ba8cd57fc92aa263b75b9aab1f10ce3d4a96d89350a750c45c127"
+  "empty_directory": true,
+  "artifact": "rowdelta.html",
+  "outputs": {
+    "acceptance_checks": 1
+  },
+  "errors": [],
+  "external_requests": []
 }

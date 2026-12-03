@@ -1,0 +1,16 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const C = require('../src/core.js');
+const a = C.parseCSV('id,stock,other\n1,10,a\n2,20,b\n,30,c\n9,90,d\n9,91,e');
+const b = C.parseCSV('id,stock,other\n1,11,b\n3,30,f\n,30,g\n9,92,h\n9,93,i');
+const r = C.compare(a,b,{keys:['id']});
+function check(rule) { return C.acceptance(r,a,b,{schema:'rowdelta.rules/1',rules:[rule]}).checks[0]; }
+test('rulebook parser rejects duplicate IDs and unknown arguments without echoing payload',()=>{
+  assert.throws(()=>C.rulebook({schema:'rowdelta.rules/1',rules:[{id:'x',kind:'max-unresolved',limit:-1}]}));
+  assert.throws(()=>C.rulebook({schema:'rowdelta.rules/1',rules:[{id:'x',kind:'max-unresolved',limit:0,secret:'PAYLOAD'}]}));
+  assert.throws(()=>C.rulebook({schema:'rowdelta.rules/1',rules:[{id:'x',kind:'max-unresolved',limit:0},{id:'x',kind:'max-unresolved',limit:1}]}));
+  const report=C.acceptance(r,a,b,C.acceptanceDemo()); assert.ok(!JSON.stringify(report).includes('90')); assert.equal(report.status,'fail');
+});
+test('max-unresolved evaluates actual evidence',()=>{ const got=check({"id": "max-unresolved", "kind": "max-unresolved", "limit": 0}); assert.equal(got.observed,r.counts.unresolved); assert.equal(got.status,'fail'); });
+test('future rule kinds are unavailable',()=>assert.throws(()=>check({"id": "future", "kind": "max-added", "limit": 0})));

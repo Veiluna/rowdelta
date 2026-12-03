@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.30.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '2.0.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -517,7 +517,40 @@
     return report;
   }
 
-  const api = { review, reviewModes, parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, selectedKeyProfile, mappedHeaders, exportConfig, importConfig };
+  const acceptanceSpecs = [{"kind": "max-unresolved", "args": []}];
+  function rulebook(value) {
+    const book = typeof value === 'string' ? JSON.parse(value) : value;
+    const exact = (item, names) => item && typeof item === 'object' && !Array.isArray(item) && Object.keys(item).sort().join('|') === names.sort().join('|');
+    if (!exact(book, ['schema', 'rules']) || book.schema !== 'rowdelta.rules/1' || !Array.isArray(book.rules) || !book.rules.length) throw new Error('Invalid rulebook.');
+    const ids = new Set();
+    for (const item of book.rules) {
+      const spec = acceptanceSpecs.find(entry => entry.kind === item.kind);
+      if (!spec || !exact(item, ['id', 'kind', 'limit', ...spec.args]) || typeof item.id !== 'string' || !item.id.trim() || ids.has(item.id) || !Number.isSafeInteger(item.limit) || item.limit < 0) throw new Error('Invalid acceptance rule.');
+      ids.add(item.id);
+      if (spec.args.includes('side') && !['before', 'after'].includes(item.side)) throw new Error('Invalid source side.');
+      if (spec.args.includes('column') && (typeof item.column !== 'string' || !item.column)) throw new Error('Invalid column.');
+      if (spec.args.includes('width') && (!Number.isSafeInteger(item.width) || item.width < 1)) throw new Error('Invalid width.');
+    }
+    return JSON.parse(JSON.stringify(book));
+  }
+  function acceptance(result, before, after, value) {
+    if (!result) throw new Error('Compare sources first.');
+    const book = rulebook(value);
+    const quality = selectedKeyProfile(before, after, result.rules.keys, result.rules.columnMapping);
+    const fields = summarizeFields(result);
+    const checks = book.rules.map(rule => {
+      let observed;
+      if (rule.kind === 'max-unresolved') observed = result.counts['unresolved'];
+      const minimum = rule.kind === 'min-unchanged';
+      return { rule, observed: observed ?? null, status: observed === undefined ? 'unknown' : (minimum ? observed >= rule.limit : observed <= rule.limit) ? 'pass' : 'fail' };
+    });
+    return { schema: 'rowdelta.acceptance/1', toolVersion: '2.0.0', scope: 'Current comparison; counts do not certify production correctness.', status: checks.some(item => item.status === 'fail') ? 'fail' : checks.some(item => item.status === 'unknown') ? 'unknown' : 'pass', checks };
+  }
+  function acceptanceDemo() {
+    return { schema: 'rowdelta.rules/1', rules: [{"id": "budget-max-unresolved", "kind": "max-unresolved", "limit": 0}] };
+  }
+
+  const api = { rulebook, acceptance, acceptanceDemo,  review, reviewModes, parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, selectedKeyProfile, mappedHeaders, exportConfig, importConfig };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

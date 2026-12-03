@@ -1,4 +1,39 @@
-# RowDelta v1.30.0
+# RowDelta 2.0.0
+
+[Download single-file release](https://github.com/Veiluna/rowdelta/releases/download/v2.0.0/rowdelta.html) · [Try online](https://veiluna.github.io/rowdelta/) · [中文说明](README.zh-CN.md)
+
+**Executable acceptance rulebooks.**
+
+Download only `rowdelta.html` into an empty directory and open it locally. Click **Try the sample**, then **Run rulebook demo**. Edit the JSON, **Run acceptance rules**, import another rulebook, or **Download rulebook**.
+
+## New workflow
+
+The editable demo rulebook intentionally fails budgets so the output demonstrates a decision. The unresolved-entry rule observes **3 unresolved entries** in the built-in rulebook demo (blank source keys remain separate unresolved entries). Use the resulting JSON and physical source evidence for review; change limits explicitly for your own policy. [Download the complete editable rulebook](examples/acceptance-rules.json).
+
+```json
+{
+  "schema": "rowdelta.rules/1",
+  "rules": [
+    {
+      "id": "budget-max-unresolved",
+      "kind": "max-unresolved",
+      "limit": 0
+    }
+  ]
+}
+```
+
+## Behavior and evidence boundaries
+
+Rulebooks use `rowdelta.rules/1`, distinct nonempty `id` values and exact supported fields. Counts are reconciliation entries, with unresolved groups left unpaired. Imported JSON is validated; errors do not echo cell values. The acceptance panel works on the full current comparison independently of display filters. Edited and imported rulebooks stay in this tab across source changes and comparison reruns; only an explicit rulebook demo replaces them. When the CSV comparison changes, its previous decision is marked for rerun.
+
+## Cumulative capabilities
+
+- Executable acceptance rulebooks
+
+## Retained 1.x comparison and review guide
+
+The following reference documents established entry points that still run in this candidate. Historical release descriptions below refer to the retained 1.x workflow.
 
 [Try online (latest)](https://veiluna.github.io/rowdelta/) · [Download offline HTML v1.30.0](https://github.com/Veiluna/rowdelta/releases/download/v1.30.0/rowdelta.html) · [中文说明](README.zh-CN.md)
 
@@ -57,7 +92,7 @@ Frequency buckets count distinct nonblank values occurring once, 2–4 times or 
 
 All previous CSV features remain available: composite exact-text keys; duplicate cancellation using participating raw fields; ambiguous/blank identities retained as unresolved; ignored fields; optional non-key whitespace/case normalization; absolute numeric tolerances; explicit one-to-one column mapping; independent comma/semicolon/Tab parsing; UTF-8 files and pasted data; source swap; selected key quality; paginated evidence; type/text/known-field filters; protected visible CSV; full original-value JSON; reusable config import/export.
 
-See [the complete established comparison guide](docs/COMPARISON_REFERENCE.md) for rules, examples, limits and configuration schema. Its original historical version headings are retained as reference. This version adds only the review view named above; no hosted server is required.
+See [the complete established comparison guide](docs/COMPARISON_REFERENCE.md) for rules, examples, limits and configuration schema. Its original historical version headings are retained as reference. No hosted server is required.
 
 ## Validation
 

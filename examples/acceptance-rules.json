@@ -1,0 +1,10 @@
+{
+  "schema": "rowdelta.rules/1",
+  "rules": [
+    {
+      "id": "budget-max-unresolved",
+      "kind": "max-unresolved",
+      "limit": 0
+    }
+  ]
+}
