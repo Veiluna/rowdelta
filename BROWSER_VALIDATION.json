@@ -1,5 +1,5 @@
 {
-  "version": "1.17.0",
+  "version": "1.18.0",
   "chromium": "159.0.8154.6",
   "modes": [
     {
@@ -25,11 +25,15 @@
     {
       "mode": "cochange",
       "items": 0
+    },
+    {
+      "mode": "widths",
+      "items": 1
     }
   ],
   "pageerrors": [],
   "network": [],
   "artifact": "rowdelta.html",
   "actual_browser": true,
-  "sha256": "65055560ffcc93edb456fa5f141e147f2d5846e3548e272296323166ea7f1115"
+  "sha256": "4bca546947290806bebba795d7feb95480af3804fc141c7907d8173364f71dc8"
 }

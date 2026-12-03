@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.17.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.18.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -316,6 +316,7 @@
     { id: 'line', title: 'Locate a physical source line' },
     { id: 'field-cross', title: 'Known field changes by status' },
     { id: 'cochange', title: 'Field co-change matrix' },
+    { id: 'widths', title: 'Modified field count distribution' },
   ];
   function review(result, before, after, mode, options = {}) {
     if (!reviewModes.some((item) => item.id === mode)) throw new Error('Unknown review view.');
@@ -389,6 +390,14 @@
       }
       for (const id of [...pairs.keys()].sort()) items.push(pairs.get(id));
     }
+    if (mode === 'widths')
+      for (const width of [...new Set(changed.map((record) => record.fields.length))].sort(
+        (a, b) => a - b,
+      ))
+        items.push({
+          width,
+          entries: changed.filter((record) => record.fields.length === width).length,
+        });
     return report;
   }
 
