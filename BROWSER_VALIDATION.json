@@ -1,5 +1,5 @@
 {
-  "version": "1.22.0",
+  "version": "1.23.0",
   "chromium": "159.0.8154.6",
   "modes": [
     {
@@ -45,11 +45,15 @@
     {
       "mode": "blanks",
       "items": 2
+    },
+    {
+      "mode": "residual",
+      "items": 0
     }
   ],
   "pageerrors": [],
   "network": [],
   "artifact": "rowdelta.html",
   "actual_browser": true,
-  "sha256": "b604df7163f4459eb8d2ba9aa0a283fb9b07532d1c275de5f78907cceba34b34"
+  "sha256": "26a891cd56aa874b5f747c4d0fc541a63d2793c8f358e33cc9b6fbc3e45f596a"
 }
