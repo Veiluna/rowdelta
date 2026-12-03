@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.26.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.27.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -325,6 +325,7 @@
     { id: 'mapping', title: 'Selected key mapping audit' },
     { id: 'unmapped', title: 'Unmatched source columns' },
     { id: 'density', title: 'Source column blank density' },
+    { id: 'distinct', title: 'Exact nonblank distinct counts' },
   ];
   function review(result, before, after, mode, options = {}) {
     if (!reviewModes.some((item) => item.id === mode)) throw new Error('Unknown review view.');
@@ -480,6 +481,14 @@
               blankRows: values.length - nonempty.length,
               denominator: values.length,
               rate: values.length ? (values.length - nonempty.length) / values.length : null,
+            });
+          if (mode === 'distinct')
+            items.push({
+              side,
+              column: data.headers[i],
+              nonemptyRows: nonempty.length,
+              distinctNonempty: new Set(nonempty).size,
+              comparison: 'exact original nonblank text',
             });
         }
     return report;

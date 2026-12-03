@@ -1,8 +1,8 @@
-# RowDelta v1.26.0
+# RowDelta v1.27.0
 
-[在线体验最新版本](https://veiluna.github.io/rowdelta/) · [下载离线 HTML](https://github.com/Veiluna/rowdelta/releases/download/v1.26.0/rowdelta.html) · [完整英文说明](README.md)
+[在线体验最新版本](https://veiluna.github.io/rowdelta/) · [下载离线 HTML](https://github.com/Veiluna/rowdelta/releases/download/v1.27.0/rowdelta.html) · [完整英文说明](README.md)
 
-**列空值密度**。双击单文件 `rowdelta.html`（源码入口 `index.html`），点击 **Try the sample**，在 **Local review workbench** 选择 **Source column blank density** 后点击 **Run review**。零依赖，离线运行。
+**非空不同值数**。双击单文件 `rowdelta.html`（源码入口 `index.html`），点击 **Try the sample**，在 **Local review workbench** 选择 **Exact nonblank distinct counts** 后点击 **Run review**。零依赖，离线运行。
 
 内置示例得到 added=1、removed=1、changed=2、unchanged=1、unresolved=0；下载的重复键 CSV 示例不同，详见完整对比指南。统计单位是协调条目，未决条目可含多行。审阅面板不输出单元格或键值；原始证据仍在普通卡片。
 
@@ -23,6 +23,7 @@
 - 键映射核对（`mapping`）
 - 每侧未映射字段（`unmapped`）
 - 列空值密度（`density`）
+- 非空不同值数（`distinct`）
 
 全量审阅独立于原有筛选。未知分母为 null；未决配对不参与已知字段差异。按侧查看保留源行号。字段名与行号本身仍可能敏感。
 
@@ -33,5 +34,7 @@
 精确键按所选顺序输入 JSON 字符串数组，例如 `["SKU-001"]`，按原文精确匹配。
 
 空值密度把纯空白计为空，分母为该侧全部源记录。
+
+不同值数按非空原文精确统计，独立于比较归一化规则。
 
 原有复合键、字段忽略、归一化、数值容差、列映射、配置、分页及 CSV/JSON 导出保持可用。[完整对比指南](docs/COMPARISON_REFERENCE.md) · [英文逐步操作](README.md) · [验证](VALIDATION.md)
