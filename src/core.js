@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.21.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.22.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -320,6 +320,7 @@
     { id: 'width-filter', title: 'Filter exact modification width' },
     { id: 'side', title: 'Entries with source-side evidence' },
     { id: 'key', title: 'Exact selected key tuple lookup' },
+    { id: 'blanks', title: 'Blank key component diagnostics' },
   ];
   function review(result, before, after, mode, options = {}) {
     if (!reviewModes.some((item) => item.id === mode)) throw new Error('Unknown review view.');
@@ -423,6 +424,24 @@
       for (const record of result.records)
         if (JSON.stringify(record.key) === JSON.stringify(options.key)) items.push(index(record));
     }
+    if (mode === 'blanks')
+      for (const side of ['before', 'after']) {
+        const data = side === 'before' ? before : after;
+        const columns = result.rules.keys.map((column) =>
+          side === 'before'
+            ? column
+            : result.rules.columnMapping.find((pair) => pair.before === column)?.after || column,
+        );
+        for (const column of columns)
+          items.push({
+            side,
+            column,
+            blankRows: data.rows.filter(
+              (row) => row.values[data.headers.indexOf(column)].trim() === '',
+            ).length,
+            denominator: data.rows.length,
+          });
+      }
     return report;
   }
 

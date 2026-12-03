@@ -1,8 +1,8 @@
-# RowDelta v1.21.0
+# RowDelta v1.22.0
 
-[Try online (latest)](https://veiluna.github.io/rowdelta/) · [Download offline HTML v1.21.0](https://github.com/Veiluna/rowdelta/releases/download/v1.21.0/rowdelta.html) · [中文说明](README.zh-CN.md)
+[Try online (latest)](https://veiluna.github.io/rowdelta/) · [Download offline HTML v1.22.0](https://github.com/Veiluna/rowdelta/releases/download/v1.22.0/rowdelta.html) · [中文说明](README.zh-CN.md)
 
-**Exact selected key tuple lookup**. Download `rowdelta.html` and double-click it, or open source `index.html`. Click **Try the sample**, then use **Local review workbench → Exact selected key tuple lookup → Run review**. Zero install; the downloaded HTML works offline.
+**Blank key component diagnostics**. Download `rowdelta.html` and double-click it, or open source `index.html`. Click **Try the sample**, then use **Local review workbench → Blank key component diagnostics → Run review**. Zero install; the downloaded HTML works offline.
 
 The built-in inventory demo produces **1 added, 1 removed, 2 changed, 1 unchanged and 0 unresolved entries**. The downloadable duplicate-key CSV fixture has different results, documented in the [comparison reference](docs/COMPARISON_REFERENCE.md). Each review view explains a separate question while retaining the same comparison and original source lines.
 
@@ -27,10 +27,13 @@ The built-in inventory demo produces **1 added, 1 removed, 2 changed, 1 unchange
 - **Filter exact modification width** (`width-filter`)
 - **Entries with source-side evidence** (`side`)
 - **Exact selected key tuple lookup** (`key`)
+- **Blank key component diagnostics** (`blanks`)
 
 Counts are reconciliation entries unless a field explicitly says source rows. An unresolved entry can contain multiple original rows; its field differences remain unknown. No review summary includes cell or key values. Headers and line indexes can still be sensitive. The original comparison cards retain the source evidence. Unknown denominators are `null`, never zero.
 
 Field/status counts use known differences in Changed, Added and Removed entries. The co-change matrix (when available) counts pairs within known Changed entries; it does not guess unresolved pairs.
+
+Blank-key component counts use the full selected tuple and count a row once per blank component, so component counts may overlap. Residual group sizes (when available) describe post-cancellation unresolved groups; one-sided blank-key entries remain unpaired evidence.
 
 ## Full comparison features and compatibility
 

@@ -161,5 +161,5 @@ test('co-change reports only field pairs that changed together', () => {
   );
 });
 
-test('v1.21.0 provides its new view', () =>
-  assert.ok(C.reviewModes.some((item) => item.id === 'key')));
+test('v1.22.0 provides its new view', () =>
+  assert.ok(C.reviewModes.some((item) => item.id === 'blanks')));
