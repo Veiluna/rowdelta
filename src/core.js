@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.25.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.26.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -324,6 +324,7 @@
     { id: 'residual', title: 'Unresolved residual group sizes' },
     { id: 'mapping', title: 'Selected key mapping audit' },
     { id: 'unmapped', title: 'Unmatched source columns' },
+    { id: 'density', title: 'Source column blank density' },
   ];
   function review(result, before, after, mode, options = {}) {
     if (!reviewModes.some((item) => item.id === mode)) throw new Error('Unknown review view.');
@@ -464,6 +465,23 @@
       for (const side of ['before', 'after'])
         for (const column of result.schema[side === 'before' ? 'removed' : 'added'])
           items.push({ side, column });
+    if (['density', 'distinct', 'buckets'].includes(mode))
+      for (const [side, data] of [
+        ['before', before],
+        ['after', after],
+      ])
+        for (let i = 0; i < data.headers.length; i++) {
+          const values = data.rows.map((row) => row.values[i]);
+          const nonempty = values.filter((value) => value.trim() !== '');
+          if (mode === 'density')
+            items.push({
+              side,
+              column: data.headers[i],
+              blankRows: values.length - nonempty.length,
+              denominator: values.length,
+              rate: values.length ? (values.length - nonempty.length) / values.length : null,
+            });
+        }
     return report;
   }
 

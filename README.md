@@ -1,8 +1,8 @@
-# RowDelta v1.25.0
+# RowDelta v1.26.0
 
-[Try online (latest)](https://veiluna.github.io/rowdelta/) · [Download offline HTML v1.25.0](https://github.com/Veiluna/rowdelta/releases/download/v1.25.0/rowdelta.html) · [中文说明](README.zh-CN.md)
+[Try online (latest)](https://veiluna.github.io/rowdelta/) · [Download offline HTML v1.26.0](https://github.com/Veiluna/rowdelta/releases/download/v1.26.0/rowdelta.html) · [中文说明](README.zh-CN.md)
 
-**Unmatched source columns**. Download `rowdelta.html` and double-click it, or open source `index.html`. Click **Try the sample**, then use **Local review workbench → Unmatched source columns → Run review**. Zero install; the downloaded HTML works offline.
+**Source column blank density**. Download `rowdelta.html` and double-click it, or open source `index.html`. Click **Try the sample**, then use **Local review workbench → Source column blank density → Run review**. Zero install; the downloaded HTML works offline.
 
 The built-in inventory demo produces **1 added, 1 removed, 2 changed, 1 unchanged and 0 unresolved entries**. The downloadable duplicate-key CSV fixture has different results, documented in the [comparison reference](docs/COMPARISON_REFERENCE.md). Each review view explains a separate question while retaining the same comparison and original source lines.
 
@@ -31,6 +31,7 @@ The built-in inventory demo produces **1 added, 1 removed, 2 changed, 1 unchange
 - **Unresolved residual group sizes** (`residual`)
 - **Selected key mapping audit** (`mapping`)
 - **Unmatched source columns** (`unmapped`)
+- **Source column blank density** (`density`)
 
 Counts are reconciliation entries unless a field explicitly says source rows. An unresolved entry can contain multiple original rows; its field differences remain unknown. No review summary includes cell or key values. Headers and line indexes can still be sensitive. The original comparison cards retain the source evidence. Unknown denominators are `null`, never zero.
 
@@ -39,6 +40,8 @@ Field/status counts use known differences in Changed, Added and Removed entries.
 Blank-key component counts use the full selected tuple and count a row once per blank component, so component counts may overlap. Residual group sizes (when available) describe post-cancellation unresolved groups; one-sided blank-key entries remain unpaired evidence.
 
 Explicit mappings pair columns first. Among the remaining columns, matching names pair automatically. The view lists each unpaired column under its original name. Selected-key mapping audit (when available) lists the actual Before/After source names.
+
+Blank density treats whitespace-only cells as blank and uses all source data rows as denominator.
 
 ## Full comparison features and compatibility
 
