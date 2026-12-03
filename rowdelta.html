@@ -859,7 +859,7 @@ summary {
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v2.4.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v2.5.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
 <section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
 <section class="input-grid" aria-label="Source files">
 <label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
@@ -1067,7 +1067,7 @@ summary {
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '2.4.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '2.5.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -1393,7 +1393,7 @@ summary {
     return report;
   }
 
-  const acceptanceSpecs = [{"kind": "max-unresolved", "args": []}, {"kind": "max-added", "args": []}, {"kind": "max-removed", "args": []}, {"kind": "max-changed", "args": []}, {"kind": "min-unchanged", "args": []}];
+  const acceptanceSpecs = [{"kind": "max-unresolved", "args": []}, {"kind": "max-added", "args": []}, {"kind": "max-removed", "args": []}, {"kind": "max-changed", "args": []}, {"kind": "min-unchanged", "args": []}, {"kind": "max-field-changes", "args": ["column"]}];
   function rulebook(value) {
     const book = typeof value === 'string' ? JSON.parse(value) : value;
     const exact = (item, names) => item && typeof item === 'object' && !Array.isArray(item) && Object.keys(item).sort().join('|') === names.sort().join('|');
@@ -1421,13 +1421,14 @@ summary {
       if (rule.kind === 'max-removed') observed = result.counts['removed'];
       if (rule.kind === 'max-changed') observed = result.counts['changed'];
       if (rule.kind === 'min-unchanged') observed = result.counts['unchanged'];
+      if (rule.kind === 'max-field-changes') observed = fields.find(item => item.column === rule.column)?.changed;
       const minimum = rule.kind === 'min-unchanged';
       return { rule, observed: observed ?? null, status: observed === undefined ? 'unknown' : (minimum ? observed >= rule.limit : observed <= rule.limit) ? 'pass' : 'fail' };
     });
-    return { schema: 'rowdelta.acceptance/1', toolVersion: '2.4.0', scope: 'Current comparison; counts do not certify production correctness.', status: checks.some(item => item.status === 'fail') ? 'fail' : checks.some(item => item.status === 'unknown') ? 'unknown' : 'pass', checks };
+    return { schema: 'rowdelta.acceptance/1', toolVersion: '2.5.0', scope: 'Current comparison; counts do not certify production correctness.', status: checks.some(item => item.status === 'fail') ? 'fail' : checks.some(item => item.status === 'unknown') ? 'unknown' : 'pass', checks };
   }
   function acceptanceDemo() {
-    return { schema: 'rowdelta.rules/1', rules: [{"id": "budget-max-unresolved", "kind": "max-unresolved", "limit": 0}, {"id": "budget-max-added", "kind": "max-added", "limit": 0}, {"id": "budget-max-removed", "kind": "max-removed", "limit": 0}, {"id": "budget-max-changed", "kind": "max-changed", "limit": 0}, {"id": "budget-min-unchanged", "kind": "min-unchanged", "limit": 100}] };
+    return { schema: 'rowdelta.rules/1', rules: [{"id": "budget-max-unresolved", "kind": "max-unresolved", "limit": 0}, {"id": "budget-max-added", "kind": "max-added", "limit": 0}, {"id": "budget-max-removed", "kind": "max-removed", "limit": 0}, {"id": "budget-max-changed", "kind": "max-changed", "limit": 0}, {"id": "budget-min-unchanged", "kind": "min-unchanged", "limit": 100}, {"id": "budget-max-field-changes", "kind": "max-field-changes", "limit": 0, "column": "stock"}] };
   }
 
   const api = { rulebook, acceptance, acceptanceDemo,  review, reviewModes, parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, selectedKeyProfile, mappedHeaders, exportConfig, importConfig };

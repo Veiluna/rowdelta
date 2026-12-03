@@ -25,6 +25,12 @@
       "id": "budget-min-unchanged",
       "kind": "min-unchanged",
       "limit": 100
+    },
+    {
+      "id": "budget-max-field-changes",
+      "kind": "max-field-changes",
+      "limit": 0,
+      "column": "stock"
     }
   ]
 }

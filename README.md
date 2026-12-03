@@ -1,8 +1,8 @@
-# RowDelta 2.4.0
+# RowDelta 2.5.0
 
-[Download single-file release](https://github.com/Veiluna/rowdelta/releases/download/v2.4.0/rowdelta.html) · [Try online](https://veiluna.github.io/rowdelta/) · [中文说明](README.zh-CN.md)
+[Download single-file release](https://github.com/Veiluna/rowdelta/releases/download/v2.5.0/rowdelta.html) · [Try online](https://veiluna.github.io/rowdelta/) · [中文说明](README.zh-CN.md)
 
-**Minimum unchanged evidence.**
+**Per-field change budgets.**
 
 Download only `rowdelta.html` into an empty directory and open it locally. Click **Try the sample**, then **Run rulebook demo**. Edit the JSON, **Run acceptance rules**, import another rulebook, or **Download rulebook**.
 
@@ -38,6 +38,12 @@ The editable demo rulebook intentionally fails budgets so the output demonstrate
       "id": "budget-min-unchanged",
       "kind": "min-unchanged",
       "limit": 100
+    },
+    {
+      "id": "budget-max-field-changes",
+      "kind": "max-field-changes",
+      "limit": 0,
+      "column": "stock"
     }
   ]
 }
@@ -45,7 +51,7 @@ The editable demo rulebook intentionally fails budgets so the output demonstrate
 
 ## Behavior and evidence boundaries
 
-Rulebooks use `rowdelta.rules/1`, distinct nonempty `id` values and exact supported fields. Counts are reconciliation entries, with unresolved groups left unpaired. Imported JSON is validated; errors do not echo cell values. The acceptance panel works on the full current comparison independently of display filters. Edited and imported rulebooks stay in this tab across source changes and comparison reruns; only an explicit rulebook demo replaces them. When the CSV comparison changes, its previous decision is marked for rerun.
+Rulebooks use `rowdelta.rules/1`, distinct nonempty `id` values and exact supported fields. Counts are reconciliation entries, with unresolved groups left unpaired. Imported JSON is validated; errors do not echo cell values. The acceptance panel works on the full current comparison independently of display filters. Edited and imported rulebooks stay in this tab across source changes and comparison reruns; only an explicit rulebook demo replaces them. When the CSV comparison changes, its previous decision is marked for rerun. Field budgets count known changed entries only; an unknown/ignored field returns unknown.
 
 ## Cumulative capabilities
 
@@ -54,6 +60,7 @@ Rulebooks use `rowdelta.rules/1`, distinct nonempty `id` values and exact suppor
 - Removed-entry budgets
 - Changed-entry budgets
 - Minimum unchanged evidence
+- Per-field change budgets
 
 ## Retained 1.x comparison and review guide
 
