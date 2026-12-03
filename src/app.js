@@ -451,8 +451,8 @@
           null,
           2,
         );
-      } catch (cause) {
-        output.textContent = cause.message;
+      } catch {
+        output.textContent = 'Invalid review input. Check the selected view and its inputs.';
       }
     }
     run.addEventListener('click', draw);

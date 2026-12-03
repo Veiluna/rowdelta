@@ -1,3 +1,3 @@
-# v1.13.0
+# v1.14.0
 
-Adds Status proportions to the offline local review workbench. This release retains all prior reconciliation behavior and review views. All statistics disclose their scope; unresolved field differences remain unknown.
+Adds Matched physical line index to the offline local review workbench. This release retains all prior reconciliation behavior and review views. All statistics disclose their scope; unresolved field differences remain unknown.

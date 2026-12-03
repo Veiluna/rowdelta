@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.13.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.14.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -312,10 +312,17 @@
   const reviewModes = [
     { id: 'types', title: 'Change type totals' },
     { id: 'shares', title: 'Status proportions' },
+    { id: 'index', title: 'Matched physical line index' },
   ];
   function review(result, before, after, mode, options = {}) {
     if (!reviewModes.some((item) => item.id === mode)) throw new Error('Unknown review view.');
     const known = result.records.filter((record) => record.type !== 'unresolved');
+    const index = (record) => ({
+      type: record.type,
+      beforeLines: record.before.map((row) => row.line),
+      afterLines: record.after.map((row) => row.line),
+      changedFields: record.type === 'unresolved' ? null : record.fields.length,
+    });
     const fields = [
       ...new Set(known.flatMap((record) => record.fields.map((field) => field.column))),
     ].sort();
@@ -326,17 +333,19 @@
         'Full comparison; entry counts are reconciliation entries, not source rows. Unresolved fields are unknown. No cell or key values are included.',
       items,
     };
-    for (const [type, entries] of Object.entries(result.counts))
-      items.push({
-        type,
-        entries,
-        ...(mode === 'shares'
-          ? {
-              denominator: result.records.length,
-              fraction: result.records.length ? entries / result.records.length : null,
-            }
-          : {}),
-      });
+    if (mode === 'types' || mode === 'shares')
+      for (const [type, entries] of Object.entries(result.counts))
+        items.push({
+          type,
+          entries,
+          ...(mode === 'shares'
+            ? {
+                denominator: result.records.length,
+                fraction: result.records.length ? entries / result.records.length : null,
+              }
+            : {}),
+        });
+    if (mode === 'index') for (const record of result.records) items.push(index(record));
     return report;
   }
 

@@ -119,6 +119,47 @@ test('review views retain evidence boundaries and empty denominators', () => {
     );
   assert.throws(() => C.review(result, left, right, 'unknown'));
 });
+test('unmatched column review respects consumed explicit mappings', () => {
+  if (!modes.some((mode) => mode.id === 'unmapped')) return;
+  const a = C.parseCSV('key,a\nLEFTUNMATCHED,x'),
+    b = C.parseCSV('key,z\nx,RIGHTUNMATCHED');
+  const compared = C.compare(a, b, {
+    keys: ['a'],
+    columnMapping: [{ before: 'a', after: 'key' }],
+  });
+  assert.deepEqual(C.review(compared, a, b, 'unmapped').items, [
+    { side: 'before', column: 'key' },
+    { side: 'after', column: 'z' },
+  ]);
+});
+test('exact-key input is opt-in and malformed JSON errors do not disclose input', async () => {
+  if (!modes.some((mode) => mode.id === 'key')) return;
+  const { openApp } = require('./dom-harness.cjs');
+  const path = require('node:path');
+  const app = openApp(path.resolve(__dirname, '..'));
+  await app.input('before', 'id,v\nSECRET_KEY_DEMO,x');
+  await app.input('after', 'id,v\nSECRET_KEY_DEMO,y');
+  await app.get('compare').click();
+  assert.equal(app.get('review-key').value, '');
+  app.get('review-mode').value = 'key';
+  app.get('review-key').value = '[SECRET_KEY_DEMO]';
+  await app.get('review-run').click();
+  assert.doesNotMatch(app.get('review-output').textContent, /SECRET_KEY_DEMO/);
+});
+test('large legitimate index streams do not use variadic append', () => {
+  if (!modes.some((mode) => mode.id === 'index')) return;
+  const large = { ...result, records: Array(130000).fill(result.records[0]) };
+  assert.equal(C.review(large, left, right, 'index').items.length, 130000);
+});
+test('co-change reports only field pairs that changed together', () => {
+  if (!modes.some((mode) => mode.id === 'cochange')) return;
+  const a = C.parseCSV('id,a,b,c\n1,old,b,c'),
+    b = C.parseCSV('id,a,b,c\n1,new,b,c\n2,added,b,c');
+  assert.deepEqual(
+    C.review(C.compare(a, b, { keys: ['id'] }), a, b, 'cochange').items,
+    [],
+  );
+});
 
-test('v1.13.0 provides its new view', () =>
-  assert.ok(C.reviewModes.some((item) => item.id === 'shares')));
+test('v1.14.0 provides its new view', () =>
+  assert.ok(C.reviewModes.some((item) => item.id === 'index')));
