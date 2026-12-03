@@ -1,11 +1,11 @@
 {
-  "version": "2.6.0",
+  "version": "2.7.0",
   "chromium": "159.0.8154.6",
   "actual_browser": true,
   "empty_directory": true,
   "artifact": "rowdelta.html",
   "outputs": {
-    "acceptance_checks": 7
+    "acceptance_checks": 8
   },
   "errors": [],
   "external_requests": []
