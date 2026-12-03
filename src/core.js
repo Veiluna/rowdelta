@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.15.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.16.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -314,6 +314,7 @@
     { id: 'shares', title: 'Status proportions' },
     { id: 'index', title: 'Matched physical line index' },
     { id: 'line', title: 'Locate a physical source line' },
+    { id: 'field-cross', title: 'Known field changes by status' },
   ];
   function review(result, before, after, mode, options = {}) {
     if (!reviewModes.some((item) => item.id === mode)) throw new Error('Unknown review view.');
@@ -358,6 +359,20 @@
         if (record[options.side || 'before'].some((row) => row.line === Number(options.line)))
           items.push(index(record));
     }
+    if (mode === 'field-cross')
+      for (const column of fields)
+        items.push({
+          column,
+          ...Object.fromEntries(
+            ['changed', 'added', 'removed'].map((type) => [
+              type,
+              known.filter(
+                (record) =>
+                  record.type === type && record.fields.some((field) => field.column === column),
+              ).length,
+            ]),
+          ),
+        });
     return report;
   }
 

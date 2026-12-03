@@ -1,8 +1,8 @@
-# RowDelta v1.15.0
+# RowDelta v1.16.0
 
-[在线体验最新版本](https://veiluna.github.io/rowdelta/) · [下载离线 HTML](https://github.com/Veiluna/rowdelta/releases/download/v1.15.0/rowdelta.html) · [完整英文说明](README.md)
+[在线体验最新版本](https://veiluna.github.io/rowdelta/) · [下载离线 HTML](https://github.com/Veiluna/rowdelta/releases/download/v1.16.0/rowdelta.html) · [完整英文说明](README.md)
 
-**单侧物理行号定位**。双击单文件 `rowdelta.html`（源码入口 `index.html`），点击 **Try the sample**，在 **Local review workbench** 选择 **Locate a physical source line** 后点击 **Run review**。零依赖，离线运行。
+**已知字段变更交叉计数**。双击单文件 `rowdelta.html`（源码入口 `index.html`），点击 **Try the sample**，在 **Local review workbench** 选择 **Known field changes by status** 后点击 **Run review**。零依赖，离线运行。
 
 内置示例得到 added=1、removed=1、changed=2、unchanged=1、unresolved=0；下载的重复键 CSV 示例不同，详见完整对比指南。统计单位是协调条目，未决条目可含多行。审阅面板不输出单元格或键值；原始证据仍在普通卡片。
 
@@ -12,6 +12,7 @@
 - 状态占比（`shares`）
 - 匹配物理行号索引（`index`）
 - 单侧物理行号定位（`line`）
+- 已知字段变更交叉计数（`field-cross`）
 
 全量审阅独立于原有筛选。未知分母为 null；未决配对不参与已知字段差异。按侧查看保留源行号。字段名与行号本身仍可能敏感。
 
