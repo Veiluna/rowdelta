@@ -13,4 +13,5 @@ test('rulebook parser rejects duplicate IDs and unknown arguments without echoin
   const report=C.acceptance(r,a,b,C.acceptanceDemo()); assert.ok(!JSON.stringify(report).includes('90')); assert.equal(report.status,'fail');
 });
 test('max-unresolved evaluates actual evidence',()=>{ const got=check({"id": "max-unresolved", "kind": "max-unresolved", "limit": 0}); assert.equal(got.observed,r.counts.unresolved); assert.equal(got.status,'fail'); });
-test('future rule kinds are unavailable',()=>assert.throws(()=>check({"id": "future", "kind": "max-added", "limit": 0})));
+test('max-added evaluates actual evidence',()=>{ const got=check({"id": "max-added", "kind": "max-added", "limit": 0}); assert.equal(got.observed,1); assert.equal(got.status,'fail'); });
+test('future rule kinds are unavailable',()=>assert.throws(()=>check({"id": "future", "kind": "max-removed", "limit": 0})));

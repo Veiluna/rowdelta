@@ -1,3 +1,3 @@
-# v2.0.0
+# v2.1.0
 
-Adds **Executable acceptance rulebooks** with an executable single-file workflow, incremental regression coverage and a synthetic demonstration. All previous capabilities remain available. This directory is a private candidate, not publication evidence.
+Adds **Added-entry budgets** with an executable single-file workflow, incremental regression coverage and a synthetic demonstration. All previous capabilities remain available. This directory is a private candidate, not publication evidence.

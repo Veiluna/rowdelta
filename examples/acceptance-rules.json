@@ -5,6 +5,11 @@
       "id": "budget-max-unresolved",
       "kind": "max-unresolved",
       "limit": 0
+    },
+    {
+      "id": "budget-max-added",
+      "kind": "max-added",
+      "limit": 0
     }
   ]
 }
