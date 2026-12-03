@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "chromium": "159.0.8154.6",
   "actual_browser": true,
   "draft_persistence": true,
