@@ -1,8 +1,8 @@
-# RowDelta v1.20.0
+# RowDelta v1.21.0
 
-[Try online (latest)](https://veiluna.github.io/rowdelta/) · [Download offline HTML v1.20.0](https://github.com/Veiluna/rowdelta/releases/download/v1.20.0/rowdelta.html) · [中文说明](README.zh-CN.md)
+[Try online (latest)](https://veiluna.github.io/rowdelta/) · [Download offline HTML v1.21.0](https://github.com/Veiluna/rowdelta/releases/download/v1.21.0/rowdelta.html) · [中文说明](README.zh-CN.md)
 
-**Entries with source-side evidence**. Download `rowdelta.html` and double-click it, or open source `index.html`. Click **Try the sample**, then use **Local review workbench → Entries with source-side evidence → Run review**. Zero install; the downloaded HTML works offline.
+**Exact selected key tuple lookup**. Download `rowdelta.html` and double-click it, or open source `index.html`. Click **Try the sample**, then use **Local review workbench → Exact selected key tuple lookup → Run review**. Zero install; the downloaded HTML works offline.
 
 The built-in inventory demo produces **1 added, 1 removed, 2 changed, 1 unchanged and 0 unresolved entries**. The downloadable duplicate-key CSV fixture has different results, documented in the [comparison reference](docs/COMPARISON_REFERENCE.md). Each review view explains a separate question while retaining the same comparison and original source lines.
 
@@ -13,6 +13,7 @@ The built-in inventory demo produces **1 added, 1 removed, 2 changed, 1 unchange
 3. For physical-line lookup, choose Before or After and the positive starting line of a source record. A multiline quoted record is located by its start line.
 - For exact modification width, enter the number of known changed fields; only Changed entries participate.
 - For source-side evidence, choose Before or After; entries without records on that side are omitted.
+- For exact keys, enter a JSON array of strings in selected-key order, e.g. `["SKU-001"]`. Matching uses original text; `01` and `1` differ. Keys are used for lookup but omitted from the summary output.
 
 ## Available review views
 
@@ -25,6 +26,7 @@ The built-in inventory demo produces **1 added, 1 removed, 2 changed, 1 unchange
 - **Modified field count distribution** (`widths`)
 - **Filter exact modification width** (`width-filter`)
 - **Entries with source-side evidence** (`side`)
+- **Exact selected key tuple lookup** (`key`)
 
 Counts are reconciliation entries unless a field explicitly says source rows. An unresolved entry can contain multiple original rows; its field differences remain unknown. No review summary includes cell or key values. Headers and line indexes can still be sensitive. The original comparison cards retain the source evidence. Unknown denominators are `null`, never zero.
 

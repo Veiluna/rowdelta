@@ -450,6 +450,11 @@
     width.min = '0';
     width.value = '1';
     width.setAttribute('aria-label', 'Exact modified field count');
+    const key = make('input');
+    key.id = 'review-key';
+    key.value = '';
+    key.placeholder = '["exact-key"]';
+    key.setAttribute('aria-label', 'Exact key JSON tuple');
     const run = make('button', 'Run review', 'secondary');
     run.id = 'review-run';
     const output = make('pre');
@@ -464,20 +469,24 @@
     const sideLabel = wrap('Source', side);
     const lineLabel = wrap('Physical line', line);
     const widthLabel = wrap('Modified fields', width);
+    const keyLabel = wrap('Exact key tuple (JSON)', key);
     panel.append(wrap('View', mode));
     panel.append(sideLabel);
     panel.append(lineLabel);
     panel.append(widthLabel);
+    panel.append(keyLabel);
     panel.append(run, output);
     function draw() {
       sideLabel.hidden = !['line', 'side'].includes(mode.value);
       lineLabel.hidden = mode.value !== 'line';
       widthLabel.hidden = mode.value !== 'width-filter';
+      keyLabel.hidden = mode.value !== 'key';
       try {
         const reviewOptions = {};
         reviewOptions.side = side.value;
         reviewOptions.line = Number(line.value);
         reviewOptions.width = Number(width.value);
+        reviewOptions.key = mode.value === 'key' ? JSON.parse(key.value) : [];
         output.textContent = JSON.stringify(
           C.review(state.result, state.before, state.after, mode.value, reviewOptions),
           null,
