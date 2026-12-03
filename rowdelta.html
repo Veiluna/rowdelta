@@ -855,7 +855,7 @@ summary {
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.18.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.19.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
 <section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
 <section class="input-grid" aria-label="Source files">
 <label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
@@ -1063,7 +1063,7 @@ summary {
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.18.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.19.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -1189,6 +1189,7 @@ summary {
     { id: 'field-cross', title: 'Known field changes by status' },
     { id: 'cochange', title: 'Field co-change matrix' },
     { id: 'widths', title: 'Modified field count distribution' },
+    { id: 'width-filter', title: 'Filter exact modification width' },
   ];
   function review(result, before, after, mode, options = {}) {
     if (!reviewModes.some((item) => item.id === mode)) throw new Error('Unknown review view.');
@@ -1270,6 +1271,12 @@ summary {
           width,
           entries: changed.filter((record) => record.fields.length === width).length,
         });
+    if (mode === 'width-filter') {
+      if (!Number.isInteger(Number(options.width)) || Number(options.width) < 0)
+        throw new Error('Width must be a non-negative integer.');
+      for (const record of changed)
+        if (record.fields.length === Number(options.width)) items.push(index(record));
+    }
     return report;
   }
 
@@ -1723,6 +1730,12 @@ summary {
     line.min = '1';
     line.value = '2';
     line.setAttribute('aria-label', 'Physical source line');
+    const width = make('input');
+    width.id = 'review-width';
+    width.type = 'number';
+    width.min = '0';
+    width.value = '1';
+    width.setAttribute('aria-label', 'Exact modified field count');
     const run = make('button', 'Run review', 'secondary');
     run.id = 'review-run';
     const output = make('pre');
@@ -1736,17 +1749,21 @@ summary {
     };
     const sideLabel = wrap('Source', side);
     const lineLabel = wrap('Physical line', line);
+    const widthLabel = wrap('Modified fields', width);
     panel.append(wrap('View', mode));
     panel.append(sideLabel);
     panel.append(lineLabel);
+    panel.append(widthLabel);
     panel.append(run, output);
     function draw() {
       sideLabel.hidden = !['line', 'side'].includes(mode.value);
       lineLabel.hidden = mode.value !== 'line';
+      widthLabel.hidden = mode.value !== 'width-filter';
       try {
         const reviewOptions = {};
         reviewOptions.side = side.value;
         reviewOptions.line = Number(line.value);
+        reviewOptions.width = Number(width.value);
         output.textContent = JSON.stringify(
           C.review(state.result, state.before, state.after, mode.value, reviewOptions),
           null,

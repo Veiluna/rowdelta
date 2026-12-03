@@ -444,6 +444,12 @@
     line.min = '1';
     line.value = '2';
     line.setAttribute('aria-label', 'Physical source line');
+    const width = make('input');
+    width.id = 'review-width';
+    width.type = 'number';
+    width.min = '0';
+    width.value = '1';
+    width.setAttribute('aria-label', 'Exact modified field count');
     const run = make('button', 'Run review', 'secondary');
     run.id = 'review-run';
     const output = make('pre');
@@ -457,17 +463,21 @@
     };
     const sideLabel = wrap('Source', side);
     const lineLabel = wrap('Physical line', line);
+    const widthLabel = wrap('Modified fields', width);
     panel.append(wrap('View', mode));
     panel.append(sideLabel);
     panel.append(lineLabel);
+    panel.append(widthLabel);
     panel.append(run, output);
     function draw() {
       sideLabel.hidden = !['line', 'side'].includes(mode.value);
       lineLabel.hidden = mode.value !== 'line';
+      widthLabel.hidden = mode.value !== 'width-filter';
       try {
         const reviewOptions = {};
         reviewOptions.side = side.value;
         reviewOptions.line = Number(line.value);
+        reviewOptions.width = Number(width.value);
         output.textContent = JSON.stringify(
           C.review(state.result, state.before, state.after, mode.value, reviewOptions),
           null,
