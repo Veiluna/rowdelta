@@ -1,0 +1,14 @@
+{
+  "version": "1.12.0",
+  "chromium": "159.0.8154.6",
+  "modes": [
+    {
+      "mode": "types",
+      "items": 5
+    }
+  ],
+  "pageerrors": [],
+  "network": [],
+  "artifact": "rowdelta.html",
+  "actual_browser": true
+}

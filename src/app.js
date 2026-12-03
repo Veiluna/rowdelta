@@ -336,7 +336,7 @@
       row.append(make('code', field.column), make('span', `${field.total} total · ${field.changed} changed · ${field.added} added · ${field.removed} removed`));
       return row;
     }, 'fields');
-    setupFilters(); setupExports(); renderRecords();
+    setupFilters(); setupExports(); renderRecords(); setupReview();
   }
   function run() {
     error('');
@@ -406,4 +406,58 @@
     }
     updateKeys(reversed.keys);
   });
+  function setupReview() {
+    let panel = $('review-panel');
+    if (!panel) {
+      panel = make('section', undefined, 'schema');
+      panel.id = 'review-panel';
+      $('filters').before(panel);
+    }
+    panel.replaceChildren();
+    panel.append(make('h2', 'Local review workbench'));
+    panel.append(
+      make(
+        'p',
+        'Value-free summaries across the full comparison. Physical line numbers retain source evidence. Unresolved pairs have unknown field differences.',
+        'muted',
+      ),
+    );
+    const mode = make('select');
+    mode.id = 'review-mode';
+    mode.setAttribute('aria-label', 'Review view');
+    for (const item of C.reviewModes) {
+      const option = make('option', item.title);
+      option.value = item.id;
+      mode.append(option);
+    }
+    const run = make('button', 'Run review', 'secondary');
+    run.id = 'review-run';
+    const output = make('pre');
+    output.id = 'review-output';
+    output.setAttribute('aria-live', 'polite');
+    output.className = 'raw';
+    const wrap = (text, control) => {
+      const label = make('label', text + ' ');
+      label.append(control);
+      return label;
+    };
+    panel.append(wrap('View', mode));
+    panel.append(run, output);
+    function draw() {
+      try {
+        const reviewOptions = {};
+        output.textContent = JSON.stringify(
+          C.review(state.result, state.before, state.after, mode.value, reviewOptions),
+          null,
+          2,
+        );
+      } catch (cause) {
+        output.textContent = cause.message;
+      }
+    }
+    run.addEventListener('click', draw);
+    mode.addEventListener('change', draw);
+    draw();
+  }
+
 })();

@@ -1,0 +1,1670 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>RowDelta — Compare CSV files</title>
+<style>:root {
+  color-scheme: light;
+  --ink: #233e35;
+  --muted: #66746c;
+  --green: #1b5943;
+  --paper: #f6f7f2;
+  --line: #d8dfd5;
+  --orange: #be5c3c;
+  font-family: Arial,Helvetica,sans-serif;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+main {
+  max-width: 1140px;
+  margin: auto;
+  padding: 0 42px;
+}
+
+button,input,select {
+  font: inherit;
+}
+
+button,a,input,select,summary {
+  outline-offset: 5px;
+}
+
+button {
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+a {
+  color: inherit;
+}
+
+.masthead {
+  height: 94px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -.7px;
+}
+
+.logo {
+  width: 34px;
+  height: 34px;
+  background: var(--ink);
+  color: white;
+  border-radius: 7px;
+  font-family: Georgia,serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.logo span {
+  font-size: 16px;
+  color: #c4da8f;
+}
+
+.version {
+  font: 10px monospace;
+  letter-spacing: 0;
+  background: #e8ede3;
+  padding: 5px 7px;
+  border-radius: 3px;
+  margin-left: 6px;
+  color: var(--muted);
+}
+
+.privacy {
+  font: 10px monospace;
+  letter-spacing: 1px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #619d54;
+}
+
+.intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 54px 0 32px;
+  gap: 20px;
+}
+
+.eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+
+h1 {
+  font-size: clamp(36px,5vw,58px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -2.4px;
+  margin: 0 0 20px;
+}
+
+h1 em {
+  font-family: Georgia,serif;
+  font-weight: 400;
+  color: var(--green);
+}
+
+.lede {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 0;
+}
+
+.secondary {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.secondary span {
+  margin-left: 18px;
+}
+
+.input-grid {
+  display: grid;
+  grid-template-columns: 1fr 32px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.file-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 24px;
+  position: relative;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.file-card:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+.file-card:hover {
+  border-color: #93a98e;
+}
+
+.file-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.step {
+  font: 11px monospace;
+  color: #849184;
+}
+
+.tag {
+  font: 10px monospace;
+  letter-spacing: 1px;
+  border: 1px solid var(--line);
+  padding: 4px 6px;
+  border-radius: 3px;
+}
+
+.file-card strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.file-hint {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin: 9px 0 24px;
+}
+
+.file-card input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.browse {
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+}
+
+.browse span {
+  font-size: 18px;
+}
+
+.flow {
+  text-align: center;
+  color: #95a290;
+}
+
+.after {
+  background: #f0f4eb;
+}
+
+.rules-panel {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 22px 24px;
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  background: #eef1e8;
+}
+
+.rule-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.rule-title .step {
+  padding-top: 3px;
+}
+
+h2 {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -.4px;
+  margin: 0;
+}
+
+.rule-title h2 {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+.rule-title p {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 7px 0 0;
+}
+
+.key-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+input {
+  accent-color: var(--green);
+}
+
+.primary {
+  background: var(--green);
+  color: #fff;
+  padding: 13px 18px;
+  border: 0;
+  white-space: nowrap;
+}
+
+.primary span {
+  margin-left: 18px;
+}
+
+#more-rules:empty {
+  display: none;
+}
+
+#more-rules {
+  flex-basis: 100%;
+  order: 2;
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.error {
+  border: 1px solid #ddb59e;
+  border-radius: 7px;
+  background: #fff1e8;
+  color: #853e23;
+  padding: 15px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.empty {
+  text-align: center;
+  padding: 44px 20px 46px;
+}
+
+.empty-mark {
+  font: 38px Georgia,serif;
+  color: #a8b8a0;
+  margin-bottom: 16px;
+}
+
+.empty h2 {
+  font: 22px Georgia,serif;
+}
+
+.empty p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.assurances {
+  margin: 23px 0 0;
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 24px 0 30px;
+  font-size: 10px;
+  color: var(--muted);
+  gap: 15px;
+}
+
+footer span span {
+  margin: 0 8px;
+  color: #a8b8a0;
+}
+
+.result-heading {
+  margin: 40px 0 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.result-heading h2 {
+  font: 30px Georgia,serif;
+}
+
+.result-heading .eyebrow {
+  margin-bottom: 9px;
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: white;
+}
+
+.metric {
+  padding: 18px;
+  border-right: 1px solid var(--line);
+}
+
+.metric:last-child {
+  border: 0;
+}
+
+.metric strong {
+  display: block;
+  font-size: 28px;
+  font-weight: 400;
+  margin-bottom: 6px;
+}
+
+.metric span {
+  text-transform: capitalize;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.muted {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.record {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 12px 0;
+  background: white;
+  overflow: hidden;
+}
+
+.record-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--line);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.identity code {
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  padding: 5px 7px;
+  border-radius: 4px;
+  background: #eef0e9;
+  white-space: nowrap;
+}
+
+.badge.changed {
+  background: #fff0d2;
+  color: #83591c;
+}
+
+.badge.added {
+  background: #e1efe6;
+  color: #286346;
+}
+
+.badge.removed {
+  background: #fbe5de;
+  color: #9e4730;
+}
+
+.badge.unresolved {
+  background: #efe3f5;
+  color: #78478d;
+}
+
+.source-lines {
+  font: 10px monospace;
+  color: var(--muted);
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+  table-layout: fixed;
+}
+
+th {
+  text-align: left;
+  font-size: 10px;
+  letter-spacing: .5px;
+  font-weight: 500;
+  color: var(--muted);
+  background: #fbfcf8;
+}
+
+th,td {
+  padding: 12px 18px;
+  border-bottom: 1px solid #edf0e9;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+th:first-child {
+  width: 24%;
+}
+
+tr:last-child td {
+  border-bottom: 0;
+}
+
+td.old {
+  background: #fff9f5;
+}
+
+td.new {
+  background: #f5faf3;
+}
+
+.missing,.blank {
+  font-style: italic;
+  color: #899184;
+  font-size: 11px;
+}
+
+.diagnostic,.schema {
+  background: #f0e9f4;
+  border: 1px solid #ddd0e5;
+  padding: 15px 18px;
+  border-radius: 6px;
+  font-size: 12px;
+  margin-top: 16px;
+  line-height: 1.6;
+}
+
+.schema {
+  background: #edf2e8;
+  border-color: var(--line);
+}
+
+.filters {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.filters input,.filters select,select.delimiter {
+  padding: 10px 12px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  min-width: 0;
+}
+
+.filters input {
+  flex: 1;
+}
+
+#exports {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.raw {
+  margin: 0;
+  padding: 12px 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 11px monospace;
+}
+
+.raw-title {
+  padding: 12px 18px 0;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+details {
+  font-size: 12px;
+}
+
+summary {
+  cursor: pointer;
+}
+
+.rule-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.delimiter-wrap {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 11px;
+  margin-top: 12px;
+}
+
+.delimiter {
+  padding: 5px!important;
+}
+
+.explanation {
+  font-size: 12px;
+  line-height: 1.6;
+  padding: 10px 18px;
+  color: var(--muted);
+}
+
+@media(max-width:680px) {
+  main {
+    padding: 0 20px;
+  }
+
+  .masthead {
+    height: 76px;
+  }
+
+  .privacy {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+
+  .version {
+    display: none;
+  }
+
+  .intro {
+    padding-top: 36px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .input-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .flow {
+    transform: rotate(90deg);
+  }
+
+  .file-card {
+    padding: 20px;
+  }
+
+  .file-top {
+    margin-bottom: 16px;
+  }
+
+  .file-hint {
+    margin-bottom: 16px;
+  }
+
+  .rules-panel {
+    padding: 20px;
+    gap: 16px;
+  }
+
+  .rule-title {
+    width: 100%;
+  }
+
+  .primary {
+    width: 100%;
+  }
+
+  .assurances {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .counts {
+    grid-template-columns: repeat(3,1fr);
+  }
+
+  .metric {
+    padding: 12px;
+  }
+
+  .metric strong {
+    font-size: 24px;
+  }
+
+  .result-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .filters {
+    flex-wrap: wrap;
+  }
+
+  .filters input {
+    flex-basis: 100%;
+  }
+
+  th,td {
+    padding: 10px;
+  }
+
+  footer {
+    flex-direction: column;
+  }
+
+  .source-lines {
+    line-height: 1.6;
+  }
+
+  .identity {
+    flex-wrap: wrap;
+  }
+
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.pagination[hidden] {
+  display: none;
+}
+
+.pagination input {
+  width: 72px;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+.paste-panel {
+  margin-top: 12px;
+}
+
+.field-frequency {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.key-profiles {
+  flex-basis: 100%;
+  order: 3;
+  width: 100%;
+}
+
+.config-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.config-file {
+  position: relative;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.config-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.config-file:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+.paste-panel textarea {
+  width: 100%;
+  display: block;
+  margin: 10px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  resize: vertical;
+  font: 12px monospace;
+}
+
+.selected-key-profile {
+  flex-basis: 100%;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.selected-key-profile h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.selected-key-profile p {
+  margin: 7px 0;
+  font-size: 12px;
+}
+
+.tuple-columns {
+  font-family: ui-monospace, monospace;
+}
+</style>
+</head>
+<body>
+<main>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.12.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
+<section class="input-grid" aria-label="Source files">
+<label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
+<div class="flow" aria-hidden="true">→</div>
+<label class="file-card after"><span class="file-top"><span class="tag">AFTER</span></span><strong id="after-name">Choose your revision</strong><span class="file-hint" id="after-hint">Select a UTF-8 CSV file</span><input id="after-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
+</section>
+<section class="rules-panel"><div class="rule-title"><div><h2>Match by identity</h2><p id="key-help">Select one or more shared key columns.</p></div></div><div class="key-list" id="keys"></div><div id="more-rules"></div><button id="compare" class="primary" disabled>Compare files <span aria-hidden="true">→</span></button></section>
+<p class="config-actions"><button id="swap" class="secondary" disabled>Swap before and after ⇄</button> <button id="export-config" class="secondary" disabled>Export comparison config JSON ↓</button> <label class="secondary config-file">Import comparison config JSON ↑<input id="import-config" type="file" accept=".json,application/json" disabled></label></p>
+<p id="config-status" class="muted" role="status"></p>
+<p id="error" class="error" role="alert" hidden></p>
+<section id="results" hidden aria-label="Comparison results"><div class="result-heading"><div><h2>Comparison results</h2></div><div id="exports"></div></div><div id="counts" class="counts"></div><div id="schema" class="schema" hidden></div><div id="diagnostics"></div><div id="filters" class="filters"></div><p id="visible-count" class="muted" aria-live="polite"></p><div id="records"></div></section>
+<section id="empty" class="empty"><h2>Choose two files to begin</h2><p>Use Browse file above, or try the sample to explore a completed comparison.</p><div class="assurances"><span>✓ Values stay as text</span><span>✓ Source lines included</span><span>✓ Works without internet</span></div></section>
+<p class="muted">CSV exports all filter-matching entries across every page. Unresolved entries include all original source fields, including ignored columns, without pairing rows. CSV exports only filter-matching entries and prefixes formula-like cells with an apostrophe for spreadsheet safety. JSON exports the full reconciliation, including unchanged and unresolved entries, original values, rules, structure, and source lines. JSON always includes all records regardless of the active filters.</p>
+<footer><span>RowDelta · Offline CSV comparison</span><span>Local files · UTF-8 · No telemetry</span></footer>
+</main><script>'use strict';
+(function (root) {
+  function parseCSV(source, delimiter = ',') {
+    if (typeof source !== 'string') throw new Error('Expected UTF-8 text.');
+    if (![',', ';', '\t'].includes(delimiter)) throw new Error('Choose comma, semicolon, or tab as the delimiter.');
+    const text = source.replace(/^\uFEFF/, '');
+    const parsed = [];
+    let cells = [], value = '', quoted = false, closed = false, touched = false, line = 1, start = 1;
+    function pushRow() {
+      if (touched || cells.length || value !== '') parsed.push({ values: [...cells, value], line: start });
+      cells = []; value = ''; touched = false; closed = false;
+    }
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      if (quoted) {
+        if (char === '"') {
+          if (text[i + 1] === '"') { value += '"'; i++; } else { quoted = false; closed = true; }
+        } else {
+          value += char;
+          if (char === '\n' || (char === '\r' && text[i + 1] !== '\n')) line++;
+        }
+      } else if (char === delimiter) {
+        cells.push(value); value = ''; closed = false; touched = true;
+      } else if (char === '\r' || char === '\n') {
+        pushRow();
+        if (char === '\r' && text[i + 1] === '\n') i++;
+        line++; start = line;
+      } else if (char === '"') {
+        if (value !== '' || closed) throw new Error(`Unexpected quote at line ${line}.`);
+        quoted = true; touched = true;
+      } else {
+        if (closed) throw new Error(`Unexpected text after a closing quote at line ${line}.`);
+        value += char; touched = true;
+      }
+    }
+    if (quoted) throw new Error(`Unclosed quoted field starting at line ${start}.`);
+    pushRow();
+    if (!parsed.length) throw new Error('The file is empty. Add a header row.');
+    const headers = parsed.shift().values;
+    if (headers.some(h => h.trim() === '') || new Set(headers).size !== headers.length) throw new Error('Column names must be non-empty and unique.');
+    const rows = parsed.map((row, index) => {
+      if (row.values.length !== headers.length) throw new Error(`Line ${row.line}: expected ${headers.length} fields, received ${row.values.length}. Check the delimiter.`);
+      return { record: index + 1, line: row.line, values: row.values };
+    });
+    return { headers, rows, delimiter };
+  }
+
+  function compare(before, after, options = {}) {
+    const originalAfter = after;
+    const columnMapping = options.columnMapping || [];
+    after = { ...after, headers: mappedHeaders(before, after, columnMapping) };
+    const keys = options.keys || [];
+    if (!keys.length || new Set(keys).size !== keys.length || keys.some(key => !before.headers.includes(key) || !after.headers.includes(key))) throw new Error('Choose distinct key columns present in both files.');
+    const ignoreColumns = options.ignoreColumns || [];
+    if (ignoreColumns.some(column => keys.includes(column))) throw new Error('Key columns cannot be ignored.');
+    if (ignoreColumns.some(column => !before.headers.includes(column) && !after.headers.includes(column))) throw new Error('Unknown ignored column.');
+    const columns = [...new Set([...before.headers, ...after.headers])].filter(column => !ignoreColumns.includes(column));
+    const tolerances = options.tolerances || [];
+    const toleranceMap = new Map();
+    for (const tolerance of tolerances) {
+      if (keys.includes(tolerance.column)) throw new Error('Key columns cannot use numeric tolerance.');
+      if (!columns.includes(tolerance.column) || toleranceMap.has(tolerance.column)) throw new Error('Tolerance columns must participate and be unique.');
+      const absolute = decimal(String(tolerance.absolute));
+      if (!absolute || absolute.coefficient < 0n) throw new Error('Absolute tolerance must be a non-negative decimal.');
+      toleranceMap.set(tolerance.column, absolute);
+    }
+    const schema = {
+      before: before.headers, after: after.headers,
+      added: after.headers.filter(column => !before.headers.includes(column)),
+      removed: before.headers.filter(column => !after.headers.includes(column)),
+      reordered: JSON.stringify(before.headers.filter(column => after.headers.includes(column))) !== JSON.stringify(after.headers.filter(column => before.headers.includes(column)))
+    };
+    const records = [], diagnostics = [];
+    function cell(data, row, column) {
+      const index = data.headers.indexOf(column);
+      return index < 0 ? { present: false } : { present: true, value: row.values[index] };
+    }
+    function normalize(value) {
+      if (options.trimValues) value = value.trim();
+      if (options.ignoreCase) value = value.toLowerCase();
+      return value;
+    }
+    function equal(a, b, column) {
+      if (a.present !== b.present) return false;
+      if (!a.present) return true;
+      if (keys.includes(column)) return a.value === b.value;
+      const left = normalize(a.value), right = normalize(b.value);
+      if (left === right) return true;
+      const tolerance = toleranceMap.get(column);
+      if (!tolerance) return false;
+      const x = decimal(left), y = decimal(right); if (!x || !y) return false;
+      const scale = Math.max(x.scale, y.scale, tolerance.scale);
+      const difference = x.coefficient * 10n ** BigInt(scale - x.scale) - y.coefficient * 10n ** BigInt(scale - y.scale);
+      return (difference < 0n ? -difference : difference) <= tolerance.coefficient * 10n ** BigInt(scale - tolerance.scale);
+    }
+    function group(data, side) {
+      const groups = new Map();
+      for (const row of data.rows) {
+        const key = keys.map(column => row.values[data.headers.indexOf(column)]);
+        if (key.some(value => value.trim() === '')) {
+          diagnostics.push({ kind: 'empty-key', side, key, rows: [row] });
+          records.push({ type: 'unresolved', key, before: side === 'before' ? [row] : [], after: side === 'after' ? [row] : [], fields: [], reason: 'Empty key: identity is unknown.' });
+          continue;
+        }
+        const id = JSON.stringify(key);
+        if (!groups.has(id)) groups.set(id, { key, rows: [] });
+        groups.get(id).rows.push(row);
+      }
+      for (const entry of groups.values()) if (entry.rows.length > 1) diagnostics.push({ kind: 'duplicate-key', side, key: entry.key, rows: entry.rows });
+      return groups;
+    }
+    const left = group(before, 'before'), right = group(after, 'after');
+    function emit(type, key, oldRows, newRows) {
+      const fields = type === 'unresolved' ? [] : columns.map(column => ({ column, beforeColumn: before.headers.includes(column) ? column : null, afterColumn: after.headers.includes(column) ? (columnMapping.find(pair => pair.before === column)?.after || column) : null, before: oldRows.length ? cell(before, oldRows[0], column) : { present: false }, after: newRows.length ? cell(after, newRows[0], column) : { present: false } })).filter(field => !equal(field.before, field.after, field.column));
+      records.push({ type, key, before: oldRows, after: newRows, fields });
+    }
+    for (const id of new Set([...left.keys(), ...right.keys()])) {
+      const a = left.get(id), b = right.get(id);
+      const key = (a || b).key;
+      const oldRows = [...(a ? a.rows : [])], newRows = [...(b ? b.rows : [])];
+      // Cancel only fully identical original values; never infer duplicate pairings.
+      const signatures = new Map();
+      for (const row of newRows) {
+        const signature = JSON.stringify(columns.map(column => cell(after, row, column)));
+        if (!signatures.has(signature)) signatures.set(signature, { rows: [], used: 0 });
+        signatures.get(signature).rows.push(row);
+      }
+      const remainingOld = [], used = new Set();
+      for (const row of oldRows) {
+        const signature = JSON.stringify(columns.map(column => cell(before, row, column)));
+        const bucket = signatures.get(signature);
+        if (bucket && bucket.used < bucket.rows.length) {
+          const match = bucket.rows[bucket.used++]; used.add(match);
+          emit('unchanged', key, [row], [match]);
+        } else remainingOld.push(row);
+      }
+      const remainingNew = newRows.filter(row => !used.has(row));
+      if (remainingOld.length === 1 && remainingNew.length === 1) {
+        const same = columns.every(column => equal(cell(before, remainingOld[0], column), cell(after, remainingNew[0], column), column));
+        emit(same ? 'unchanged' : 'changed', key, remainingOld, remainingNew);
+      }
+      else if (!remainingNew.length) for (const row of remainingOld) emit('removed', key, [row], []);
+      else if (!remainingOld.length) for (const row of remainingNew) emit('added', key, [], [row]);
+      else emit('unresolved', key, remainingOld, remainingNew);
+    }
+    const counts = { added: 0, removed: 0, changed: 0, unchanged: 0, unresolved: 0 };
+    for (const record of records) counts[record.type]++;
+    return { rules: { keys, ignoreColumns, columnMapping: columnMapping.map(pair => ({ before: pair.before, after: pair.after })), tolerances: tolerances.map(item => ({ column: item.column, absolute: String(item.absolute) })), trimValues: !!options.trimValues, ignoreCase: !!options.ignoreCase, keyNormalization: 'none', duplicateMatching: 'raw-compared-fields' }, schema, sources: { before: { name: before.name ?? null, headers: before.headers, rows: before.rows.length, delimiter: before.delimiter }, after: { name: after.name ?? null, headers: originalAfter.headers, rows: after.rows.length, delimiter: after.delimiter } }, records, counts, diagnostics };
+  }
+  function filterRecords(result, filter = {}) {
+    const type = filter.type || 'differences';
+    const query = (filter.query || '').toLowerCase();
+    return result.records.filter(record => {
+      const matchesType = type === 'all' || (type === 'differences' ? record.type !== 'unchanged' : record.type === type);
+      const values = [...record.key, ...result.schema.before, ...result.schema.after, ...record.before.flatMap(row => row.values), ...record.after.flatMap(row => row.values)];
+      const matchesField = !filter.field || record.fields.some(field => field.column === filter.field);
+      return matchesType && matchesField && (!query || values.some(value => value.toLowerCase().includes(query)));
+    });
+  }
+  function exportCSV(result, filter = {}) {
+    const rows = [['type', 'key', 'field', 'before_present', 'before', 'after_present', 'after', 'before_record', 'before_line', 'after_record', 'after_line', 'note', 'before_column', 'after_column']];
+    function output(record, field, beforeRow, afterRow, note = '') {
+      const beforeColumn = field.beforeColumn ?? (field.before.present ? field.column : '');
+      const afterColumn = field.afterColumn ?? (field.after.present ? field.column : '');
+      rows.push([record.type, JSON.stringify(record.key), field.column, String(field.before.present), field.before.value ?? '', String(field.after.present), field.after.value ?? '', beforeRow?.record ?? '', beforeRow?.line ?? '', afterRow?.record ?? '', afterRow?.line ?? '', note, beforeColumn, afterColumn]);
+    }
+    for (const record of filterRecords(result, filter)) {
+      if (record.type === 'unresolved') {
+        for (const side of ['before', 'after']) for (const row of record[side]) {
+          result.sources[side].headers.forEach((column, index) => output(record, { column, before: side === 'before' ? { present: true, value: row.values[index] } : { present: false }, after: side === 'after' ? { present: true, value: row.values[index] } : { present: false } }, side === 'before' ? row : undefined, side === 'after' ? row : undefined, 'Unresolved identity; all original source fields are included, even ignored fields; rows are not paired.'));
+        }
+      } else {
+        const fields = record.fields.length ? record.fields : [...new Set([...result.schema.before, ...result.schema.after])].filter(column => !result.rules.ignoreColumns.includes(column)).map(column => {
+          const field = { column };
+          for (const side of ['before', 'after']) {
+            const index = result.schema[side].indexOf(column);
+            field[side] = index < 0 || !record[side].length ? { present: false } : { present: true, value: record[side][0].values[index] };
+            field[side + 'Column'] = index < 0 ? null : (side === 'after' ? result.sources.after.headers[index] : column);
+          }
+          return field;
+        });
+        for (const field of fields) output(record, field, record.before[0], record.after[0]);
+      }
+    }
+    function escape(value) {
+      let text = String(value);
+      if (/^[\s\uFEFF]*[=+@-]|^[\t\r\n]/u.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
+    return '\uFEFF' + rows.map(row => row.map(escape).join(',')).join('\r\n') + '\r\n';
+  }
+  function exportJSON(result, filter = {}) {
+    const report = {
+      tool: 'RowDelta', toolVersion: '1.12.0', formatVersion: 1,
+      scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
+      parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
+      rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
+    };
+    return JSON.stringify(report, null, 2) + '\n';
+  }
+  function detectDelimiter(source) {
+    function width(delimiter) {
+      let quoted = false, fields = 1, touched = false;
+      for (let index = 0; index < source.length; index++) {
+        const char = source[index];
+        if (char === '"') { if (quoted && source[index + 1] === '"') index++; else quoted = !quoted; touched = true; }
+        else if (!quoted && (char === '\r' || char === '\n')) { if (touched) break; }
+        else if (!quoted && char === delimiter) { fields++; touched = true; }
+        else if (char !== '\uFEFF') touched = true;
+      }
+      return fields;
+    }
+    const candidates = [',', ';', '\t'].map(delimiter => {
+      try { return { delimiter, width: width(delimiter), data: parseCSV(source, delimiter) }; }
+      catch (error) { return { delimiter, width: width(delimiter), error }; }
+    });
+    const valid = candidates.filter(candidate => candidate.data && candidate.data.headers.length > 1);
+    if (valid.length > 1) throw new Error('Ambiguous delimiter. Choose comma, semicolon, or tab explicitly.');
+    if (valid.length === 1) return { delimiter: valid[0].delimiter, singleColumn: false };
+    const widest = candidates.reduce((best, candidate) => candidate.width > best.width ? candidate : best);
+    if (widest.width > 1 || !widest.data) throw new Error('Could not detect delimiter. ' + widest.error.message);
+    return { delimiter: ',', singleColumn: true };
+  }
+  function summarizeFields(result) {
+    const columns = [...new Set([...result.schema.before, ...result.schema.after])].filter(column => !result.rules.ignoreColumns.includes(column));
+    const summary = new Map(columns.map(column => [column, { column, changed: 0, added: 0, removed: 0, total: 0 }]));
+    for (const record of result.records) {
+      if (!['changed', 'added', 'removed'].includes(record.type)) continue;
+      for (const field of record.fields) { const entry = summary.get(field.column); entry[record.type]++; entry.total++; }
+    }
+    return [...summary.values()].sort((a, b) => b.total - a.total);
+  }
+  function mappedHeaders(before, after, mappings = []) {
+    const left = new Set(), right = new Set();
+    for (const pair of mappings) {
+      if (!before.headers.includes(pair.before) || !after.headers.includes(pair.after) || left.has(pair.before) || right.has(pair.after)) throw new Error('Column mapping must be one-to-one and refer to existing source headers.');
+      left.add(pair.before); right.add(pair.after);
+    }
+    const headers = after.headers.map(column => mappings.find(pair => pair.after === column)?.before || column);
+    if (new Set(headers).size !== headers.length) throw new Error('Column mapping collision. Every source column must retain a distinct identity.');
+    return headers;
+  }
+  function decimal(text) {
+    if (text.length > 1024 || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text)) return null;
+    const [mantissa, exponent = '0'] = text.toLowerCase().split('e');
+    if (Math.abs(Number(exponent)) > 1000) return null;
+    const parts = mantissa.replace(/^[+-]/, '').split('.');
+    const coefficient = BigInt(parts.join('')) * (mantissa.startsWith('-') ? -1n : 1n);
+    return { coefficient, scale: (parts[1]?.length || 0) - Number(exponent) };
+  }
+  function keyProfiles(before, after) {
+    function profile(data, column) {
+      const index = data.headers.indexOf(column), counts = new Map();
+      let emptyRows = 0;
+      for (const row of data.rows) { const value = row.values[index]; if (!value.trim()) emptyRows++; else counts.set(value, (counts.get(value) || 0) + 1); }
+      const duplicates = [...counts.values()].filter(count => count > 1);
+      return { rows: data.rows.length, emptyRows, duplicateGroups: duplicates.length, duplicateRows: duplicates.reduce((total, count) => total + count, 0), distinctNonEmpty: counts.size, unique: !emptyRows && !duplicates.length };
+    }
+    return before.headers.filter(column => after.headers.includes(column)).map(column => ({ column, before: profile(before, column), after: profile(after, column) }));
+  }
+  function selectedKeyProfile(before, after, keys, columnMapping = []) {
+    const headers = mappedHeaders(before, after, columnMapping);
+    if (!Array.isArray(keys) || !keys.length || new Set(keys).size !== keys.length || keys.some(key => !before.headers.includes(key) || !headers.includes(key))) throw new Error('Choose distinct key columns present in both files.');
+    const columns = { before: [...keys], after: keys.map(key => after.headers[headers.indexOf(key)]) };
+    function profile(data, names) {
+      const indices = names.map(name => data.headers.indexOf(name)), counts = new Map();
+      let emptyRows = 0;
+      for (const row of data.rows) {
+        const tuple = indices.map(index => row.values[index]);
+        if (tuple.some(value => !value.trim())) { emptyRows++; continue; }
+        const identity = JSON.stringify(tuple);
+        counts.set(identity, (counts.get(identity) || 0) + 1);
+      }
+      const duplicates = [...counts.values()].filter(count => count > 1);
+      return { rows: data.rows.length, emptyRows, distinctNonEmpty: counts.size, duplicateGroups: duplicates.length, duplicateRows: duplicates.reduce((total, count) => total + count, 0), unique: !emptyRows && !duplicates.length };
+    }
+    return { columns, before: profile(before, columns.before), after: profile(after, columns.after) };
+  }
+  function exportConfig(before, after, options) {
+    const validated = compare({ ...before, rows: [] }, { ...after, rows: [] }, options).rules;
+    const rules = {};
+    for (const name of ['keys', 'ignoreColumns', 'trimValues', 'ignoreCase', 'tolerances', 'columnMapping']) rules[name] = validated[name];
+    return JSON.stringify({ tool: 'RowDelta', kind: 'comparison-config', formatVersion: 1, headers: { before: before.headers, after: after.headers }, delimiters: { before: before.delimiter, after: after.delimiter }, rules }, null, 2) + '\n';
+  }
+  function importConfig(text, before, after) {
+    const config = JSON.parse(text);
+    function shape(value, names, label) {
+      if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== names.length || names.some(name => !Object.prototype.hasOwnProperty.call(value, name))) throw new Error('Unsupported ' + label + ' fields.');
+    }
+    function strings(value, label) {
+      if (!Array.isArray(value) || value.some(item => typeof item !== 'string' || !item.trim()) || new Set(value).size !== value.length) throw new Error('Invalid ' + label + ' list.');
+    }
+    shape(config, ['tool', 'kind', 'formatVersion', 'headers', 'delimiters', 'rules'], 'config');
+    if (config.tool !== 'RowDelta' || config.kind !== 'comparison-config' || config.formatVersion !== 1) throw new Error('Unsupported RowDelta configuration format.');
+    shape(config.headers, ['before', 'after'], 'header'); shape(config.delimiters, ['before', 'after'], 'delimiter');
+    for (const side of ['before', 'after']) {
+      strings(config.headers[side], side + ' headers');
+      const source = side === 'before' ? before : after;
+      if (JSON.stringify(config.headers[side]) !== JSON.stringify(source.headers)) throw new Error('Config ' + side + ' headers do not match the loaded source names and order.');
+      if (![',', ';', '\t'].includes(config.delimiters[side])) throw new Error('Invalid source delimiter.');
+    }
+    shape(config.rules, ['keys', 'ignoreColumns', 'trimValues', 'ignoreCase', 'tolerances', 'columnMapping'], 'rule');
+    const rules = config.rules; strings(rules.keys, 'key'); strings(rules.ignoreColumns, 'ignored column');
+    if (typeof rules.trimValues !== 'boolean' || typeof rules.ignoreCase !== 'boolean') throw new Error('Normalization flags must be booleans.');
+    if (!Array.isArray(rules.tolerances) || !Array.isArray(rules.columnMapping)) throw new Error('Invalid tolerance or mapping list.');
+    for (const item of rules.tolerances) { shape(item, ['column', 'absolute'], 'tolerance'); if (typeof item.column !== 'string' || typeof item.absolute !== 'string') throw new Error('Invalid numeric tolerance.'); }
+    for (const item of rules.columnMapping) { shape(item, ['before', 'after'], 'mapping'); if (typeof item.before !== 'string' || typeof item.after !== 'string') throw new Error('Invalid column mapping.'); }
+    const sanitized = JSON.parse(exportConfig(before, after, rules));
+    sanitized.delimiters = { before: config.delimiters.before, after: config.delimiters.after };
+    return sanitized;
+  }
+  const reviewModes = [{ id: 'types', title: 'Change type totals' }];
+  function review(result, before, after, mode, options = {}) {
+    if (!reviewModes.some((item) => item.id === mode)) throw new Error('Unknown review view.');
+    const known = result.records.filter((record) => record.type !== 'unresolved');
+    const fields = [
+      ...new Set(known.flatMap((record) => record.fields.map((field) => field.column))),
+    ].sort();
+    const items = [];
+    const report = {
+      mode,
+      scope:
+        'Full comparison; entry counts are reconciliation entries, not source rows. Unresolved fields are unknown. No cell or key values are included.',
+      items,
+    };
+    for (const [type, entries] of Object.entries(result.counts)) items.push({ type, entries });
+    return report;
+  }
+
+  const api = { review, reviewModes, parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, selectedKeyProfile, mappedHeaders, exportConfig, importConfig };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.RowDelta = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script><script>'use strict';
+(() => {
+  const C = globalThis.RowDelta;
+  const $ = id => document.getElementById(id);
+  const state = { before: null, after: null, result: null };
+  const fileErrors = { before: '', after: '' };
+  const savedRules = { ignoreColumns: [], trimValues: false, ignoreCase: false, tolerances: [] };
+  let comparisonError = '';
+  let columnMapping = [];
+  let configGeneration = 0;
+  let settingsRevision = 0;
+  const generation = { before: 0, after: 0 };
+  const originals = { before: null, after: null };
+  const names = { before: '', after: '' };
+  const make = (tag, text, className) => {
+    const element = document.createElement(tag);
+    if (text !== undefined) element.textContent = text;
+    if (className) element.className = className;
+    return element;
+  };
+  function showErrors() {
+    const messages = ['before', 'after'].filter(side => fileErrors[side]).map(side => (side === 'before' ? 'Before: ' : 'After: ') + fileErrors[side]);
+    if (comparisonError) messages.push(comparisonError);
+    $('error').textContent = messages.join(' | '); $('error').hidden = !messages.length;
+  }
+  function error(message) { comparisonError = message; showErrors(); }
+  function invalidate() { settingsRevision++; if ($('trim-values')) Object.assign(savedRules, options()); state.result = null; $('results').hidden = true; $('empty').hidden = false; error(''); }
+  function options() { return { keys: [...document.querySelectorAll('input[name="key"]:checked')].map(input => input.value), ignoreColumns: [...document.querySelectorAll('input[name="ignore"]:checked')].map(input => input.value), trimValues: !!$('trim-values')?.checked, ignoreCase: !!$('ignore-case')?.checked, tolerances: [...document.querySelectorAll('input[name="tolerance"]')].filter(input => input.value !== '' && !input.disabled).map(input => ({ column: input.columnName, absolute: input.value })), columnMapping }; }
+  function effectiveAfter() { return { ...state.after, headers: C.mappedHeaders(state.before, state.after, columnMapping) }; }
+  function renderMapping(open = false) {
+    columnMapping = columnMapping.filter(pair => state.before.headers.includes(pair.before) && state.after.headers.includes(pair.after));
+    const panel = make('details', undefined, 'key-profiles'); panel.id = 'column-mapping'; panel.open = open;
+    panel.append(make('summary', 'Map differently named columns · explicit one-to-one pairs'));
+    panel.append(make('p', 'Unmapped columns retain their own names. A mapping collision blocks comparison so no source column is hidden.', 'muted'));
+    for (const column of state.before.headers) {
+      const label = make('label', undefined, 'choice'); label.append(document.createTextNode('Before ' + column + ' → After'));
+      const select = make('select'); select.mappingColumn = column; select.setAttribute('aria-label', 'After column for ' + column);
+      const unchanged = make('option', state.after.headers.includes(column) ? 'Same name: ' + column : 'Not mapped'); unchanged.value = ''; select.append(unchanged);
+      for (const target of state.after.headers.filter(value => value !== column)) { const option = make('option', target); option.value = target; select.append(option); }
+      select.value = columnMapping.find(pair => pair.before === column)?.after || '';
+      select.addEventListener('change', () => {
+        invalidate(); columnMapping = columnMapping.filter(pair => pair.before !== column);
+        if (select.value) columnMapping.push({ before: column, after: select.value });
+        updateKeys(savedRules.keys, true);
+      });
+      label.append(select); panel.append(label);
+    }
+    $('keys').after(panel);
+  }
+  function updateIgnore() {
+    $('more-rules').replaceChildren();
+    const group = make('div', undefined, 'rule-group'); group.append(make('span', 'Ignore fields', 'muted'));
+    const keys = options().keys;
+    savedRules.ignoreColumns = savedRules.ignoreColumns.filter(column => !keys.includes(column) && (state.before.headers.includes(column) || state.after.headers.includes(column)));
+    const columns = [...new Set([...state.before.headers, ...effectiveAfter().headers])].filter(column => !keys.includes(column));
+    for (const column of columns) {
+      const label = make('label', undefined, 'choice'); const input = make('input');
+      input.type = 'checkbox'; input.name = 'ignore'; input.value = column; input.checked = savedRules.ignoreColumns.includes(column); input.addEventListener('change', () => { invalidate(); updateIgnore(); });
+      label.append(input, document.createTextNode(column)); group.append(label);
+    }
+    $('more-rules').append(group);
+    const normalization = make('div', undefined, 'rule-group');
+    for (const [id, title] of [['trim-values', 'Trim value whitespace'], ['ignore-case', 'Ignore value case']]) {
+      const label = make('label', undefined, 'choice'); const input = make('input');
+      input.type = 'checkbox'; input.id = id; input.checked = id === 'trim-values' ? savedRules.trimValues : savedRules.ignoreCase; input.addEventListener('change', invalidate);
+      label.append(input, document.createTextNode(title)); normalization.append(label);
+    }
+    normalization.append(make('span', 'Non-key values only · original text is retained', 'muted'));
+    $('more-rules').append(normalization);
+    const tolerance = make('details'); tolerance.append(make('summary', 'Numeric absolute tolerances · optional'));
+    tolerance.append(make('p', 'Only strict decimal or scientific-notation values participate. Keys, blanks and non-numeric text stay exact. Leave a field empty to disable its tolerance.', 'muted'));
+    for (const column of columns.filter(value => !savedRules.ignoreColumns.includes(value))) {
+      const label = make('label', undefined, 'choice'); label.append(document.createTextNode(column));
+      const input = make('input'); input.type = 'text'; input.name = 'tolerance'; input.columnName = column; input.placeholder = 'e.g. 0.01';
+      input.value = savedRules.tolerances.find(item => item.column === column)?.absolute || '';
+      input.setAttribute('aria-label', 'Absolute tolerance for ' + column); input.addEventListener('input', invalidate);
+      label.append(input); tolerance.append(label);
+    }
+    $('more-rules').append(tolerance);
+  }
+  function updateSelectedKeyProfile() {
+    let panel = $('selected-key-profile');
+    if (!panel) {
+      panel = make('section', undefined, 'selected-key-profile'); panel.id = 'selected-key-profile'; panel.setAttribute('aria-live', 'polite');
+      $('keys').after(panel);
+    }
+    panel.hidden = false;
+    panel.replaceChildren();
+    panel.append(make('h3', 'Selected key tuple quality'));
+    const keys = options().keys;
+    if (!keys.length) panel.append(make('p', 'Select at least one key to inspect the full tuple.', 'muted'));
+    else {
+      const profile = C.selectedKeyProfile(state.before, state.after, keys, columnMapping);
+      for (const side of ['before', 'after']) {
+        panel.append(make('p', `${side === 'before' ? 'Before' : 'After'} tuple: ${JSON.stringify(profile.columns[side])}`, 'tuple-columns'));
+        const value = profile[side];
+        panel.append(make('p', `${side}: ${value.emptyRows} empty key rows · ${value.distinctNonEmpty} distinct non-empty key groups · ${value.duplicateGroups} duplicate groups / ${value.duplicateRows} rows`));
+      }
+      panel.append(make('p', 'Counts use the entire selected tuple, with exact original text. Any blank or whitespace-only component makes an empty key row; duplicate rows include every row in repeated non-empty tuples.', 'muted'));
+    }
+  }
+  function updateKeys(requestedKeys, allowDefault = requestedKeys === undefined) {
+    const mappingOpen = !!$('column-mapping')?.open, profilesOpen = !!$('key-profiles')?.open;
+    $('key-profiles')?.remove();
+    if ($('selected-key-profile')) { $('selected-key-profile').replaceChildren(); $('selected-key-profile').hidden = true; }
+    $('column-mapping')?.remove();
+    $('keys').replaceChildren();
+    $('more-rules').replaceChildren();
+    $('swap').disabled = !state.before || !state.after;
+    $('export-config').disabled = !state.before || !state.after;
+    $('import-config').disabled = !state.before || !state.after;
+    if (!state.before || !state.after) { $('compare').disabled = true; return; }
+    renderMapping(mappingOpen);
+    let mapped;
+    try { mapped = effectiveAfter(); }
+    catch (cause) { $('compare').disabled = true; error(cause.message); return; }
+    const common = state.before.headers.filter(column => mapped.headers.includes(column));
+    const profiles = make('details', undefined, 'key-profiles'); profiles.id = 'key-profiles'; profiles.open = profilesOpen;
+    profiles.append(make('summary', 'Key column profiles · each column separately'));
+    profiles.append(make('p', 'Empty counts include blank or whitespace-only cells. Duplicate row counts include all records in repeated non-empty values. Composite key uniqueness may differ.', 'muted'));
+    const profileList = make('div'); profiles.append(profileList); $('keys').after(profiles);
+    paged(profileList, C.keyProfiles(state.before, mapped), item => {
+      const row = make('div', undefined, 'field-frequency'); row.append(make('code', item.column));
+      for (const side of ['before', 'after']) { const value = item[side]; row.append(make('span', `${side}: ${value.emptyRows} empty · ${value.duplicateGroups} duplicate groups / ${value.duplicateRows} rows · ${value.unique ? 'unique' : 'not unique'}`)); }
+      return row;
+    }, 'candidate columns');
+    const retained = (requestedKeys || []).filter(column => common.includes(column));
+    const useDefault = allowDefault && retained.length === 0;
+    const selected = useDefault ? common.slice(0, 1) : retained;
+    const ordered = [...selected, ...common.filter(column => !selected.includes(column))];
+    ordered.forEach(column => {
+      const label = make('label', undefined, 'choice');
+      const input = make('input'); input.type = 'checkbox'; input.name = 'key'; input.value = column; input.checked = selected.includes(column);
+      input.addEventListener('change', () => { invalidate(); updateIgnore(); updateSelectedKeyProfile(); $('compare').disabled = !options().keys.length; });
+      label.append(input, document.createTextNode(column)); $('keys').append(label);
+    });
+    $('compare').disabled = selected.length === 0;
+    updateIgnore();
+    updateSelectedKeyProfile();
+    if (!common.length) error('No shared columns. Choose files with a common identity column.');
+  }
+  function parseSource(side, text) {
+    const choice = $(side + '-delimiter').value;
+    const delimiter = choice === 'auto' ? C.detectDelimiter(text).delimiter : choice;
+    return C.parseCSV(text, delimiter);
+  }
+  function loaded(side, data, name, original) {
+    state[side] = data; fileErrors[side] = ''; error('');
+    data.name = name;
+    if (original !== undefined) originals[side] = original;
+    names[side] = name;
+    displaySource(side);
+    updateKeys();
+  }
+  function displaySource(side) {
+    const data = state[side];
+    $(side + '-name').textContent = names[side];
+    $(side + '-hint').textContent = `${data.rows.length} records · ${data.headers.length} columns · ${data.delimiter === '\t' ? 'tab' : data.delimiter === ';' ? 'semicolon' : 'comma'}${$(side + '-delimiter').value === 'auto' ? ' (detected)' : ''}`;
+  }
+  for (const side of ['before', 'after']) {
+    const wrapper = make('label', undefined, 'delimiter-wrap'); wrapper.append(document.createTextNode('Separator'));
+    const select = make('select', undefined, 'delimiter'); select.id = side + '-delimiter';
+    select.setAttribute('aria-label', `${side} file delimiter`);
+    for (const [value, title] of [['auto', 'Auto-detect'], [',', 'CSV · comma'], ['\t', 'TSV · tab'], [';', 'CSV · semicolon']]) {
+      const option = make('option', title); option.value = value; select.append(option);
+    }
+    wrapper.append(select); $(side + '-file').closest('label').after(wrapper);
+    const card = $(side + '-file').closest('label'); const container = make('div'); card.before(container); container.append(card, wrapper);
+    const paste = make('details', undefined, 'paste-panel'); paste.append(make('summary', 'Paste CSV text'));
+    const area = make('textarea'); area.id = side + '-paste'; area.rows = 5; area.spellcheck = false;
+    area.setAttribute('aria-label', side + ' CSV text'); area.placeholder = 'id,value\n001,example';
+    const use = make('button', 'Use pasted text', 'secondary'); use.id = side + '-use-paste';
+    use.addEventListener('click', () => {
+      generation[side]++; fileErrors[side] = ''; invalidate(); state[side] = null; updateKeys();
+      const text = area.value; originals[side] = text; names[side] = side + '-pasted.csv';
+      $(side + '-name').textContent = names[side]; $(side + '-file').value = '';
+      try { loaded(side, parseSource(side, text), names[side], text); }
+      catch (cause) { $(side + '-hint').textContent = 'Pasted text could not be read'; fileErrors[side] = cause.message; showErrors(); }
+    });
+    paste.append(area, use); container.append(paste);
+    card.style.display = 'block'; $(side + '-file').accept = '.csv,.tsv,.txt,text/csv,text/tab-separated-values';
+    select.addEventListener('change', () => {
+      fileErrors[side] = ''; invalidate(); state[side] = null; updateKeys();
+      if (originals[side] === null) return;
+      try { loaded(side, parseSource(side, originals[side]), names[side]); }
+      catch (cause) { $(side + '-hint').textContent = 'Check the separator'; fileErrors[side] = cause.message; showErrors(); }
+    });
+    $(side + '-file').addEventListener('change', async event => {
+      const file = event.target.files[0]; if (!file) return;
+      const token = ++generation[side]; fileErrors[side] = ''; invalidate(); state[side] = null; originals[side] = null; updateKeys();
+      $(side + '-name').textContent = file.name; $(side + '-hint').textContent = 'Reading locally…';
+      try {
+        const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+        if (token !== generation[side]) return;
+        originals[side] = text; names[side] = file.name;
+        loaded(side, parseSource(side, text), file.name, text);
+      } catch (cause) {
+        if (token !== generation[side]) return;
+        $(side + '-hint').textContent = 'Could not read this file';
+        fileErrors[side] = cause.message; showErrors();
+      }
+    });
+  }
+  $('example').addEventListener('click', () => {
+    for (const side of ['before', 'after']) { generation[side]++; $(side + '-file').value = ''; $(side + '-delimiter').value = ','; }
+    fileErrors.before = ''; fileErrors.after = ''; invalidate(); columnMapping = [];
+    const before = 'id,item,stock,price\nSKU-001,Desk lamp,24,38.00\nSKU-002,Notebook,120,8.50\nSKU-003,Canvas bag,36,18.00\nSKU-004,Pencil set,60,6.00';
+    const after = 'id,item,stock,price\nSKU-001,Desk lamp,18,38.00\nSKU-002,Notebook,120,9.00\nSKU-004,Pencil set,60,6.00\nSKU-005,Ceramic mug,48,16.00';
+    loaded('before', C.parseCSV(before), 'inventory-before.csv', before);
+    loaded('after', C.parseCSV(after), 'inventory-after.csv', after);
+    run();
+  });
+  function lineText(rows) { return rows.length ? rows.slice(0, 5).map(row => `L${row.line} (#${row.record})`).join(', ') + (rows.length > 5 ? ` … ${rows.length - 5} more source records` : '') : '—'; }
+  function showCell(value, className) {
+    const cell = make('td', undefined, className);
+    if (!value.present) cell.append(make('span', 'missing', 'missing'));
+    else if (value.value === '') cell.append(make('span', 'empty string', 'blank'));
+    else cell.textContent = value.value;
+    return cell;
+  }
+  function renderRecord(record) {
+    const card = make('article', undefined, 'record');
+    const head = make('div', undefined, 'record-head');
+    const identity = make('div', undefined, 'identity');
+    identity.append(make('span', record.type, 'badge ' + record.type), make('code', record.key.map(value => JSON.stringify(value)).join(' / ')));
+    head.append(identity, make('span', `Before ${lineText(record.before)} → After ${lineText(record.after)}`, 'source-lines'));
+    card.append(head);
+    if (record.fields.length) {
+      const table = make('table'); const thead = make('thead'); const headings = make('tr');
+      for (const title of ['Field', 'Before', 'After']) { const th = make('th', title); th.scope = 'col'; headings.append(th); }
+      thead.append(headings); table.append(thead); const body = make('tbody');
+      for (const field of record.fields) { const row = make('tr'); const title = field.beforeColumn && field.afterColumn && field.beforeColumn !== field.afterColumn ? `${field.beforeColumn} ↔ ${field.afterColumn}` : field.column; row.append(make('td', title), showCell(field.before, 'old'), showCell(field.after, 'new')); body.append(row); }
+      table.append(body); card.append(table);
+    } else if (record.type === 'unresolved') {
+      card.append(make('p', record.reason || 'Multiple residual records share this key. Pairing remains unresolved; inspect the original rows below.', 'explanation'));
+      for (const side of ['before', 'after']) {
+        const rows = make('div'); card.append(rows);
+        paged(rows, record[side], row => {
+          const evidence = make('div');
+          evidence.append(make('div', (side === 'before' ? 'Before' : 'After') + ' · line ' + row.line + ' · record #' + row.record, 'raw-title'));
+          evidence.append(make('pre', JSON.stringify(state[side].headers.map((column, index) => [column, row.values[index]]), null, 2), 'raw'));
+          return evidence;
+        }, side + ' source records');
+      }
+    } else card.append(make('p', 'All compared fields are equal.', 'explanation'));
+    return card;
+  }
+  function paged(container, items, renderer, label = 'entries', id = '') {
+    const size = 100, pages = Math.max(1, Math.ceil(items.length / size));
+    let page = 1;
+    const body = make('div'), nav = make('div', undefined, 'pagination');
+    if (id) nav.id = id;
+    const previous = make('button', 'Previous', 'secondary');
+    const next = make('button', 'Next', 'secondary');
+    if (id) { previous.id = id + '-previous'; next.id = id + '-next'; }
+    const status = make('span', undefined, 'muted');
+    const number = make('input'); number.type = 'number'; number.min = '1'; number.max = String(pages); number.value = '1';
+    number.setAttribute('aria-label', 'Page number for ' + label);
+    if (id) number.id = id + '-number';
+    const go = make('button', 'Go', 'secondary');
+    go.setAttribute('aria-label', 'Go to page for ' + label);
+    if (id) go.id = id + '-go';
+    nav.append(previous, status, next, number, go); nav.hidden = pages === 1;
+    container.replaceChildren(body, nav);
+    function draw() {
+      body.replaceChildren();
+      for (const item of items.slice((page - 1) * size, page * size)) body.append(renderer(item));
+      status.textContent = 'Page ' + page + ' of ' + pages + ' · ' + items.length + ' ' + label;
+      number.value = String(page); previous.disabled = page === 1; next.disabled = page === pages;
+    }
+    previous.addEventListener('click', () => { page--; draw(); });
+    next.addEventListener('click', () => { page++; draw(); });
+    go.addEventListener('click', () => { page = Math.min(pages, Math.max(1, Math.trunc(Number(number.value)) || 1)); draw(); });
+    draw();
+  }
+  function renderRecords() {
+    const visible = C.filterRecords(state.result, currentFilter());
+    paged($('records'), visible, renderRecord, 'reconciliation entries', 'record-page');
+    $('visible-count').textContent = `Showing ${visible.length} of ${state.result.records.length} reconciliation entries · totals above include all entries · unresolved entries may contain multiple records`;
+    if (!visible.length) $('records').append(make('p', 'No entries match these filters.', 'muted'));
+  }
+  function currentFilter() { return { type: $('type-filter')?.value || 'differences', query: $('text-filter')?.value || '', field: $('field-filter')?.value || '' }; }
+  function setupFilters() {
+    $('filters').replaceChildren(); const type = make('select'); type.id = 'type-filter'; type.setAttribute('aria-label', 'Filter by change type');
+    for (const [value, title] of [['differences', 'All differences'], ['all', 'All records'], ['changed', 'Changed'], ['added', 'Added'], ['removed', 'Removed'], ['unresolved', 'Unresolved'], ['unchanged', 'Unchanged']]) {
+      const option = make('option', title); option.value = value; type.append(option);
+    }
+    const query = make('input'); query.type = 'search'; query.id = 'text-filter'; query.placeholder = 'Search keys, columns, or original values…'; query.setAttribute('aria-label', 'Search comparison');
+    type.addEventListener('change', renderRecords); query.addEventListener('input', renderRecords);
+    const field = make('select'); field.id = 'field-filter'; field.setAttribute('aria-label', 'Filter by field with difference');
+    const allFields = make('option', 'All fields'); allFields.value = ''; field.append(allFields);
+    const fields = new Set(); for (const record of state.result.records) for (const value of record.fields) fields.add(value.column);
+    for (const column of fields) { const option = make('option', column); option.value = column; field.append(option); }
+    field.addEventListener('change', renderRecords);
+    $('filters').append(type, field, query);
+  }
+  function download(text, filename, mime) {
+    const url = URL.createObjectURL(new Blob([text], { type: mime }));
+    const link = make('a'); link.href = url; link.download = filename; document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function setupExports() {
+    $('exports').replaceChildren();
+    const button = make('button', 'Export visible CSV ↓', 'secondary');
+    button.addEventListener('click', () => download(C.exportCSV(state.result, currentFilter()), 'rowdelta-visible.csv', 'text/csv;charset=utf-8'));
+    $('exports').append(button);
+    const json = make('button', 'Export full JSON ↓', 'secondary');
+    json.addEventListener('click', () => download(C.exportJSON(state.result, currentFilter()), 'rowdelta-full.json', 'application/json;charset=utf-8'));
+    $('exports').append(json);
+  }
+  function render() {
+    $('results').hidden = false; $('empty').hidden = true;
+    $('counts').replaceChildren();
+    for (const [type, count] of Object.entries(state.result.counts)) {
+      const metric = make('div', undefined, 'metric'); metric.append(make('strong', String(count)), make('span', type === 'unresolved' ? 'unresolved groups' : type)); $('counts').append(metric);
+    }
+    $('diagnostics').replaceChildren();
+    const schema = state.result.schema;
+    $('schema').hidden = !(schema.added.length || schema.removed.length || schema.reordered);
+    $('schema').textContent = `Column structure · Added: ${schema.added.length ? JSON.stringify(schema.added) : 'none'} · Removed: ${schema.removed.length ? JSON.stringify(schema.removed) : 'none'} · Shared column order changed: ${schema.reordered ? 'yes' : 'no'}. Missing columns differ from empty strings.`;
+    if (columnMapping.length) { $('schema').hidden = false; $('schema').textContent += ' Explicit source mappings: ' + JSON.stringify(columnMapping); }
+    if (state.result.diagnostics.length) {
+      const panel = make('details', undefined, 'diagnostic');
+      panel.append(make('summary', `${state.result.diagnostics.length} key diagnostics · exact original values in compared fields cancel first; ambiguous rows stay unresolved`));
+      const entries = make('div'); panel.append(entries);
+      paged(entries, state.result.diagnostics, entry => make('p', `${entry.side} · ${entry.kind} · ${JSON.stringify(entry.key)} · ${lineText(entry.rows)}`), 'key diagnostics');
+      $('diagnostics').append(panel);
+    }
+    let frequencies = $('field-summary');
+    if (!frequencies) { frequencies = make('details', undefined, 'schema'); frequencies.id = 'field-summary'; $('filters').before(frequencies); }
+    frequencies.replaceChildren(make('summary', 'Field change frequency · full comparison'));
+    frequencies.append(make('p', 'Counts include known changed, added and removed entries. Unresolved pairings are excluded. Filters do not alter these totals.', 'muted'));
+    const list = make('div'); frequencies.append(list);
+    paged(list, C.summarizeFields(state.result), field => {
+      const row = make('div', undefined, 'field-frequency');
+      row.append(make('code', field.column), make('span', `${field.total} total · ${field.changed} changed · ${field.added} added · ${field.removed} removed`));
+      return row;
+    }, 'fields');
+    setupFilters(); setupExports(); renderRecords(); setupReview();
+  }
+  function run() {
+    error('');
+    try { state.result = C.compare(state.before, state.after, options()); render(); }
+    catch (cause) { invalidate(); error(cause.message); }
+  }
+  $('compare').addEventListener('click', run);
+  $('export-config').addEventListener('click', () => {
+    try { const text = C.exportConfig(state.before, state.after, options()); error(''); download(text, 'rowdelta-config.json', 'application/json;charset=utf-8'); }
+    catch (cause) { error(cause.message); }
+  });
+  $('import-config').addEventListener('change', async event => {
+    const file = event.target.files[0]; if (!file) return;
+    const token = ++configGeneration, revision = settingsRevision, before = state.before, after = state.after;
+    try {
+      const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+      if (token !== configGeneration) return;
+      if (settingsRevision !== revision || state.before !== before || state.after !== after) throw new Error('Sources or rules changed while reading config. Import it again for the current settings.');
+      const config = C.importConfig(text, before, after);
+      const next = {};
+      for (const side of ['before', 'after']) next[side] = C.parseCSV(originals[side], config.delimiters[side]);
+      C.importConfig(text, next.before, next.after);
+      invalidate(); columnMapping = config.rules.columnMapping;
+      Object.assign(savedRules, config.rules);
+      for (const side of ['before', 'after']) {
+        generation[side]++; $(side + '-delimiter').value = config.delimiters[side];
+        state[side] = next[side]; state[side].name = names[side];
+        displaySource(side);
+      }
+      updateKeys(config.rules.keys);
+      $('config-status').textContent = 'Configuration imported. Review the restored rules, then compare again.';
+    } catch (cause) { error('Config: ' + cause.message); }
+    finally { event.target.value = ''; }
+  });
+  $('swap').addEventListener('click', () => {
+    const rules = options();
+    const rename = column => columnMapping.find(pair => pair.before === column)?.after || column;
+    const reversed = {
+      ...rules,
+      keys: rules.keys.map(rename),
+      ignoreColumns: rules.ignoreColumns.map(rename),
+      tolerances: rules.tolerances.map(item => ({ column: rename(item.column), absolute: item.absolute })),
+      columnMapping: columnMapping.map(pair => ({ before: pair.after, after: pair.before }))
+    };
+    try {
+      C.mappedHeaders(state.before, state.after, columnMapping);
+      C.mappedHeaders(state.after, state.before, reversed.columnMapping);
+      if (reversed.keys.length) C.compare({ ...state.after, rows: [] }, { ...state.before, rows: [] }, reversed);
+    } catch (cause) {
+      error('Cannot swap sources: ' + cause.message);
+      return;
+    }
+    invalidate();
+    Object.assign(savedRules, reversed);
+    columnMapping = reversed.columnMapping;
+    [state.before, state.after] = [state.after, state.before];
+    [originals.before, originals.after] = [originals.after, originals.before];
+    [names.before, names.after] = [names.after, names.before];
+    for (const field of ['delimiter', 'paste']) {
+      const before = $('before-' + field), after = $('after-' + field);
+      [before.value, after.value] = [after.value, before.value];
+    }
+    for (const side of ['before', 'after']) {
+      generation[side]++;
+      $(side + '-file').value = '';
+      displaySource(side);
+    }
+    updateKeys(reversed.keys);
+  });
+  function setupReview() {
+    let panel = $('review-panel');
+    if (!panel) {
+      panel = make('section', undefined, 'schema');
+      panel.id = 'review-panel';
+      $('filters').before(panel);
+    }
+    panel.replaceChildren();
+    panel.append(make('h2', 'Local review workbench'));
+    panel.append(
+      make(
+        'p',
+        'Value-free summaries across the full comparison. Physical line numbers retain source evidence. Unresolved pairs have unknown field differences.',
+        'muted',
+      ),
+    );
+    const mode = make('select');
+    mode.id = 'review-mode';
+    mode.setAttribute('aria-label', 'Review view');
+    for (const item of C.reviewModes) {
+      const option = make('option', item.title);
+      option.value = item.id;
+      mode.append(option);
+    }
+    const run = make('button', 'Run review', 'secondary');
+    run.id = 'review-run';
+    const output = make('pre');
+    output.id = 'review-output';
+    output.setAttribute('aria-live', 'polite');
+    output.className = 'raw';
+    const wrap = (text, control) => {
+      const label = make('label', text + ' ');
+      label.append(control);
+      return label;
+    };
+    panel.append(wrap('View', mode));
+    panel.append(run, output);
+    function draw() {
+      try {
+        const reviewOptions = {};
+        output.textContent = JSON.stringify(
+          C.review(state.result, state.before, state.after, mode.value, reviewOptions),
+          null,
+          2,
+        );
+      } catch (cause) {
+        output.textContent = cause.message;
+      }
+    }
+    run.addEventListener('click', draw);
+    mode.addEventListener('change', draw);
+    draw();
+  }
+
+})();
+</script>
+</body></html>

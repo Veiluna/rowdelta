@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.11.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.12.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -309,7 +309,25 @@
     sanitized.delimiters = { before: config.delimiters.before, after: config.delimiters.after };
     return sanitized;
   }
-  const api = { parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, selectedKeyProfile, mappedHeaders, exportConfig, importConfig };
+  const reviewModes = [{ id: 'types', title: 'Change type totals' }];
+  function review(result, before, after, mode, options = {}) {
+    if (!reviewModes.some((item) => item.id === mode)) throw new Error('Unknown review view.');
+    const known = result.records.filter((record) => record.type !== 'unresolved');
+    const fields = [
+      ...new Set(known.flatMap((record) => record.fields.map((field) => field.column))),
+    ].sort();
+    const items = [];
+    const report = {
+      mode,
+      scope:
+        'Full comparison; entry counts are reconciliation entries, not source rows. Unresolved fields are unknown. No cell or key values are included.',
+      items,
+    };
+    for (const [type, entries] of Object.entries(result.counts)) items.push({ type, entries });
+    return report;
+  }
+
+  const api = { review, reviewModes, parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, selectedKeyProfile, mappedHeaders, exportConfig, importConfig };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
