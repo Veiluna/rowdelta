@@ -120,5 +120,5 @@ test('review views retain evidence boundaries and empty denominators', () => {
   assert.throws(() => C.review(result, left, right, 'unknown'));
 });
 
-test('v1.12.0 provides its new view', () =>
-  assert.ok(C.reviewModes.some((item) => item.id === 'types')));
+test('v1.13.0 provides its new view', () =>
+  assert.ok(C.reviewModes.some((item) => item.id === 'shares')));

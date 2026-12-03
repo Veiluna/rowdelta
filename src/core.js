@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.12.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.13.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -309,7 +309,10 @@
     sanitized.delimiters = { before: config.delimiters.before, after: config.delimiters.after };
     return sanitized;
   }
-  const reviewModes = [{ id: 'types', title: 'Change type totals' }];
+  const reviewModes = [
+    { id: 'types', title: 'Change type totals' },
+    { id: 'shares', title: 'Status proportions' },
+  ];
   function review(result, before, after, mode, options = {}) {
     if (!reviewModes.some((item) => item.id === mode)) throw new Error('Unknown review view.');
     const known = result.records.filter((record) => record.type !== 'unresolved');
@@ -323,7 +326,17 @@
         'Full comparison; entry counts are reconciliation entries, not source rows. Unresolved fields are unknown. No cell or key values are included.',
       items,
     };
-    for (const [type, entries] of Object.entries(result.counts)) items.push({ type, entries });
+    for (const [type, entries] of Object.entries(result.counts))
+      items.push({
+        type,
+        entries,
+        ...(mode === 'shares'
+          ? {
+              denominator: result.records.length,
+              fraction: result.records.length ? entries / result.records.length : null,
+            }
+          : {}),
+      });
     return report;
   }
 

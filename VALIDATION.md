@@ -1,4 +1,4 @@
-# Validation v1.12.0
+# Validation v1.13.0
 
 Cumulative Node tests, standalone build and syntax/whitespace/offline DOM lint passed. Incremental tests were written first and initially failed because the review API/view was absent; an additional field/status regression demonstrated missing Added/Removed-only columns before correction. No third-party dependencies were added.
 

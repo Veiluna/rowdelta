@@ -855,7 +855,7 @@ summary {
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.12.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v1.13.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
 <section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
 <section class="input-grid" aria-label="Source files">
 <label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
@@ -1063,7 +1063,7 @@ summary {
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '1.12.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '1.13.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -1181,7 +1181,10 @@ summary {
     sanitized.delimiters = { before: config.delimiters.before, after: config.delimiters.after };
     return sanitized;
   }
-  const reviewModes = [{ id: 'types', title: 'Change type totals' }];
+  const reviewModes = [
+    { id: 'types', title: 'Change type totals' },
+    { id: 'shares', title: 'Status proportions' },
+  ];
   function review(result, before, after, mode, options = {}) {
     if (!reviewModes.some((item) => item.id === mode)) throw new Error('Unknown review view.');
     const known = result.records.filter((record) => record.type !== 'unresolved');
@@ -1195,7 +1198,17 @@ summary {
         'Full comparison; entry counts are reconciliation entries, not source rows. Unresolved fields are unknown. No cell or key values are included.',
       items,
     };
-    for (const [type, entries] of Object.entries(result.counts)) items.push({ type, entries });
+    for (const [type, entries] of Object.entries(result.counts))
+      items.push({
+        type,
+        entries,
+        ...(mode === 'shares'
+          ? {
+              denominator: result.records.length,
+              fraction: result.records.length ? entries / result.records.length : null,
+            }
+          : {}),
+      });
     return report;
   }
 

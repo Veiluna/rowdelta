@@ -1,9 +1,13 @@
 {
-  "version": "1.12.0",
+  "version": "1.13.0",
   "chromium": "159.0.8154.6",
   "modes": [
     {
       "mode": "types",
+      "items": 5
+    },
+    {
+      "mode": "shares",
       "items": 5
     }
   ],
