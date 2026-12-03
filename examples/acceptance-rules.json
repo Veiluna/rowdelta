@@ -43,6 +43,12 @@
       "kind": "max-duplicate-groups",
       "limit": 0,
       "side": "before"
+    },
+    {
+      "id": "budget-max-wide-changes",
+      "kind": "max-wide-changes",
+      "limit": 0,
+      "width": 1
     }
   ]
 }
