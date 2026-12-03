@@ -16,4 +16,5 @@ test('max-unresolved evaluates actual evidence',()=>{ const got=check({"id": "ma
 test('max-added evaluates actual evidence',()=>{ const got=check({"id": "max-added", "kind": "max-added", "limit": 0}); assert.equal(got.observed,1); assert.equal(got.status,'fail'); });
 test('max-removed evaluates actual evidence',()=>{ const got=check({"id": "max-removed", "kind": "max-removed", "limit": 0}); assert.equal(got.observed,1); assert.equal(got.status,'fail'); });
 test('max-changed evaluates actual evidence',()=>{ const got=check({"id": "max-changed", "kind": "max-changed", "limit": 0}); assert.equal(got.observed,1); assert.equal(got.status,'fail'); });
-test('future rule kinds are unavailable',()=>assert.throws(()=>check({"id": "future", "kind": "min-unchanged", "limit": 0})));
+test('min-unchanged evaluates actual evidence',()=>{ const got=check({"id": "min-unchanged", "kind": "min-unchanged", "limit": 0}); assert.equal(got.observed,0); assert.equal(got.status,'pass'); });
+test('future rule kinds are unavailable',()=>assert.throws(()=>check({"id": "future", "kind": "max-field-changes", "limit": 0})));

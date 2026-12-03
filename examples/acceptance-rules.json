@@ -20,6 +20,11 @@
       "id": "budget-max-changed",
       "kind": "max-changed",
       "limit": 0
+    },
+    {
+      "id": "budget-min-unchanged",
+      "kind": "min-unchanged",
+      "limit": 100
     }
   ]
 }
