@@ -1,9 +1,9 @@
 {
   "project": "rowdelta",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "artifact": "rowdelta.html",
-  "before_sha256": "dd4ee65a0343111ef1eb881beae186c27457015bbb5127790d324b5a053727c5",
-  "after_sha256": "52c85eb0744c3d9757fbcab662e023186d2fcffe7f25fec6f2fec62943e8e884",
+  "before_sha256": "dfe67a1f81910974f22af1906378f512ce5b28e5105df032dda86ab4645b1a40",
+  "after_sha256": "0a5d4f2b0ad530d91a35db48f16e56011b8da58b932ec7846e1f3cf10870cf7a",
   "regression": "test/round2.test.cjs",
   "runtime_evidence": [
     "ROUND2_BROWSER.json"

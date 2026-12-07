@@ -588,7 +588,7 @@
     example.addEventListener('click', () => {
       const a = C.parseCSV('id,amount,stock\n1,10,1\n2,20,1\n,30,1\n9,90,1\n9,91,1');
       const b = C.parseCSV('id,amount,stock\n1,11,2\n3,30,1\n,30,1\n9,90,1\n9,92,1');
-      const c = C.parseCSV('id,amount,stock\n1,10,1\n2,20,1\n4,40,1\n,30,1\n,31,1\n9,93,1\n9,94,1');
+      const c = C.parseCSV('id,amount,stock,newColumn\n1,10,1,x\n2,20,1,x\n4,40,1,x\n,30,1,x\n,31,1,x\n9,93,1,x\n9,94,1,x');
       left.value = JSON.stringify(C.reconciliationSnapshot(C.compare(a, b, { keys: ['id'] }), a, b), null, 2);
       right.value = JSON.stringify(C.reconciliationSnapshot(C.compare(a, c, { keys: ['id'] }), a, c), null, 2);
       render();

@@ -35,4 +35,6 @@ test('snapshot import rejects corrupt counters and rules and compares exact sema
 test('snapshot records statuses',()=>assert.ok(Array.isArray(C.reconciliationSnapshot(r,a,b).metrics['statuses'])));
 test('snapshot records fields',()=>assert.ok(Array.isArray(C.reconciliationSnapshot(r,a,b).metrics['fields'])));
 test('snapshot records blank-lines',()=>assert.ok(Array.isArray(C.reconciliationSnapshot(r,a,b).metrics['blank-lines'])));
+test('snapshot records unmapped',()=>assert.ok(Array.isArray(C.reconciliationSnapshot(r,a,b).metrics['unmapped'])));
 test('blank key evidence retains source physical lines',()=>assert.deepEqual(C.reconciliationSnapshot(r,a,b).metrics['blank-lines'].map(x=>x.identity),[['before','4'],['after','4']]));
+test('column inventories remain comparable across schema changes',()=>{const c=C.parseCSV('id,stock,other,extra\n1,10,a,x');const x=C.reconciliationSnapshot(r,a,b),y=C.reconciliationSnapshot(C.compare(a,c,{keys:['id']}),a,c);const report=C.compareSnapshots(x,y);assert.equal(report.compatible,false);assert.equal(report.items.find(row=>row.metric==='unmapped'&&row.identity[1]==='extra').delta,1);assert.ok(report.items.some(row=>row.metric==='statuses'&&row.status==='unknown'));});
