@@ -38,7 +38,7 @@ function openApp(root) {
     const element = new Element(match[1]); element.id = match[2];
     if (element.id.endsWith('-file')) { const label = new Element('label'); label.append(element); body.append(label); } else body.append(element);
   }
-  const context = { document, TextDecoder, Blob, URL, setTimeout, clearTimeout, console, globalThis: null };
+  const context = { confirm: () => true, document, TextDecoder, Blob, URL, setTimeout, clearTimeout, console, globalThis: null };
   context.globalThis = context;
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(root, 'src/core.js'), 'utf8'), context);

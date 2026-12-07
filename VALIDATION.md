@@ -1,12 +1,13 @@
-# rowdelta v3.9.0 candidate validation
+# RowDelta 3.10.0 验证记录
 
-The new regression failed against the previous candidate before implementation. The complete cumulative tests passed after implementation.
+本版通过全部 102 个 Node 测试、语法检查和构建检查。单独从源码重建的 HTML 与发布产物字节相同。
 
-Real Chromium offline acceptance ran on the standalone HTML copied into an empty directory, including imports, downloads, malicious extra-field rejection and the visible version-specific demo. No simulated DOM result is described as a browser run.
+单文件 SHA-256 为 `98afcc37b76b0273ff5cd87fe831f8f9ce26927386c4f50ef737276d9a7a74f9`。
 
-- [MAJOR_CHECKS.json](MAJOR_CHECKS.json)
-- [BROWSER_VALIDATION.json](BROWSER_VALIDATION.json)
-- [ROUND2_DELTA.json](ROUND2_DELTA.json)
-- [ROUND2_BROWSER.json](ROUND2_BROWSER.json)
+离线 Chromium 159.0.8154.6 从独立目录打开单文件，在 360 和 1280 像素宽度执行本版包含的全部工作流，在 360、768 和 1280 像素宽度检查布局。手机宽度通过桌面浏览器的响应式视口核验。实际选择 README 中的两份 CSV，复现本版操作，并在不同标签页核验中英文。
 
-SHA256 `rowdelta.html`: `ff1fddbcdfd1fc470fb357fca606e2db6470ac37f722daa2a6f1eda8b5dd2045`. Private candidate only; independent review and publication have not been implied by these checks.
+[浏览器操作、边界复测和布局记录](BROWSER_VALIDATION.json) · [使用说明](README.md)
+
+从源码根目录运行 `node --test`、`node scripts/lint.cjs`、`node scripts/build.cjs` 可重新执行本地检查。使用下载的 HTML 无需安装 Node。
+
+中文报告逐项核对规则条件、上下限和指标身份，并复测规则或表头变化与指标未记录同时发生的情形。中英文验收和快照差异下载逐项相等。

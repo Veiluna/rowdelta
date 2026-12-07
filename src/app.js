@@ -1,5 +1,151 @@
 'use strict';
 (() => {
+  const english = typeof location !== 'undefined' && new URLSearchParams(location.search).get('lang') === 'en';
+  const chinese = document.documentElement?.lang === 'zh-CN' && !english;
+  const L = (en, zh) => chinese ? zh : en;
+  const enumLabels = {"before": "旧文件", "after": "新文件", "added": "新增", "removed": "移除", "changed": "已修改", "unchanged": "未变化", "unresolved": "待核对", "differences": "所有差异", "all": "全部记录", "empty-key": "空主键", "duplicate-key": "重复主键", "Empty key: identity is unknown.": "空主键，记录身份未知。", "unknown": "未知", "pass": "通过", "fail": "未通过", "none": "无", "missing": "缺失", "entries": "条记录", "fields": "个字段", "tab": "制表符", "comma": "逗号", "semicolon": "分号", "Change type totals": "按变化类型计数", "Status proportions": "各状态占比", "Matched physical line index": "匹配记录的物理行索引", "Locate a physical source line": "按物理行号定位", "Known field changes by status": "各状态的已知字段变化", "Field co-change matrix": "字段共同变化矩阵", "Modified field count distribution": "修改字段数分布", "Filter exact modification width": "按修改字段数筛选", "Entries with source-side evidence": "含指定侧源行的记录", "Exact selected key tuple lookup": "按精确主键组合查找", "Blank key component diagnostics": "主键分量为空的记录", "Unresolved residual group sizes": "待核对组的剩余行数", "Selected key mapping audit": "核对已选主键的列映射", "Unmatched source columns": "未配对的源列", "Source column blank density": "各源列的空值占比", "Exact nonblank distinct counts": "非空原值的不同取值数", "Value-free frequency buckets": "不含原值的频次分组", "One-click synthetic review summary": "合成示例复核摘要", "Download value-free review summary": "不含单元格值的复核摘要"};
+  const enumText = value => chinese && Object.hasOwn(enumLabels, value) ? enumLabels[value] : value;
+  if (english && document.documentElement) {
+    // Only the initial bundled markup exists here. Imported CSV is never passed through this lookup.
+    const staticEnglish = {"RowDelta — 比较 CSV 文件": "RowDelta — Compare CSV files", "本地离线使用": "OFFLINE BY DESIGN", "比较 CSV 文件": "Compare CSV files", "选择旧文件与新文件，再指定主键列。": "Choose a baseline and a revision, then select the key columns.", "文件只在本标签页中处理，无需登录或上传。": "Files stay in this tab. No account or upload required.", "试用示例": "Try the sample", "源文件": "Source files", "旧文件": "BEFORE", "新文件": "AFTER", "选择文件": "Browse file", "按主键匹配": "Match by identity", "选择一个或多个共有列作为主键。": "Select one or more shared key columns.", "比较文件": "Compare files", "交换新旧文件 ⇄": "Swap before and after ⇄", "导出比较配置 JSON ↓": "Export comparison config JSON ↓", "导入比较配置 JSON ↑": "Import comparison config JSON ↑", "比较结果": "Comparison results", "选择两份文件开始比较": "Choose two files to begin", "使用上方文件选择框，或点击“试用示例”查看一次完整的比较。": "Use Browse file above, or try the sample to explore a completed comparison.", "✓ 保留原始文本": "✓ Values stay as text", "✓ 可核对源行号": "✓ Source lines included", "✓ 可离线工作": "✓ Works without internet", "CSV 导出包括所有页面中符合筛选的条目。待核对条目保留全部原始字段（含已忽略列）并维持未配对状态。为避免表格软件执行公式，疑似公式的单元格会在开头加单引号。完整 JSON 包含全部原始记录、规则、结构和源行号，也包含未变化及待核对记录。": "CSV exports all filter-matching entries across every page. Unresolved entries include all original source fields, including ignored columns, without pairing rows. CSV exports only filter-matching entries and prefixes formula-like cells with an apostrophe for spreadsheet safety. JSON exports the full reconciliation, including unchanged and unresolved entries, original values, rules, structure, and source lines. JSON always includes all records regardless of the active filters.", "RowDelta · 离线 CSV 比较": "RowDelta · Offline CSV comparison", "本地文件 · UTF-8 · 无遥测": "Local files · UTF-8 · No telemetry", "选择旧文件": "Choose your baseline", "选择新文件": "Choose your revision", "选择 UTF-8 编码的 CSV 文件": "Select a UTF-8 CSV file"};
+    const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode, key = node.nodeValue.trim();
+      if (Object.hasOwn(staticEnglish, key)) node.nodeValue = node.nodeValue.replace(key, staticEnglish[key]);
+    }
+    for (const node of document.querySelectorAll('[aria-label]')) {
+      const key = node.getAttribute('aria-label');
+      if (Object.hasOwn(staticEnglish,key)) node.setAttribute('aria-label', staticEnglish[key]);
+    }
+    document.documentElement.lang = 'en';
+    document.title = 'RowDelta — Compare CSV files';
+    const link = document.getElementById('interface-language'); link.href = '?lang=zh-CN';
+    link.textContent = '简体中文 ↗'; link.lang = 'zh-CN'; link.title = 'Open the Chinese interface in a new tab';
+  }
+  function displayError(message) {
+    if (!chinese) return message;
+    const errors = {
+      'Expected UTF-8 text.': '请输入 UTF-8 文本。',
+      'The file is empty. Add a header row.': '文件没有内容，请先添加表头。',
+      'Column names must be non-empty and unique.': '表头的列名必须非空且不能重复。',
+      'Ambiguous delimiter. Choose comma, semicolon, or tab explicitly.': '无法确定分隔符。请手动选择逗号、分号或制表符。',
+      'Choose comma, semicolon, or tab as the delimiter.': '请选择逗号、分号或制表符。',
+      'Column mapping collision. Every source column must retain a distinct identity.': '列映射存在冲突，每个源列须保留独立身份。',
+      'Column mapping must be one-to-one and refer to existing source headers.': '请对两个实际存在的列建立一对一映射。',
+      'Choose distinct key columns present in both files.': '请选择两份文件共有且不重复的主键列。',
+      'Key columns cannot be ignored.': '不能忽略已选主键。',
+      'Unknown ignored column.': '待忽略的列不存在。',
+      'Key columns cannot use numeric tolerance.': '不能为主键列设置数值容差。',
+      'Tolerance columns must participate and be unique.': '容差列必须参与比较，且不能重复。',
+      'Absolute tolerance must be a non-negative decimal.': '绝对容差须为非负十进制数。',
+      'Unsupported RowDelta configuration format.': '不支持此比较配置的格式。',
+      'Invalid source delimiter.': '配置中的源文件分隔符无效。',
+      'Normalization flags must be booleans.': '配置中的规范化选项须使用布尔值。',
+      'Invalid tolerance or mapping list.': '配置中的容差或映射清单无效。',
+      'Invalid numeric tolerance.': '数值容差无效。',
+      'Invalid column mapping.': '列映射无效。'
+    };
+    if (Object.hasOwn(errors, message)) return errors[message];
+    if (message.startsWith('Could not detect delimiter. ')) return '自动检测分隔符失败。' + displayError(message.slice(28));
+    const row = message.match(/^Line (\d+): expected (\d+) fields, received (\d+)/);
+    if (row) return '第 ' + row[1] + ' 行应有 ' + row[2] + ' 列，实际为 ' + row[3] + ' 列，请检查分隔符。';
+    const line = message.match(/(?:at line|starting at line) (\d+)/);
+    if (line) return '第 ' + line[1] + ' 行附近的 CSV 引号格式有误，请检查成对引号及分隔符。';
+    if (/^Config (before|after) headers/.test(message)) return '配置中的源表头与当前文件的列名或顺序不一致。';
+    if (/encoding|encoded|utf-?8/i.test(message)) return '文件编码无效，请选择 UTF-8 文本文件。';
+    return '输入格式或配置无效，请核对文件内容、分隔符和当前设置。';
+  }
+
+  // Human-facing reports have a separate renderer. JSON download handlers keep their versioned schemas.
+  function reportText(report, snapshots) {
+    if (!chinese) return JSON.stringify(report, null, 2);
+    const fields = {
+      type:'状态',entries:'条目数',denominator:'分母',fraction:'占比',beforeLines:'旧文件行号',afterLines:'新文件行号',
+      changedFields:'修改字段数',column:'字段',changed:'修改',added:'新增',removed:'移除',unchanged:'未变化',
+      unresolved:'待核对',fields:'字段',width:'修改字段数',side:'源文件',blankRows:'空值行数',beforeRows:'旧文件行数',
+      afterRows:'新文件行数',before:'旧文件',after:'新文件',exactKeyText:'精确匹配原文',rate:'比例',nonemptyRows:'非空行数',
+      distinctNonempty:'不同非空值数',comparison:'比较口径',singletons:'出现一次',repeated2to4:'出现二至四次',
+      repeated5plus:'出现至少五次',counts:'各状态计数',knownDifferenceFields:'已知变化字段数',unresolvedEntries:'待核对条目数',sourceRows:'源文件行数'
+    };
+    function itemText(obj) {
+      return Object.entries(obj).map(([key, value]) => {
+        let shown;
+        if (value === null) shown = '未知';
+        else if (Array.isArray(value)) shown = JSON.stringify(value);
+        else if (typeof value === 'object') shown = itemText(value);
+        else if (key === 'side' || key === 'type') shown = enumText(value);
+        else if (key === 'comparison' && value === 'exact original nonblank text') shown = '精确比较非空原文';
+        else if (typeof value === 'boolean') shown = value ? '是' : '否';
+        else shown = typeof value === 'string' ? JSON.stringify(value) : String(value);
+        return (fields[key] || key) + '：' + shown;
+      }).join('；');
+    }
+    if (report.checks) {
+      function condition(rule) {
+        switch (rule.kind) {
+          case 'max-unresolved': return '待核对条目数';
+          case 'max-added': return '新增条目数';
+          case 'max-removed': return '移除条目数';
+          case 'max-changed': return '已修改条目数';
+          case 'min-unchanged': return '未变化条目数';
+          case 'max-field-changes': return '列 ' + JSON.stringify(rule.column) + ' 的修改条目数';
+          case 'max-blank-keys': return enumText(rule.side) + '的空主键行数';
+          case 'max-duplicate-groups': return enumText(rule.side) + '的重复主键组数';
+          case 'max-wide-changes': return '修改至少 ' + rule.width + ' 个字段的条目数';
+        }
+      }
+      const lines = ['验收结果：' + enumText(report.status), '适用范围：仅本次比较。计数无法证明生产数据正确。'];
+      for (const { rule, observed, status } of report.checks) {
+        const bound = rule.kind === 'min-unchanged' ? '下限' : '上限';
+        lines.push('规则 ' + JSON.stringify(rule.id) + '：' + condition(rule) + '，' + bound + ' ' + rule.limit +
+          '，观测值 ' + (observed ?? '未知') + '，' + enumText(status));
+      }
+      return lines.join('\n');
+    }
+    if (report.compatibility) {
+      const metrics = {statuses:'记录状态', fields:'字段变化','blank-lines':'空主键源行', unmapped:'未映射列','key-quality':'主键质量',widths:'修改字段数',cochange:'共同变化字段'};
+      const diagnostics = {duplicateGroups:'重复主键组数', duplicateRows:'重复主键行数', emptyRows:'空主键行数', distinctNonEmpty:'不同非空主键数'};
+      function identity(metric, [first, second]) {
+        switch (metric) {
+          case 'statuses': return enumText(first);
+          case 'fields': return JSON.stringify(first);
+          case 'blank-lines': return enumText(first) + '第 ' + second + ' 行';
+          case 'unmapped': return enumText(first) + '的列 ' + JSON.stringify(second);
+          case 'key-quality': return enumText(first) + '的' + diagnostics[second];
+          case 'widths': return first + ' 个字段';
+          case 'cochange': return JSON.stringify(first) + ' 与 ' + JSON.stringify(second);
+        }
+      }
+      const { rulesEqual, headersEqual } = report.compatibility;
+      const rules = '比较规则' + (rulesEqual ? '一致' : '不一致');
+      const headers = '源表头' + (headersEqual ? '一致' : '不一致');
+      const lines = [
+        '适用范围：两份快照之间的汇总计数变化。比较规则及源表头一致时可比较计数，未映射列清单可独立核对。',
+        rules + '，' + headers + '。'
+      ];
+      if (report.minimumDelta !== undefined) lines.push('最小绝对变化量：' + report.minimumDelta);
+      for (const row of report.items) {
+        const name = metrics[row.metric];
+        if (row.status === 'unknown') {
+          const reasons = [];
+          if (row.metric !== 'unmapped') {
+            if (!rulesEqual) reasons.push(rules);
+            if (!headersEqual) reasons.push(headers);
+          }
+          if (!Object.hasOwn(snapshots.earlier.metrics, row.metric)) reasons.push('较早快照未记录该指标');
+          if (!Object.hasOwn(snapshots.later.metrics, row.metric)) reasons.push('较晚快照未记录该指标');
+          lines.push(name + '：变化未知（' + reasons.join('，') + '）');
+        } else {
+          lines.push(name + ' ' + identity(row.metric, row.identity) + '：较早 ' + row.before +
+            '，较晚 ' + row.after + '，变化 ' + row.delta);
+        }
+      }
+      return lines.join('\n');
+    }
+    const mode = C.reviewModes.find(item => item.id === report.mode);
+    return [mode ? enumText(mode.title) : '复核结果', '条目数：' + report.items.length, ...report.items.map(itemText)].join('\n');
+  }
+
   const C = globalThis.RowDelta;
   const $ = id => document.getElementById(id);
   const state = { before: null, after: null, result: null };
@@ -19,23 +165,23 @@
     return element;
   };
   function showErrors() {
-    const messages = ['before', 'after'].filter(side => fileErrors[side]).map(side => (side === 'before' ? 'Before: ' : 'After: ') + fileErrors[side]);
+    const messages = ['before', 'after'].filter(side => fileErrors[side]).map(side => (side === 'before' ? L('Before: ', "旧文件：") : L('After: ', "新文件：")) + fileErrors[side]);
     if (comparisonError) messages.push(comparisonError);
-    $('error').textContent = messages.join(' | '); $('error').hidden = !messages.length;
+    $('error').textContent = messages.join(' | '); $('error').hidden = !messages.length; refreshUx();
   }
   function error(message) { comparisonError = message; showErrors(); }
-  function invalidate() { settingsRevision++; if ($('trim-values')) Object.assign(savedRules, options()); state.result = null; const decision = $('acceptance-output'); if (decision && decision.textContent) decision.textContent = 'Comparison changed. Run acceptance rules again.'; $('results').hidden = true; $('empty').hidden = false; error(''); }
+  function invalidate() { settingsRevision++; if ($('trim-values')) Object.assign(savedRules, options()); state.result = null; const decision = $('acceptance-output'); if (decision && decision.textContent) decision.textContent = L('Comparison changed. Run acceptance rules again.', "比较内容已变化，请重新执行验收规则。"); $('results').hidden = true; $('empty').hidden = false; error(''); }
   function options() { return { keys: [...document.querySelectorAll('input[name="key"]:checked')].map(input => input.value), ignoreColumns: [...document.querySelectorAll('input[name="ignore"]:checked')].map(input => input.value), trimValues: !!$('trim-values')?.checked, ignoreCase: !!$('ignore-case')?.checked, tolerances: [...document.querySelectorAll('input[name="tolerance"]')].filter(input => input.value !== '' && !input.disabled).map(input => ({ column: input.columnName, absolute: input.value })), columnMapping }; }
   function effectiveAfter() { return { ...state.after, headers: C.mappedHeaders(state.before, state.after, columnMapping) }; }
   function renderMapping(open = false) {
     columnMapping = columnMapping.filter(pair => state.before.headers.includes(pair.before) && state.after.headers.includes(pair.after));
     const panel = make('details', undefined, 'key-profiles'); panel.id = 'column-mapping'; panel.open = open;
-    panel.append(make('summary', 'Map differently named columns · explicit one-to-one pairs'));
-    panel.append(make('p', 'Unmapped columns retain their own names. A mapping collision blocks comparison so no source column is hidden.', 'muted'));
+    panel.append(make('summary', L('Map differently named columns · explicit one-to-one pairs', "映射不同名称的列（一对一）")));
+    panel.append(make('p', L('Unmapped columns retain their own names. A mapping collision blocks comparison so no source column is hidden.', "未映射的列沿用原名。映射有冲突时须先修正，再进行比较。"), 'muted'));
     for (const column of state.before.headers) {
-      const label = make('label', undefined, 'choice'); label.append(document.createTextNode('Before ' + column + ' → After'));
-      const select = make('select'); select.mappingColumn = column; select.setAttribute('aria-label', 'After column for ' + column);
-      const unchanged = make('option', state.after.headers.includes(column) ? 'Same name: ' + column : 'Not mapped'); unchanged.value = ''; select.append(unchanged);
+      const label = make('label', undefined, 'choice'); label.append(document.createTextNode(L('Before ', "旧列 ") + column + L(' → After', " → 新列")));
+      const select = make('select'); select.mappingColumn = column; select.setAttribute('aria-label', L('After column for ', "选择对应的新列：") + column);
+      const unchanged = make('option', state.after.headers.includes(column) ? L('Same name: ', "同名列：") + column : L('Not mapped', "不映射")); unchanged.value = ''; select.append(unchanged);
       for (const target of state.after.headers.filter(value => value !== column)) { const option = make('option', target); option.value = target; select.append(option); }
       select.value = columnMapping.find(pair => pair.before === column)?.after || '';
       select.addEventListener('change', () => {
@@ -49,7 +195,7 @@
   }
   function updateIgnore() {
     $('more-rules').replaceChildren();
-    const group = make('div', undefined, 'rule-group'); group.append(make('span', 'Ignore fields', 'muted'));
+    const group = make('div', undefined, 'rule-group'); group.append(make('span', L('Ignore fields', "忽略字段"), 'muted'));
     const keys = options().keys;
     savedRules.ignoreColumns = savedRules.ignoreColumns.filter(column => !keys.includes(column) && (state.before.headers.includes(column) || state.after.headers.includes(column)));
     const columns = [...new Set([...state.before.headers, ...effectiveAfter().headers])].filter(column => !keys.includes(column));
@@ -60,20 +206,20 @@
     }
     $('more-rules').append(group);
     const normalization = make('div', undefined, 'rule-group');
-    for (const [id, title] of [['trim-values', 'Trim value whitespace'], ['ignore-case', 'Ignore value case']]) {
+    for (const [id, title] of [['trim-values', L('Trim value whitespace', "忽略值两端的空白")], ['ignore-case', L('Ignore value case', "忽略值的大小写")]]) {
       const label = make('label', undefined, 'choice'); const input = make('input');
       input.type = 'checkbox'; input.id = id; input.checked = id === 'trim-values' ? savedRules.trimValues : savedRules.ignoreCase; input.addEventListener('change', invalidate);
       label.append(input, document.createTextNode(title)); normalization.append(label);
     }
-    normalization.append(make('span', 'Non-key values only · original text is retained', 'muted'));
+    normalization.append(make('span', L('Non-key values only · original text is retained', "仅适用于非主键值，保留原文"), 'muted'));
     $('more-rules').append(normalization);
-    const tolerance = make('details'); tolerance.append(make('summary', 'Numeric absolute tolerances · optional'));
-    tolerance.append(make('p', 'Only strict decimal or scientific-notation values participate. Keys, blanks and non-numeric text stay exact. Leave a field empty to disable its tolerance.', 'muted'));
+    const tolerance = make('details'); tolerance.append(make('summary', L('Numeric absolute tolerances · optional', "数值绝对容差（可选）")));
+    tolerance.append(make('p', L('Only strict decimal or scientific-notation values participate. Keys, blanks and non-numeric text stay exact. Leave a field empty to disable its tolerance.', "容差仅适用于十进制或科学计数法数值。主键、空值和其他文本精确比较。留空表示禁用该字段的容差。"), 'muted'));
     for (const column of columns.filter(value => !savedRules.ignoreColumns.includes(value))) {
       const label = make('label', undefined, 'choice'); label.append(document.createTextNode(column));
-      const input = make('input'); input.type = 'text'; input.name = 'tolerance'; input.columnName = column; input.placeholder = 'e.g. 0.01';
+      const input = make('input'); input.type = 'text'; input.name = 'tolerance'; input.columnName = column; input.placeholder = L('e.g. 0.01', "例如 0.01");
       input.value = savedRules.tolerances.find(item => item.column === column)?.absolute || '';
-      input.setAttribute('aria-label', 'Absolute tolerance for ' + column); input.addEventListener('input', invalidate);
+      input.setAttribute('aria-label', L('Absolute tolerance for ', "绝对容差：") + column); input.addEventListener('input', invalidate);
       label.append(input); tolerance.append(label);
     }
     $('more-rules').append(tolerance);
@@ -86,17 +232,17 @@
     }
     panel.hidden = false;
     panel.replaceChildren();
-    panel.append(make('h3', 'Selected key tuple quality'));
+    panel.append(make('h3', L('Selected key tuple quality', "当前组合主键的质量")));
     const keys = options().keys;
-    if (!keys.length) panel.append(make('p', 'Select at least one key to inspect the full tuple.', 'muted'));
+    if (!keys.length) panel.append(make('p', L('Select at least one key to inspect the full tuple.', "至少选择一个主键列以检查组合质量。"), 'muted'));
     else {
       const profile = C.selectedKeyProfile(state.before, state.after, keys, columnMapping);
       for (const side of ['before', 'after']) {
-        panel.append(make('p', `${side === 'before' ? 'Before' : 'After'} tuple: ${JSON.stringify(profile.columns[side])}`, 'tuple-columns'));
+        panel.append(make('p', (chinese ? `${enumText(side)}实际主键列：${JSON.stringify(profile.columns[side])}` : `${side === 'before' ? 'Before' : 'After'} tuple: ${JSON.stringify(profile.columns[side])}`), 'tuple-columns'));
         const value = profile[side];
-        panel.append(make('p', `${side}: ${value.emptyRows} empty key rows · ${value.distinctNonEmpty} distinct non-empty key groups · ${value.duplicateGroups} duplicate groups / ${value.duplicateRows} rows`));
+        panel.append(make('p', (chinese ? `${enumText(side)}：${value.emptyRows} 个空键行，${value.distinctNonEmpty} 个不同非空组，${value.duplicateGroups} 个重复组（共 ${value.duplicateRows} 行）` : `${side}: ${value.emptyRows} empty key rows · ${value.distinctNonEmpty} distinct non-empty key groups · ${value.duplicateGroups} duplicate groups / ${value.duplicateRows} rows`)));
       }
-      panel.append(make('p', 'Counts use the entire selected tuple, with exact original text. Any blank or whitespace-only component makes an empty key row; duplicate rows include every row in repeated non-empty tuples.', 'muted'));
+      panel.append(make('p', L('Counts use the entire selected tuple, with exact original text. Any blank or whitespace-only component makes an empty key row; duplicate rows include every row in repeated non-empty tuples.', "按完整主键组合的原文统计。任何分量为空或仅含空白均计为空键行。非空组合重复时，计入组内所有行。"), 'muted'));
     }
   }
   function updateKeys(requestedKeys, allowDefault = requestedKeys === undefined) {
@@ -109,21 +255,21 @@
     $('swap').disabled = !state.before || !state.after;
     $('export-config').disabled = !state.before || !state.after;
     $('import-config').disabled = !state.before || !state.after;
-    if (!state.before || !state.after) { $('compare').disabled = true; return; }
+    if (!state.before || !state.after) { $('compare').disabled = true; refreshUx(); return; }
     renderMapping(mappingOpen);
     let mapped;
     try { mapped = effectiveAfter(); }
-    catch (cause) { $('compare').disabled = true; error(cause.message); return; }
+    catch (cause) { $('compare').disabled = true; error(displayError(cause.message)); return; }
     const common = state.before.headers.filter(column => mapped.headers.includes(column));
     const profiles = make('details', undefined, 'key-profiles'); profiles.id = 'key-profiles'; profiles.open = profilesOpen;
-    profiles.append(make('summary', 'Key column profiles · each column separately'));
-    profiles.append(make('p', 'Empty counts include blank or whitespace-only cells. Duplicate row counts include all records in repeated non-empty values. Composite key uniqueness may differ.', 'muted'));
+    profiles.append(make('summary', L('Key column profiles · each column separately', "各候选列的主键质量")));
+    profiles.append(make('p', L('Empty counts include blank or whitespace-only cells. Duplicate row counts include all records in repeated non-empty values. Composite key uniqueness may differ.', "空值包含纯空白单元格。重复行数包含每个重复非空值的所有源行。组合键的唯一性可能与单列不同。"), 'muted'));
     const profileList = make('div'); profiles.append(profileList); $('keys').after(profiles);
     paged(profileList, C.keyProfiles(state.before, mapped), item => {
       const row = make('div', undefined, 'field-frequency'); row.append(make('code', item.column));
-      for (const side of ['before', 'after']) { const value = item[side]; row.append(make('span', `${side}: ${value.emptyRows} empty · ${value.duplicateGroups} duplicate groups / ${value.duplicateRows} rows · ${value.unique ? 'unique' : 'not unique'}`)); }
+      for (const side of ['before', 'after']) { const value = item[side]; row.append(make('span', (chinese ? `${enumText(side)}：${value.emptyRows} 个空值，${value.duplicateGroups} 个重复组／${value.duplicateRows} 行，${value.unique ? '唯一' : '不唯一'}` : `${side}: ${value.emptyRows} empty · ${value.duplicateGroups} duplicate groups / ${value.duplicateRows} rows · ${value.unique ? 'unique' : 'not unique'}`))); }
       return row;
-    }, 'candidate columns');
+    }, L('candidate columns', "个候选列"));
     const retained = (requestedKeys || []).filter(column => common.includes(column));
     const useDefault = allowDefault && retained.length === 0;
     const selected = useDefault ? common.slice(0, 1) : retained;
@@ -137,7 +283,8 @@
     $('compare').disabled = selected.length === 0;
     updateIgnore();
     updateSelectedKeyProfile();
-    if (!common.length) error('No shared columns. Choose files with a common identity column.');
+    refreshUx();
+    if (!common.length) error(L('No shared columns. Choose files with a common identity column.', "没有共有列。请选择包含同一主键列的文件，或显式映射列名。"));
   }
   function parseSource(side, text) {
     const choice = $(side + '-delimiter').value;
@@ -155,40 +302,43 @@
   function displaySource(side) {
     const data = state[side];
     $(side + '-name').textContent = names[side];
-    $(side + '-hint').textContent = `${data.rows.length} records · ${data.headers.length} columns · ${data.delimiter === '\t' ? 'tab' : data.delimiter === ';' ? 'semicolon' : 'comma'}${$(side + '-delimiter').value === 'auto' ? ' (detected)' : ''}`;
+    $(side + '-hint').textContent = (chinese ? `${data.rows.length} 条记录 · ${data.headers.length} 列 · ${data.delimiter === '\t' ? '制表符' : data.delimiter === ';' ? '分号' : '逗号'}${$(side + '-delimiter').value === 'auto' ? '（自动检测）' : ''}` : `${data.rows.length} records · ${data.headers.length} columns · ${data.delimiter === '\t' ? 'tab' : data.delimiter === ';' ? 'semicolon' : 'comma'}${$(side + '-delimiter').value === 'auto' ? ' (detected)' : ''}`);
   }
   for (const side of ['before', 'after']) {
-    const wrapper = make('label', undefined, 'delimiter-wrap'); wrapper.append(document.createTextNode('Separator'));
+    const wrapper = make('label', undefined, 'delimiter-wrap'); wrapper.append(document.createTextNode(L('Separator', "分隔符")));
     const select = make('select', undefined, 'delimiter'); select.id = side + '-delimiter';
-    select.setAttribute('aria-label', `${side} file delimiter`);
-    for (const [value, title] of [['auto', 'Auto-detect'], [',', 'CSV · comma'], ['\t', 'TSV · tab'], [';', 'CSV · semicolon']]) {
+    select.setAttribute('aria-label', (chinese ? `${enumText(side)}分隔符` : `${side} file delimiter`));
+    for (const [value, title] of [['auto', L('Auto-detect', "自动检测")], [',', L('CSV · comma', "CSV · 逗号")], ['\t', L('TSV · tab', "TSV · 制表符")], [';', L('CSV · semicolon', "CSV · 分号")]]) {
       const option = make('option', title); option.value = value; select.append(option);
     }
     wrapper.append(select); $(side + '-file').closest('label').after(wrapper);
     const card = $(side + '-file').closest('label'); const container = make('div'); card.before(container); container.append(card, wrapper);
-    const paste = make('details', undefined, 'paste-panel'); paste.append(make('summary', 'Paste CSV text'));
+    const paste = make('details', undefined, 'paste-panel'); paste.append(make('summary', L('Paste CSV text', "粘贴 CSV 文本")));
     const area = make('textarea'); area.id = side + '-paste'; area.rows = 5; area.spellcheck = false;
-    area.setAttribute('aria-label', side + ' CSV text'); area.placeholder = 'id,value\n001,example';
-    const use = make('button', 'Use pasted text', 'secondary'); use.id = side + '-use-paste';
+    area.setAttribute('aria-label', enumText(side) + L(' CSV text', "的 CSV 文本")); area.placeholder = 'id,value\n001,example';
+    const use = make('button', L('Use pasted text', "使用粘贴内容"), 'secondary'); use.id = side + '-use-paste';
     use.addEventListener('click', () => {
       generation[side]++; fileErrors[side] = ''; invalidate(); state[side] = null; updateKeys();
       const text = area.value; originals[side] = text; names[side] = side + '-pasted.csv';
       $(side + '-name').textContent = names[side]; $(side + '-file').value = '';
       try { loaded(side, parseSource(side, text), names[side], text); }
-      catch (cause) { $(side + '-hint').textContent = 'Pasted text could not be read'; fileErrors[side] = cause.message; showErrors(); }
+      catch (cause) { $(side + '-hint').textContent = L('Pasted text could not be read', "无法读取粘贴内容"); fileErrors[side] = displayError(cause.message); showErrors(); }
     });
-    paste.append(area, use); container.append(paste);
+    paste.append(area, use);
+    const optionsPanel = make('details', undefined, 'ux-source-options');
+    optionsPanel.append(make('summary', L('Separator and pasted text', "分隔符与粘贴输入")), wrapper, paste);
+    container.append(optionsPanel);
     card.style.display = 'block'; $(side + '-file').accept = '.csv,.tsv,.txt,text/csv,text/tab-separated-values';
     select.addEventListener('change', () => {
       fileErrors[side] = ''; invalidate(); state[side] = null; updateKeys();
       if (originals[side] === null) return;
       try { loaded(side, parseSource(side, originals[side]), names[side]); }
-      catch (cause) { $(side + '-hint').textContent = 'Check the separator'; fileErrors[side] = cause.message; showErrors(); }
+      catch (cause) { $(side + '-hint').textContent = L('Check the separator', "请检查分隔符"); fileErrors[side] = displayError(cause.message); showErrors(); }
     });
     $(side + '-file').addEventListener('change', async event => {
       const file = event.target.files[0]; if (!file) return;
       const token = ++generation[side]; fileErrors[side] = ''; invalidate(); state[side] = null; originals[side] = null; updateKeys();
-      $(side + '-name').textContent = file.name; $(side + '-hint').textContent = 'Reading locally…';
+      $(side + '-name').textContent = file.name; $(side + '-hint').textContent = L('Reading locally…', "正在本地读取…");
       try {
         const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
         if (token !== generation[side]) return;
@@ -196,12 +346,17 @@
         loaded(side, parseSource(side, text), file.name, text);
       } catch (cause) {
         if (token !== generation[side]) return;
-        $(side + '-hint').textContent = 'Could not read this file';
-        fileErrors[side] = cause.message; showErrors();
+        $(side + '-hint').textContent = L('Could not read this file', "无法读取此文件");
+        fileErrors[side] = displayError(cause.message); showErrors();
       }
     });
   }
-  $('example').addEventListener('click', () => {
+  function mayReplaceSources() {
+    return (!state.before && !state.after && !originals.before && !originals.after &&
+      !$('before-file').files?.length && !$('after-file').files?.length) ||
+      globalThis.confirm(L('Replace both current sources and comparison settings with the sample?', "用样例替换当前两侧文件和比较设置？"));
+  }
+  function loadInventorySample() {
     for (const side of ['before', 'after']) { generation[side]++; $(side + '-file').value = ''; $(side + '-delimiter').value = ','; }
     fileErrors.before = ''; fileErrors.after = ''; invalidate(); columnMapping = [];
     const before = 'id,item,stock,price\nSKU-001,Desk lamp,24,38.00\nSKU-002,Notebook,120,8.50\nSKU-003,Canvas bag,36,18.00\nSKU-004,Pencil set,60,6.00';
@@ -209,12 +364,13 @@
     loaded('before', C.parseCSV(before), 'inventory-before.csv', before);
     loaded('after', C.parseCSV(after), 'inventory-after.csv', after);
     run();
-  });
-  function lineText(rows) { return rows.length ? rows.slice(0, 5).map(row => `L${row.line} (#${row.record})`).join(', ') + (rows.length > 5 ? ` … ${rows.length - 5} more source records` : '') : '—'; }
+  }
+  $('example').addEventListener('click', () => { if (mayReplaceSources()) loadInventorySample(); });
+  function lineText(rows) { return rows.length ? rows.slice(0, 5).map(row => `L${row.line} (#${row.record})`).join(', ') + (rows.length > 5 ? (chinese ? `，另有 ${rows.length - 5} 条源记录` : ` … ${rows.length - 5} more source records`) : '') : '—'; }
   function showCell(value, className) {
     const cell = make('td', undefined, className);
-    if (!value.present) cell.append(make('span', 'missing', 'missing'));
-    else if (value.value === '') cell.append(make('span', 'empty string', 'blank'));
+    if (!value.present) cell.append(make('span', enumText('missing'), 'missing'));
+    else if (value.value === '') cell.append(make('span', L('empty string', "空字符串"), 'blank'));
     else cell.textContent = value.value;
     return cell;
   }
@@ -222,50 +378,50 @@
     const card = make('article', undefined, 'record');
     const head = make('div', undefined, 'record-head');
     const identity = make('div', undefined, 'identity');
-    identity.append(make('span', record.type, 'badge ' + record.type), make('code', record.key.map(value => JSON.stringify(value)).join(' / ')));
-    head.append(identity, make('span', `Before ${lineText(record.before)} → After ${lineText(record.after)}`, 'source-lines'));
+    identity.append(make('span', enumText(record.type), 'badge ' + record.type), make('code', record.key.map(value => JSON.stringify(value)).join(' / ')));
+    head.append(identity, make('span', (chinese ? `旧文件 ${lineText(record.before)} → 新文件 ${lineText(record.after)}` : `Before ${lineText(record.before)} → After ${lineText(record.after)}`), 'source-lines'));
     card.append(head);
     if (record.fields.length) {
       const table = make('table'); const thead = make('thead'); const headings = make('tr');
-      for (const title of ['Field', 'Before', 'After']) { const th = make('th', title); th.scope = 'col'; headings.append(th); }
+      for (const title of [L('Field', "字段"), L('Before', "旧文件"), L('After', "新文件")]) { const th = make('th', title); th.scope = 'col'; headings.append(th); }
       thead.append(headings); table.append(thead); const body = make('tbody');
       for (const field of record.fields) { const row = make('tr'); const title = field.beforeColumn && field.afterColumn && field.beforeColumn !== field.afterColumn ? `${field.beforeColumn} ↔ ${field.afterColumn}` : field.column; row.append(make('td', title), showCell(field.before, 'old'), showCell(field.after, 'new')); body.append(row); }
       table.append(body); card.append(table);
     } else if (record.type === 'unresolved') {
-      card.append(make('p', record.reason || 'Multiple residual records share this key. Pairing remains unresolved; inspect the original rows below.', 'explanation'));
+      card.append(make('p', (record.reason && enumText(record.reason)) || L('Multiple residual records share this key. Pairing remains unresolved; inspect the original rows below.', "相同主键仍有多条记录，配对关系待定。请核对下方的原始行。"), 'explanation'));
       for (const side of ['before', 'after']) {
         const rows = make('div'); card.append(rows);
         paged(rows, record[side], row => {
           const evidence = make('div');
-          evidence.append(make('div', (side === 'before' ? 'Before' : 'After') + ' · line ' + row.line + ' · record #' + row.record, 'raw-title'));
+          evidence.append(make('div', (side === 'before' ? L('Before', "旧文件") : L('After', "新文件")) + L(' · line ', " · 源行 ") + row.line + L(' · record #', " · 记录编号 ") + row.record, 'raw-title'));
           evidence.append(make('pre', JSON.stringify(state[side].headers.map((column, index) => [column, row.values[index]]), null, 2), 'raw'));
           return evidence;
-        }, side + ' source records');
+        }, enumText(side) + L(' source records', "的原始记录"));
       }
-    } else card.append(make('p', 'All compared fields are equal.', 'explanation'));
+    } else card.append(make('p', L('All compared fields are equal.', "所有参与比较的字段均相同。"), 'explanation'));
     return card;
   }
-  function paged(container, items, renderer, label = 'entries', id = '') {
+  function paged(container, items, renderer, label = enumText('entries'), id = '') {
     const size = 100, pages = Math.max(1, Math.ceil(items.length / size));
     let page = 1;
     const body = make('div'), nav = make('div', undefined, 'pagination');
     if (id) nav.id = id;
-    const previous = make('button', 'Previous', 'secondary');
-    const next = make('button', 'Next', 'secondary');
+    const previous = make('button', L('Previous', "上一页"), 'secondary');
+    const next = make('button', L('Next', "下一页"), 'secondary');
     if (id) { previous.id = id + '-previous'; next.id = id + '-next'; }
     const status = make('span', undefined, 'muted');
     const number = make('input'); number.type = 'number'; number.min = '1'; number.max = String(pages); number.value = '1';
-    number.setAttribute('aria-label', 'Page number for ' + label);
+    number.setAttribute('aria-label', L('Page number for ', "页码：") + label);
     if (id) number.id = id + '-number';
-    const go = make('button', 'Go', 'secondary');
-    go.setAttribute('aria-label', 'Go to page for ' + label);
+    const go = make('button', L('Go', "跳转"), 'secondary');
+    go.setAttribute('aria-label', L('Go to page for ', "跳转到页码：") + label);
     if (id) go.id = id + '-go';
     nav.append(previous, status, next, number, go); nav.hidden = pages === 1;
     container.replaceChildren(body, nav);
     function draw() {
       body.replaceChildren();
       for (const item of items.slice((page - 1) * size, page * size)) body.append(renderer(item));
-      status.textContent = 'Page ' + page + ' of ' + pages + ' · ' + items.length + ' ' + label;
+      status.textContent = L('Page ', "页码 ") + page + L(' of ', " / ") + pages + ' · ' + items.length + ' ' + label;
       number.value = String(page); previous.disabled = page === 1; next.disabled = page === pages;
     }
     previous.addEventListener('click', () => { page--; draw(); });
@@ -275,20 +431,20 @@
   }
   function renderRecords() {
     const visible = C.filterRecords(state.result, currentFilter());
-    paged($('records'), visible, renderRecord, 'reconciliation entries', 'record-page');
-    $('visible-count').textContent = `Showing ${visible.length} of ${state.result.records.length} reconciliation entries · totals above include all entries · unresolved entries may contain multiple records`;
-    if (!visible.length) $('records').append(make('p', 'No entries match these filters.', 'muted'));
+    paged($('records'), visible, renderRecord, L('reconciliation entries', "条对账记录"), 'record-page');
+    $('visible-count').textContent = (chinese ? `当前显示 ${visible.length} / ${state.result.records.length} 条对账记录。上方为全量计数；一条待核对记录可能包含多条源记录。` : `Showing ${visible.length} of ${state.result.records.length} reconciliation entries · totals above include all entries · unresolved entries may contain multiple records`);
+    if (!visible.length) $('records').append(make('p', L('No entries match these filters.', "没有符合当前筛选的记录。"), 'muted')); refreshUx();
   }
   function currentFilter() { return { type: $('type-filter')?.value || 'differences', query: $('text-filter')?.value || '', field: $('field-filter')?.value || '' }; }
   function setupFilters() {
-    $('filters').replaceChildren(); const type = make('select'); type.id = 'type-filter'; type.setAttribute('aria-label', 'Filter by change type');
-    for (const [value, title] of [['differences', 'All differences'], ['all', 'All records'], ['changed', 'Changed'], ['added', 'Added'], ['removed', 'Removed'], ['unresolved', 'Unresolved'], ['unchanged', 'Unchanged']]) {
+    $('filters').replaceChildren(); const type = make('select'); type.id = 'type-filter'; type.setAttribute('aria-label', L('Filter by change type', "按变化类型筛选"));
+    for (const [value, title] of [['differences', L('All differences', "所有差异")], ['all', L('All records', "全部记录")], ['changed', L('Changed', "已修改")], ['added', L('Added', "新增")], ['removed', L('Removed', "移除")], ['unresolved', L('Unresolved', "待核对")], ['unchanged', L('Unchanged', "未变化")]]) {
       const option = make('option', title); option.value = value; type.append(option);
     }
-    const query = make('input'); query.type = 'search'; query.id = 'text-filter'; query.placeholder = 'Search keys, columns, or original values…'; query.setAttribute('aria-label', 'Search comparison');
+    const query = make('input'); query.type = 'search'; query.id = 'text-filter'; query.placeholder = L('Search keys, columns, or original values…', "搜索主键、列名或原始值…"); query.setAttribute('aria-label', L('Search comparison', "搜索比较结果"));
     type.addEventListener('change', renderRecords); query.addEventListener('input', renderRecords);
-    const field = make('select'); field.id = 'field-filter'; field.setAttribute('aria-label', 'Filter by field with difference');
-    const allFields = make('option', 'All fields'); allFields.value = ''; field.append(allFields);
+    const field = make('select'); field.id = 'field-filter'; field.setAttribute('aria-label', L('Filter by field with difference', "筛选存在已知差异的字段"));
+    const allFields = make('option', L('All fields', "全部字段")); allFields.value = ''; field.append(allFields);
     const fields = new Set(); for (const record of state.result.records) for (const value of record.fields) fields.add(value.column);
     for (const column of fields) { const option = make('option', column); option.value = column; field.append(option); }
     field.addEventListener('change', renderRecords);
@@ -301,52 +457,52 @@
   }
   function setupExports() {
     $('exports').replaceChildren();
-    const button = make('button', 'Export visible CSV ↓', 'secondary');
+    const button = make('button', L('Export visible CSV ↓', "导出筛选结果 CSV ↓"), 'secondary');
     button.addEventListener('click', () => download(C.exportCSV(state.result, currentFilter()), 'rowdelta-visible.csv', 'text/csv;charset=utf-8'));
     $('exports').append(button);
-    const json = make('button', 'Export full JSON ↓', 'secondary');
+    const json = make('button', L('Export full JSON ↓', "导出完整 JSON ↓"), 'secondary');
     json.addEventListener('click', () => download(C.exportJSON(state.result, currentFilter()), 'rowdelta-full.json', 'application/json;charset=utf-8'));
     $('exports').append(json);
   }
   function render() {
-    $('results').hidden = false; $('empty').hidden = true; const decision = $('acceptance-output'); if (decision && decision.textContent) decision.textContent = 'Comparison changed. Run acceptance rules again.';
+    $('results').hidden = false; $('empty').hidden = true; const decision = $('acceptance-output'); if (decision && decision.textContent) decision.textContent = L('Comparison changed. Run acceptance rules again.', "比较内容已变化，请重新执行验收规则。");
     $('counts').replaceChildren();
     for (const [type, count] of Object.entries(state.result.counts)) {
-      const metric = make('div', undefined, 'metric'); metric.append(make('strong', String(count)), make('span', type === 'unresolved' ? 'unresolved groups' : type)); $('counts').append(metric);
+      const metric = make('div', undefined, 'metric'); metric.append(make('strong', String(count)), make('span', type === 'unresolved' ? L('unresolved groups', "待核对组") : enumText(type))); $('counts').append(metric);
     }
     $('diagnostics').replaceChildren();
     const schema = state.result.schema;
     $('schema').hidden = !(schema.added.length || schema.removed.length || schema.reordered);
-    $('schema').textContent = `Column structure · Added: ${schema.added.length ? JSON.stringify(schema.added) : 'none'} · Removed: ${schema.removed.length ? JSON.stringify(schema.removed) : 'none'} · Shared column order changed: ${schema.reordered ? 'yes' : 'no'}. Missing columns differ from empty strings.`;
-    if (columnMapping.length) { $('schema').hidden = false; $('schema').textContent += ' Explicit source mappings: ' + JSON.stringify(columnMapping); }
+    $('schema').textContent = (chinese ? `列结构 · 新增：${schema.added.length ? JSON.stringify(schema.added) : '无'}；移除：${schema.removed.length ? JSON.stringify(schema.removed) : '无'}；共有列顺序变化：${schema.reordered ? '是' : '否'}。缺失列与空字符串分别处理。` : `Column structure · Added: ${schema.added.length ? JSON.stringify(schema.added) : 'none'} · Removed: ${schema.removed.length ? JSON.stringify(schema.removed) : 'none'} · Shared column order changed: ${schema.reordered ? 'yes' : 'no'}. Missing columns differ from empty strings.`);
+    if (columnMapping.length) { $('schema').hidden = false; $('schema').textContent += L(' Explicit source mappings: ', " 手动指定的源列映射：") + (chinese ? columnMapping.map(pair=>JSON.stringify(pair.before)+' → '+JSON.stringify(pair.after)).join('，') : JSON.stringify(columnMapping)); }
     if (state.result.diagnostics.length) {
       const panel = make('details', undefined, 'diagnostic');
-      panel.append(make('summary', `${state.result.diagnostics.length} key diagnostics · exact original values in compared fields cancel first; ambiguous rows stay unresolved`));
+      panel.append(make('summary', (chinese ? `${state.result.diagnostics.length} 条主键诊断。参与比较的字段原值先精确抵消，仍有歧义的行保留待核对状态。` : `${state.result.diagnostics.length} key diagnostics · exact original values in compared fields cancel first; ambiguous rows stay unresolved`)));
       const entries = make('div'); panel.append(entries);
-      paged(entries, state.result.diagnostics, entry => make('p', `${entry.side} · ${entry.kind} · ${JSON.stringify(entry.key)} · ${lineText(entry.rows)}`), 'key diagnostics');
+      paged(entries, state.result.diagnostics, entry => make('p', (chinese ? `${enumText(entry.side)} · ${enumText(entry.kind)} · ${JSON.stringify(entry.key)} · ${lineText(entry.rows)}` : `${entry.side} · ${entry.kind} · ${JSON.stringify(entry.key)} · ${lineText(entry.rows)}`)), L('key diagnostics', "条主键诊断"));
       $('diagnostics').append(panel);
     }
     let frequencies = $('field-summary');
     if (!frequencies) { frequencies = make('details', undefined, 'schema'); frequencies.id = 'field-summary'; $('filters').before(frequencies); }
-    frequencies.replaceChildren(make('summary', 'Field change frequency · full comparison'));
-    frequencies.append(make('p', 'Counts include known changed, added and removed entries. Unresolved pairings are excluded. Filters do not alter these totals.', 'muted'));
+    frequencies.replaceChildren(make('summary', L('Field change frequency · full comparison', "全部记录的字段变化次数")));
+    frequencies.append(make('p', L('Counts include known changed, added and removed entries. Unresolved pairings are excluded. Filters do not alter these totals.', "仅统计已知的修改、新增和移除。未确定的配对不计入，筛选不改变总数。"), 'muted'));
     const list = make('div'); frequencies.append(list);
     paged(list, C.summarizeFields(state.result), field => {
       const row = make('div', undefined, 'field-frequency');
-      row.append(make('code', field.column), make('span', `${field.total} total · ${field.changed} changed · ${field.added} added · ${field.removed} removed`));
+      row.append(make('code', field.column), make('span', (chinese ? `共 ${field.total} 次 · 修改 ${field.changed} 次 · 新增 ${field.added} 次 · 移除 ${field.removed} 次` : `${field.total} total · ${field.changed} changed · ${field.added} added · ${field.removed} removed`)));
       return row;
-    }, 'fields');
-    setupFilters(); setupExports(); renderRecords(); setupReview(); setupMajor();
+    }, enumText('fields'));
+    setupFilters(); setupExports(); renderRecords(); setupReview(); setupMajor(); refreshUx();
   }
   function run() {
     error('');
     try { state.result = C.compare(state.before, state.after, options()); render(); }
-    catch (cause) { invalidate(); error(cause.message); }
+    catch (cause) { invalidate(); error(displayError(cause.message)); }
   }
   $('compare').addEventListener('click', run);
   $('export-config').addEventListener('click', () => {
     try { const text = C.exportConfig(state.before, state.after, options()); error(''); download(text, 'rowdelta-config.json', 'application/json;charset=utf-8'); }
-    catch (cause) { error(cause.message); }
+    catch (cause) { error(displayError(cause.message)); }
   });
   $('import-config').addEventListener('change', async event => {
     const file = event.target.files[0]; if (!file) return;
@@ -354,7 +510,7 @@
     try {
       const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
       if (token !== configGeneration) return;
-      if (settingsRevision !== revision || state.before !== before || state.after !== after) throw new Error('Sources or rules changed while reading config. Import it again for the current settings.');
+      if (settingsRevision !== revision || state.before !== before || state.after !== after) throw new Error(L('Sources or rules changed while reading config. Import it again for the current settings.', "读取配置期间输入或比较规则已变更。请针对当前设置重新导入。"));
       const config = C.importConfig(text, before, after);
       const next = {};
       for (const side of ['before', 'after']) next[side] = C.parseCSV(originals[side], config.delimiters[side]);
@@ -367,8 +523,8 @@
         displaySource(side);
       }
       updateKeys(config.rules.keys);
-      $('config-status').textContent = 'Configuration imported. Review the restored rules, then compare again.';
-    } catch (cause) { error('Config: ' + cause.message); }
+      $('config-status').textContent = L('Configuration imported. Review the restored rules, then compare again.', "配置已导入。请检查恢复的规则，再次比较。");
+    } catch (cause) { error(L('Config: ', "配置：") + displayError(cause.message)); }
     finally { event.target.value = ''; }
   });
   $('swap').addEventListener('click', () => {
@@ -386,7 +542,7 @@
       C.mappedHeaders(state.after, state.before, reversed.columnMapping);
       if (reversed.keys.length) C.compare({ ...state.after, rows: [] }, { ...state.before, rows: [] }, reversed);
     } catch (cause) {
-      error('Cannot swap sources: ' + cause.message);
+      error(L('Cannot swap sources: ', "无法交换文件：") + displayError(cause.message));
       return;
     }
     invalidate();
@@ -414,27 +570,27 @@
       $('filters').before(panel);
     }
     panel.replaceChildren();
-    panel.append(make('h2', 'Local review workbench'));
+    panel.append(make('h2', L('Local review workbench', "本地复核工作台")));
     panel.append(
       make(
         'p',
-        'Value-free summaries across the full comparison. Physical line numbers retain source evidence. Unresolved pairs have unknown field differences.',
+        L('Value-free summaries across the full comparison. Physical line numbers retain source evidence. Unresolved pairs have unknown field differences.', "下方汇总覆盖全部记录，省略单元格值。物理行号可追溯到源文件。待核对条目的字段变化未知。"),
         'muted',
       ),
     );
     const mode = make('select');
     mode.id = 'review-mode';
-    mode.setAttribute('aria-label', 'Review view');
+    mode.setAttribute('aria-label', L('Review view', "复核视图"));
     for (const item of C.reviewModes) {
-      const option = make('option', item.title);
+      const option = make('option', enumText(item.title));
       option.value = item.id;
       mode.append(option);
     }
     const side = make('select');
     side.id = 'review-side';
-    side.setAttribute('aria-label', 'Review source side');
+    side.setAttribute('aria-label', L('Review source side', "复核哪一侧的文件"));
     for (const value of ['before', 'after']) {
-      const option = make('option', value);
+      const option = make('option', enumText(value));
       option.value = value;
       side.append(option);
     }
@@ -443,19 +599,19 @@
     line.type = 'number';
     line.min = '1';
     line.value = '2';
-    line.setAttribute('aria-label', 'Physical source line');
+    line.setAttribute('aria-label', L('Physical source line', "源文件物理行"));
     const width = make('input');
     width.id = 'review-width';
     width.type = 'number';
     width.min = '0';
     width.value = '1';
-    width.setAttribute('aria-label', 'Exact modified field count');
+    width.setAttribute('aria-label', L('Exact modified field count', "已修改字段的精确数量"));
     const key = make('input');
     key.id = 'review-key';
     key.value = '';
-    key.placeholder = '["exact-key"]';
-    key.setAttribute('aria-label', 'Exact key JSON tuple');
-    const run = make('button', 'Run review', 'secondary');
+    key.placeholder = L('["exact-key"]', "[\"主键原文\"]");
+    key.setAttribute('aria-label', L('Exact key JSON tuple', "精确主键组合（JSON）"));
+    const run = make('button', L('Run review', "执行复核"), 'secondary');
     run.id = 'review-run';
     const output = make('pre');
     output.id = 'review-output';
@@ -466,11 +622,11 @@
       label.append(control);
       return label;
     };
-    const sideLabel = wrap('Source', side);
-    const lineLabel = wrap('Physical line', line);
-    const widthLabel = wrap('Modified fields', width);
-    const keyLabel = wrap('Exact key tuple (JSON)', key);
-    panel.append(wrap('View', mode));
+    const sideLabel = wrap(L('Source', "源文件"), side);
+    const lineLabel = wrap(L('Physical line', "物理行号"), line);
+    const widthLabel = wrap(L('Modified fields', "修改字段数"), width);
+    const keyLabel = wrap(L('Exact key tuple (JSON)', "精确主键组合（JSON）"), key);
+    panel.append(wrap(L('View', "视图"), mode));
     panel.append(sideLabel);
     panel.append(lineLabel);
     panel.append(widthLabel);
@@ -487,22 +643,23 @@
         reviewOptions.line = Number(line.value);
         reviewOptions.width = Number(width.value);
         reviewOptions.key = mode.value === 'key' ? JSON.parse(key.value) : [];
-        output.textContent = JSON.stringify(
+        output.textContent = reportText(
           C.review(state.result, state.before, state.after, mode.value, reviewOptions),
           null,
           2,
         );
       } catch {
-        output.textContent = 'Invalid review input. Check the selected view and its inputs.';
+        output.textContent = L('Invalid review input. Check the selected view and its inputs.', "复核输入无效，请检查所选视图和参数。");
       }
     }
     run.addEventListener('click', draw);
     mode.addEventListener('change', draw);
     {
-      const demo = make('button', 'Review synthetic demo', 'secondary');
+      const demo = make('button', L('Review synthetic demo', "运行合成复核示例"), 'secondary');
       demo.id = 'review-demo';
       demo.addEventListener('click', () => {
-        $('example').click();
+        if (!mayReplaceSources()) return;
+      loadInventorySample();
         Object.assign(savedRules, {
           keys: ['id'],
           ignoreColumns: [],
@@ -520,7 +677,7 @@
       panel.append(demo);
     }
     {
-      const save = make('button', 'Download value-free summary ↓', 'secondary');
+      const save = make('button', L('Download value-free summary ↓', "下载不含单元格值的摘要 ↓"), 'secondary');
       save.id = 'review-download';
       save.addEventListener('click', () =>
         download(
@@ -539,20 +696,21 @@
     let panel = $('major-panel');
     if (panel) return;
     panel = make('section', undefined, 'schema'); panel.id = 'major-panel'; $('results').before(panel);
-    panel.append(make('h2', 'Acceptance rulebook'));
-    panel.append(make('p', 'Edit local JSON rules, import a rulebook, then run against the current comparison. Rule IDs and column names appear in reports; no cell values are exported.', 'muted'));
-    const book = make('textarea'); book.id = 'acceptance-book'; book.rows = 12; book.setAttribute('aria-label', 'Acceptance rulebook JSON'); book.value = JSON.stringify(C.acceptanceDemo(), null, 2);
+    panel.append(make('h2', L('Acceptance rulebook', "验收规则簿")));
+    panel.append(make('p', L('Edit local JSON rules, import a rulebook, then run against the current comparison. Rule IDs and column names appear in reports; no cell values are exported.', "编辑或导入本地 JSON 规则，然后对当前比较执行验收。报告将列出规则标识与列名，省略单元格值。"), 'muted'));
+    const book = make('textarea'); book.id = 'acceptance-book'; book.rows = 12; book.setAttribute('aria-label', L('Acceptance rulebook JSON', "验收规则簿 JSON")); book.value = JSON.stringify(C.acceptanceDemo(), null, 2);
     const output = make('pre'); output.id = 'acceptance-output'; output.className = 'raw'; output.setAttribute('aria-live', 'polite');
-    const run = make('button', 'Run acceptance rules', 'secondary'); run.id = 'acceptance-run';
-    const execute = () => { try { output.textContent = JSON.stringify(C.acceptance(state.result, state.before, state.after, book.value), null, 2); } catch { output.textContent = 'Invalid rulebook or comparison. No input fragments are displayed.'; } };
+    const run = make('button', L('Run acceptance rules', "执行验收规则"), 'secondary'); run.id = 'acceptance-run';
+    const execute = () => { try { output.textContent = reportText(C.acceptance(state.result, state.before, state.after, book.value), null, 2); } catch { output.textContent = L('Invalid rulebook or comparison. No input fragments are displayed.', "规则簿或比较无效。请检查规则及当前比较。"); } };
     run.addEventListener('click', execute);
-    const save = make('button', 'Download rulebook', 'secondary'); save.id = 'acceptance-save';
-    save.addEventListener('click', () => { try { download(JSON.stringify(C.rulebook(book.value), null, 2) + '\n', 'rowdelta-rules.json', 'application/json'); } catch { output.textContent = 'Invalid rulebook.'; } });
-    const file = make('input'); file.type = 'file'; file.id = 'acceptance-import'; file.accept = '.json,application/json'; file.setAttribute('aria-label', 'Import rulebook');
-    file.addEventListener('change', async () => { try { const text = await file.files[0].text(); book.value = JSON.stringify(C.rulebook(text), null, 2); execute(); } catch { output.textContent = 'Invalid rulebook import.'; } });
-    const demo = make('button', 'Run rulebook demo', 'secondary'); demo.id = 'acceptance-demo';
+    const save = make('button', L('Download rulebook', "下载规则簿"), 'secondary'); save.id = 'acceptance-save';
+    save.addEventListener('click', () => { try { download(JSON.stringify(C.rulebook(book.value), null, 2) + '\n', 'rowdelta-rules.json', 'application/json'); } catch { output.textContent = L('Invalid rulebook.', "规则簿无效。"); } });
+    const file = make('input'); file.type = 'file'; file.id = 'acceptance-import'; file.accept = '.json,application/json'; file.setAttribute('aria-label', L('Import rulebook', "导入规则簿"));
+    file.addEventListener('change', async () => { try { const text = await file.files[0].text(); book.value = JSON.stringify(C.rulebook(text), null, 2); execute(); } catch { output.textContent = L('Invalid rulebook import.', "无法导入此规则簿。"); } });
+    const demo = make('button', L('Run rulebook demo', "运行规则簿示例"), 'secondary'); demo.id = 'acceptance-demo';
     demo.addEventListener('click', () => {
-      $('example').click();
+      if (!mayReplaceSources()) return;
+      loadInventorySample();
       $('before-paste').value = 'id,stock,other\n1,10,a\n2,20,b\n,30,c\n9,90,d\n9,91,e';
       $('before-use-paste').click();
       $('after-paste').value = 'id,stock,other\n1,11,b\n3,30,f\n,30,g\n9,92,h\n9,93,i';
@@ -564,27 +722,36 @@
       book.value = JSON.stringify(C.acceptanceDemo(), null, 2);
       $('acceptance-run').click();
     });
-    const importLabel = make('label', 'Import rulebook '); importLabel.append(file);
+    const importLabel = make('label', L('Import rulebook ', "导入规则簿 ")); importLabel.append(file);
     panel.append(book, importLabel, run, save, demo, output);
-    const decision = make('button', 'Download acceptance decisions', 'secondary'); decision.id = 'acceptance-download'; decision.addEventListener('click', () => { try { download(JSON.stringify(C.acceptance(state.result, state.before, state.after, book.value), null, 2) + '\n', 'rowdelta-acceptance.json', 'application/json'); } catch { output.textContent = 'Invalid rulebook.'; } }); panel.append(decision);
-        panel.append(make('h2', 'Cross-run reconciliation snapshots'));
-    panel.append(make('p', 'Save a value-free snapshot, then import two snapshot JSON files for an offline count comparison. Different rules or headers produce unknown deltas.', 'muted'));
-    const left = make('textarea'); left.id = 'snapshot-before'; left.rows = 10; left.setAttribute('aria-label', 'Before snapshot JSON');
-    const right = make('textarea'); right.id = 'snapshot-after'; right.rows = 10; right.setAttribute('aria-label', 'After snapshot JSON');
+    const decision = make('button', L('Download acceptance decisions', "下载验收判定"), 'secondary'); decision.id = 'acceptance-download'; decision.addEventListener('click', () => { try { download(JSON.stringify(C.acceptance(state.result, state.before, state.after, book.value), null, 2) + '\n', 'rowdelta-acceptance.json', 'application/json'); } catch { output.textContent = L('Invalid rulebook.', "规则簿无效。"); } }); panel.append(decision);
+        panel.append(make('h2', L('Cross-run reconciliation snapshots', "跨轮次对账快照")));
+    panel.append(make('p', L('Save a value-free snapshot, then import two snapshot JSON files for an offline count comparison. Different rules or headers produce unknown deltas.', "保存不含单元格值的快照，或导入两份快照 JSON 离线比较计数。规则或表头不同时，相关增减量未知。"), 'muted'));
+    const left = make('textarea'); left.id = 'snapshot-before'; left.rows = 10; left.setAttribute('aria-label', L('Before snapshot JSON', "早期快照 JSON"));
+    const right = make('textarea'); right.id = 'snapshot-after'; right.rows = 10; right.setAttribute('aria-label', L('After snapshot JSON', "后期快照 JSON"));
     const diff = make('pre'); diff.id = 'snapshot-output'; diff.className = 'raw'; diff.setAttribute('aria-live', 'polite');
     for (const [side, target] of [['before', left], ['after', right]]) {
-      const input = make('input'); input.id = 'snapshot-import-' + side; input.type = 'file'; input.accept = '.json,application/json'; input.setAttribute('aria-label', 'Import ' + side + ' snapshot');
-      input.addEventListener('change', async () => { try { target.value = JSON.stringify(C.loadSnapshot(await input.files[0].text()), null, 2); } catch { diff.textContent = 'Invalid snapshot import.'; } });
-      const importLabel = make('label', 'Import ' + side + ' snapshot '); importLabel.append(input);
-      panel.append(make('h3', side === 'before' ? 'Earlier reconciliation snapshot' : 'Later reconciliation snapshot'), importLabel, target);
+      const input = make('input'); input.id = 'snapshot-import-' + side; input.type = 'file'; input.accept = '.json,application/json'; input.setAttribute('aria-label', L('Import ', "导入") + enumText(side) + L(' snapshot', "快照"));
+      input.addEventListener('change', async () => { try { target.value = JSON.stringify(C.loadSnapshot(await input.files[0].text()), null, 2); } catch { diff.textContent = L('Invalid snapshot import.', "无法导入此快照。"); } });
+      const importLabel = make('label', L('Import ', "导入") + enumText(side) + L(' snapshot ', "快照 ")); importLabel.append(input);
+      panel.append(make('h3', side === 'before' ? L('Earlier reconciliation snapshot', "早期对账快照") : L('Later reconciliation snapshot', "后期对账快照")), importLabel, target);
     }
-    const capture = make('button', 'Save current snapshot', 'secondary'); capture.id = 'snapshot-save';
-    capture.addEventListener('click', () => { try { const text = JSON.stringify(C.reconciliationSnapshot(state.result, state.before, state.after), null, 2) + '\n'; right.value = text; download(text, 'rowdelta-snapshot.json', 'application/json'); } catch { diff.textContent = 'Compare sources first.'; } });
-    const compare = make('button', 'Compare snapshots', 'secondary'); compare.id = 'snapshot-compare';
-    const minimum = make('input'); minimum.type = 'number'; minimum.min = '0'; minimum.value = '0'; minimum.id = 'snapshot-minimum'; minimum.setAttribute('aria-label', 'Minimum absolute delta'); panel.append(minimum);
-    const render = () => { try { diff.textContent = JSON.stringify(C.compareSnapshots(left.value, right.value, { minimumDelta: Number(minimum.value) }), null, 2); } catch { diff.textContent = 'Invalid snapshots or threshold. No input fragments are displayed.'; } };
+    const capture = make('button', L('Save current snapshot', "保存当前快照"), 'secondary'); capture.id = 'snapshot-save';
+    capture.addEventListener('click', () => { try { const text = JSON.stringify(C.reconciliationSnapshot(state.result, state.before, state.after), null, 2) + '\n'; right.value = text; download(text, 'rowdelta-snapshot.json', 'application/json'); } catch { diff.textContent = L('Compare sources first.', "请先比较两份文件。"); } });
+    const compare = make('button', L('Compare snapshots', "比较快照"), 'secondary'); compare.id = 'snapshot-compare';
+    const minimum = make('input'); minimum.type = 'number'; minimum.min = '0'; minimum.value = '0'; minimum.id = 'snapshot-minimum'; minimum.setAttribute('aria-label', L('Minimum absolute delta', "最小绝对变化量")); panel.append(minimum);
+    const render = () => {
+      try {
+        const report = C.compareSnapshots(left.value, right.value, { minimumDelta: Number(minimum.value) });
+        const snapshots = chinese && report.items.some(row => row.status === 'unknown')
+          ? { earlier: JSON.parse(left.value), later: JSON.parse(right.value) } : null;
+        diff.textContent = reportText(report, snapshots);
+      } catch {
+        diff.textContent = L('Invalid snapshots or threshold. No input fragments are displayed.', "快照或阈值无效，请检查输入。");
+      }
+    };
     compare.addEventListener('click', render);
-    const example = make('button', 'Run cross-run demo', 'secondary'); example.id = 'snapshot-demo';
+    const example = make('button', L('Run cross-run demo', "运行跨轮次示例"), 'secondary'); example.id = 'snapshot-demo';
     example.addEventListener('click', () => {
       const a = C.parseCSV('id,amount,stock\n1,10,1\n2,20,1\n,30,1\n9,90,1\n9,91,1');
       const b = C.parseCSV('id,amount,stock\n1,11,2\n3,30,1\n,30,1\n9,90,1\n9,92,1');
@@ -594,9 +761,49 @@
       render();
     });
     panel.append(capture, compare, example, diff);
-    const saveDiff = make('button', 'Download snapshot differences', 'secondary'); saveDiff.id = 'snapshot-download'; saveDiff.addEventListener('click', () => { try { download(JSON.stringify(C.compareSnapshots(left.value, right.value, { minimumDelta: Number(minimum.value) }), null, 2) + '\n', 'rowdelta-snapshot-diff.json', 'application/json'); } catch { diff.textContent = 'Invalid snapshots.'; } }); panel.append(saveDiff);
+    const saveDiff = make('button', L('Download snapshot differences', "下载快照差异"), 'secondary'); saveDiff.id = 'snapshot-download'; saveDiff.addEventListener('click', () => { try { download(JSON.stringify(C.compareSnapshots(left.value, right.value, { minimumDelta: Number(minimum.value) }), null, 2) + '\n', 'rowdelta-snapshot-diff.json', 'application/json'); } catch { diff.textContent = L('Invalid snapshots.', "快照无效。"); } }); panel.append(saveDiff);
 
   }
 
-  setupMajor();
+
+  var uxReady = false;
+  let uxPairDraft = null;
+  let uxPreviousKeys = null;
+  let uxFocusedRecord = null;
+  const uxSelection = new Set();
+  const UX_ORDERS_BEFORE = "order_id,customer,status,total\nORD-100,Ada,pending,29.00\nORD-101,Bo,paid,50.00\nORD-102,Cy,paid,12.00\nORD-103,Di,paid,8.00";
+  const UX_ORDERS_AFTER = "order_id,customer,status,total\nORD-100,Ada,paid,29.00\nORD-101,Bo,paid,55.00\nORD-103,Di,paid,8.00\nORD-104,Eli,pending,20.00";
+  function uxButton(id, text, action) { const button = make('button', text, 'secondary'); button.id = id; button.type = 'button'; button.addEventListener('click', action); return button; }
+  function uxLabel(text, control) { const label = make('label', text + ' '); label.append(control); return label; }
+  function uxPanel(id, title) { const panel = make('details', undefined, 'ux-panel'); panel.id = id; panel.append(make('summary', title)); $('empty').before(panel); return panel; }
+  function uxEndLine(row) { return row.line + row.values.reduce((count, value) => count + (value.match(/\r\n|\r|\n/g) || []).length, 0); }
+  function uxMove(delta) { if (!state.result) return; const entries = C.filterRecords(state.result, currentFilter()), current = Math.max(0, entries.indexOf(uxFocusedRecord)); uxFocusedRecord = entries[Math.max(0, Math.min(entries.length - 1, current + delta))] || null; refreshUx(); }
+  function uxWorklist() { return [L('RowDelta selected worklist', "RowDelta 所选记录清单"), L('Selected entries: ', "已选条目数：") + uxSelection.size, ...[...uxSelection].sort((a, b) => a - b).map(index => { const record = state.result.records[index]; return L('Entry ', "第 ") + (index + 1) + ' · ' + enumText(record.type) + L(' · before lines ', " · 旧文件行号 ") + (record.before.map(x => x.line).join(', ') || enumText('none')) + L(' · after lines ', " · 新文件行号 ") + (record.after.map(x => x.line).join(', ') || enumText('none')); }), L('Original keys and cell values omitted. Unresolved rows remain unpaired.', "本清单省略原始键值及单元格值。待核对记录保持未配对。")].join('\n') + '\n'; }
+  function refreshUx() { if (!uxReady) return;
+{
+
+    const ready = !!state.before && !!state.after;
+    $('ux-progress').textContent = state.result ? L('Comparison ready. Review differences, then export.', "比较已完成。可核对差异并导出结果。") : ready ? L('Both sources loaded. Choose key columns and compare.', "两份文件已就绪。请选择主键列并比较。") : L('Add ', "请添加") + (!state.before && !state.after ? L('a baseline and a revision', "旧文件和新文件") : !state.before ? L('the baseline', "旧文件") : L('the revision', "新文件")) + L(' to continue.', "。");
+    $('ux-step-rules').disabled = !ready;
+    $('ux-step-results').disabled = !state.result;
+    for (const id of ['sources', 'rules', 'results']) $('ux-step-' + id).setAttribute('aria-current', id === (state.result ? 'results' : ready ? 'rules' : 'sources') ? 'step' : 'false');
+
+}
+  }
+  function setupUx() {
+{
+
+    const nav = make('nav'); nav.id = 'ux-nav'; nav.setAttribute('aria-label', L('Comparison workflow', "比较流程"));
+    for (const [id, label, target] of [['sources', L('1 · Add sources', "1 · 添加文件"), 'before-file'], ['rules', L('2 · Choose identity', "2 · 选择主键"), 'compare'], ['results', L('3 · Review and export', "3 · 核对与导出"), 'results']]) {
+      const button = uxButton('ux-step-' + id, label, () => { const element = id === 'sources' && state.before && !state.after
+          ? $('after-file') : id === 'rules' ? (document.querySelectorAll('input[name="key"]')[0] || $('identity-rules')) : $(target); element.focus?.(); element.scrollIntoView?.({ block: 'center' }); }); nav.append(button);
+    }
+    $('source-inputs').before(nav);
+    const status = make('p'); status.id = 'ux-progress'; status.setAttribute('role', 'status'); nav.append(status);
+
+}
+    uxReady = true; refreshUx();
+  }
+
+  setupMajor(); setupUx();
 })();

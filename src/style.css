@@ -848,3 +848,74 @@ summary {
 #major-panel textarea { width: 100%; display: block; margin: 12px 0; padding: 12px; border: 1px solid var(--line); border-radius: 5px; resize: vertical; font: 12px monospace; }
 #major-panel label { display: block; margin: 10px 0; }
 #major-panel button { margin: 6px; }
+
+
+/* Workflow additions use native controls and remain usable on narrow screens. */
+#ux-nav { display:flex; flex-wrap:wrap; gap:10px; padding:12px; border:1px solid var(--line); margin-bottom:22px; background:var(--paper); position:sticky; top:0; z-index:5 }
+#ux-nav p { flex-basis:100%; margin:0; color:var(--muted) }
+#ux-nav [aria-current="step"] { background:var(--green); color:white }
+.ux-panel { border:1px solid var(--line); border-radius:12px; padding:16px; margin:18px 0; background:white }
+.ux-panel summary { cursor:pointer; font-weight:bold }
+.ux-panel button { margin:6px 8px 6px 0 }
+.ux-panel label { display:block; margin:10px 0 }
+.ux-panel textarea { width:100%; max-width:100%; font-family:monospace }
+.ux-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px }
+.ux-output { white-space:pre-wrap; overflow-wrap:anywhere }
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible { outline:3px solid #ad4b24; outline-offset:3px }
+@media(max-width:600px) {
+  #ux-nav { gap:6px; padding:8px; margin-bottom:12px }
+  #ux-nav button { flex:1 1 0; min-width:0; min-height:44px; padding:6px 3px; font-size:11px; white-space:normal }
+  #ux-nav p { font-size:11px; line-height:1.35 }
+  .intro { padding-top:20px; padding-bottom:18px; gap:12px }
+  .intro h1 { font-size:32px; margin-bottom:12px }
+  .intro .lede { font-size:12px; line-height:1.5 }
+  .file-card { padding:12px; min-height:0 }
+  .file-top { margin-bottom:8px }
+  .file-hint { margin:6px 0 10px }
+  .file-card strong { font-size:14px }
+  .ux-panel { padding:12px }
+}
+
+/* Keep the next action within reach when optional inputs are closed. */
+.masthead {height:64px}
+.intro {padding:24px 0 18px;align-items:center}
+.intro h1 {margin-bottom:8px}
+#ux-nav {align-items:center;padding:6px 10px;gap:6px;margin-bottom:12px}
+#ux-nav p {flex:1 1 150px;font-size:12px}
+#ux-nav button {padding:8px 10px;min-height:36px}
+.file-card {padding:16px}
+.file-top {margin-bottom:8px}
+.file-hint {margin:6px 0 8px}
+.ux-source-options {margin-top:4px;font-size:12px}
+.ux-source-options summary {cursor:pointer;padding:5px 0}
+#ux-preflight {margin:6px 0;padding:6px 12px}
+#ux-preflight .ux-panel {margin:6px 0}
+#ux-rules-advanced {order:3;flex-basis:100%;margin:0;padding:8px 12px}
+#ux-previews {overflow-x:auto}
+@media(max-width:680px) {
+  .masthead {height:50px}
+  .intro {padding:15px 0 12px;gap:8px;align-items:flex-start}
+  .intro h1 {font-size:30px;margin-bottom:4px}
+  .intro .lede {font-size:12px;line-height:1.35}
+  #example {padding:7px 10px}
+  #ux-nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-bottom:6px}
+  #ux-nav button {padding:5px 2px;min-height:44px}
+  #ux-nav p {grid-column:1/-1;font-size:11px}
+  .input-grid {gap:6px}
+  .flow {display:none}
+  .file-card {padding:9px}
+  .file-top {float:right;margin:0}
+  .file-hint {margin:3px 0}
+  .rules-panel {padding:10px;gap:7px;margin-top:8px}
+  .rule-title h2,.rule-title p {margin:2px 0}
+  .rules-panel #compare {order:1}
+  .rules-panel #keys {order:0}
+  .rules-panel .selected-key-profile {order:3}
+  #ux-advanced,#ux-preflight {max-width:100%}
+}
+
+#interface-language {font-size:12px;padding:8px 4px;white-space:nowrap}
+.masthead .privacy {margin-left:auto;margin-right:12px}
+.secondary {white-space:normal}
+.ux-panel {min-width:0;overflow-wrap:anywhere}
+@media(max-width:480px){.masthead .privacy {display:none}.masthead .brand {margin-right:auto}}

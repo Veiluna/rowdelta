@@ -1,36 +1,21 @@
-# RowDelta 3.9.0
+# RowDelta 3.10.0
 
-[下载本版单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.9.0/rowdelta.html) · [完整英文文档](README.md)
+[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.10.0/rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
 
-本版新增 **Offline snapshot difference export**，1.x 的旧入口仍可直接运行，完整旧用法保留在英文说明后半部分。
+## 三步完成 CSV 比较
 
-下载单个 `rowdelta.html` 到空目录，双击打开，点击 **Try the sample**，再点击 **Run rulebook demo**。在文本框编辑 JSON，导入规则簿或下载规则簿，再执行 **Run acceptance rules**。演示故意把上限设低以实际展示失败判定。只基于当前完整比较，重复键歧义保持未知；不导出单元格或键值。字段名、规则名和物理行号仍可能敏感。
+双击下载的 `rowdelta.html`。分别选择[旧文件 CSV](examples/inventory-before.csv)和[新文件 CSV](examples/inventory-after.csv)，选 `id` 为主键，点击“比较文件”。使用自己的导出数据时，按相同步骤选择旧、新两份 UTF-8 CSV。
 
-手输和导入的规则簿会保留在本标签页，换文件或重算不会替换；只有显式规则演示才重置规则。CSV 比较变化后，旧判定提示重新执行。
+先选择旧文件，点 **1 · 添加文件** 定位到新文件选择框。加载两份文件后选主键、比较，再点 **3 · 核对与导出** 定位到结果。
 
-映射并排除忽略列后，若仍有单侧列参与比较，已配对记录均有变化，未变化数必须为零。记录字段计数时，该列计数必须等于变化记录数。
+[实操攻略与可下载的对账案例](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0)
 
-快照工作区无需加载 CSV 就可导入和比较，保留两侧草稿与输出，重算 CSV 不隐藏或清空它们。点击 **Run cross-run demo** 会生成两轮不同合成输入的真实快照并对比；也可 **Save current snapshot**，只更新后一侧。规则及两侧列头口径不同时，不给出可比的记录计数增减；未记录的指标保持未知，不补成零。
+![本版实测操作结果](docs/this-release.png)
 
-未配对列清单具有独立的结构范围，列头不同时仍可明确列出清单新增或消失，不据此推导数据回归。
+## 核对与导出
 
-- Executable acceptance rulebooks
-- Added-entry budgets
-- Removed-entry budgets
-- Changed-entry budgets
-- Minimum unchanged evidence
-- Per-field change budgets
-- Source blank-key budgets
-- Composite duplicate-group budgets
-- Modification width budgets
-- Downloadable acceptance decisions
-- Cross-run aggregate snapshots
-- Per-field snapshot deltas
-- Blank-key source line deltas
-- Unmapped column lifecycle
-- Composite-key quality deltas
-- Modification width deltas
-- Co-changing field pair deltas
-- Comparison semantic explanations
-- Absolute delta focus
-- Offline snapshot difference export
+重复主键先按参与比较的原值精确抵消。空主键或仍有歧义的记录会保留原始数据和物理行号。CSV 导出包含所有符合筛选的条目，完整 JSON 导出全部原始记录。
+
+页面默认使用简体中文。点右上角 **English ↗** 可打开独立的英文标签页。原标签页保留已选择的文件和草稿。规则簿、快照和 JSON 导出的机器字段、源文件名、列名和原始值不随界面语言改变。
+
+[比较规则与实例](docs/COMPARISON_REFERENCE.md) · [验证记录](VALIDATION.md) · [MIT 许可](LICENSE)

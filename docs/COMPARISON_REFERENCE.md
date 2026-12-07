@@ -1,117 +1,46 @@
-# RowDelta v1.11.0
+# RowDelta 比较规则与示例
 
-The always-visible **Selected key tuple quality** panel describes the entire current key selection separately for each source: empty key rows, distinct non-empty groups, duplicate groups and all rows in those groups. Any blank or whitespace-only component makes an empty key row. Non-empty tuples keep exact original text; value normalization and numeric tolerances do not change these counts. The panel updates when keys, source mapping, configuration or source direction change. Before and After tuple labels show actual source column names in key order. The expandable candidate profiles still describe individual columns.
+[返回使用说明](../README.md) · [English](COMPARISON_REFERENCE.en.md)
 
+## 从两份库存 CSV 开始
 
-A local CSV comparison tool that reconciles duplicate keys without guessing which record belongs to which.
+从本版发布页下载 `rowdelta.html`，双击本地文件。若已有源码，可打开 `index.html`。选择[旧库存](../examples/before.csv)和[新库存](../examples/after.csv)，同时勾选 `sku`、`warehouse` 作为主键，保持其他选项默认，再点击“比较文件”。
 
-[中文说明](../README.zh-CN.md) · [Download rowdelta.html](https://github.com/Veiluna/rowdelta/releases/download/v1.11.0/rowdelta.html) · [Release notes](https://github.com/Veiluna/rowdelta/releases/tag/v1.11.0) · [MIT license](../LICENSE)
+|库存标识|应看到的证据|
+|---|---|
+|A100 / North|相同记录先抵消，剩余配对的 `stock` 从 8 变为 10。|
+|B200 / North|未变化。|
+|C300 / North|已移除。|
+|E500 / North|新增。|
+|D400 / North|两侧各剩余两条记录，配对待核对。双方的第 6、7 行提供原始证据。|
+|空 sku|两侧各有一个空主键，位于第 8 行，保持未配对。|
 
-## One-minute start
+行号按物理行计算，包括表头。库存均为合成示例。也可以点击“试用示例”，直接查看另一组内置库存。
 
-**Try the sample**: click this button in the app to explore the built-in example without preparing any CSV files.
+## 主键、映射与数值容差
 
-1. Download **rowdelta.html** from the release above and double-click it to open it in your browser. From a source checkout, double-click **index.html**.
-2. Choose the before and after CSV files.
-3. Select the key columns and compare. Start with the fictional files below.
-4. Review field differences and any conflict or blank-key evidence.
+选择一个或多个真实输入列作为主键。组合键按各分量的原文精确分组，任何分量为空或仅含空白，均计为空键行。主键质量区分别显示两侧主键列名、空键行数、不同非空组数、重复组数及其中的行数。候选列质量按单列计算。
 
-No installation, account, or server is needed for the standalone tool. Download the file first; a GitHub source preview does not run the app.
+重复键先抵消参与比较的字段原值完全相同的记录。若两侧各剩一条，可比较相应字段。若多条剩余记录的配对有歧义，保留源行供核查。可忽略非主键列，也可显式设置忽略大小写或首尾空白。主键原文和重复键抵消规则不受文本规范化和数值容差影响。
 
-## Demo
+两侧分隔符可分别选择逗号、分号或制表符。自动模式根据表头和有效 CSV 结构判断；多种解析结果均有效时须手动选择。可试用[分号文件](../examples/semicolon.csv)和[制表符文件](../examples/tab.tsv)。粘贴输入与文件输入共用当前侧的分隔符。交换文件时会交换已应用的数据、文件名、分隔符和两侧未提交的粘贴草稿。
 
-Load [before.csv](../examples/before.csv) and [after.csv](../examples/after.csv), using `sku` and `warehouse` together as the key. Keep the comparison options at their defaults:
+可对改名列建立一对一映射，例如在[改名前](../examples/renamed-before.csv)和[改名后](../examples/renamed-after.csv)之间设置 `id→account`、`price→cost`。其余列按原名处理，发生映射冲突会阻止比较。交换两侧时反转适用映射；反向映射有冲突时保持当前数据与设置。
 
-| Key | Expected evidence |
-| --- | --- |
-| A100 / North | One identical pair cancels; remaining `stock`: 8 → 10 |
-| B200 / North | Unchanged |
-| C300 / North | Removed |
-| E500 / North | Added |
-| D400 / North | Two records remain on each side: conflict, with source rows |
-| Blank sku | Blank-key diagnostic |
+数值 [旧文件](../examples/tolerance-before.csv) 与 [新文件](../examples/tolerance-after.csv) 可用 `id` 为键，将 `amount` 的绝对容差设为 `0.1`。记录 `01` 未变化，`02` 仍有变化。容差按十进制精确比较；允许十进制和科学计数法，长度上限 1024 个字符，指数绝对值上限 1000。空白、非数值和主键仍按原规则处理。
 
-CSV lines 6 and 7 hold the D400 conflict evidence on each side; line 8 has the blank key. Line numbers include the header. All inventory records are fictional.
+## 筛选、导出与配置
 
-## Available in v1.11.0
+结果按类型、原始文本或已知变化字段筛选。未配对记录的字段变化未知。记录、诊断及待核对源行每页 100 条，可前后翻页或跳转。筛选及 CSV 导出覆盖全部匹配页。字段频次按完整比较统计，包含已知的新增、移除、修改次数。
 
-- **Compare two CSVs by one key** — Load a before file and an after file, choose one key column, and inspect added, removed, and changed records with field-by-field differences.
-- **Cancel exact copies** — For duplicate keys, cancel copies whose participating comparison fields have identical original values first. Pair a single remaining record on each side; when both sides still have records and a pairing cannot be determined, show conflict evidence and source rows. Diagnose blank keys.
-- **Composite keys** — Select multiple columns to identify a record, such as sku plus warehouse. Duplicate-key reconciliation also applies to these combined keys.
-- **Ignore columns** — Exclude selected columns from the comparison when their values are not relevant to your check.
-- **Normalize compared values** — Optionally ignore letter case and leading or trailing whitespace when comparing values. Leave these options off when exact text matters.
-- **Schema changes and column order** — Inspect added and removed fields, and detect changes to shared column order.
-- **Search and type filters** — Search comparison results and filter by result type to focus the review.
-- **Independent delimiters** — Choose comma, semicolon, or Tab separately for each input file.
-- **Filtered CSV export** — Export the currently filtered results as CSV, with formula protection for spreadsheet use. Exported text may carry a protective prefix, so treat the export as a review artifact.
-- **Full JSON report** — Export the full, unfiltered comparison report as JSON, even when the on-screen results are filtered. Filtered CSV export remains available for the current view.
+导出的 CSV 保留所有匹配条目的变化，待核对条目的各侧保留所有源字段，包括被忽略的列。公式形似值会加单引号保护。完整 JSON 保留所有记录、原始值、规则、列结构和源行；筛选范围只记录是否搜索，不存储原始搜索词。导出文件可能包含输入数据。
 
-## Privacy
+配置 JSON 包含有序表头、已解析分隔符、主键、忽略列、文本规范化、容差及显式映射。载入两份 CSV 后可导入既有配置，程序校验表头及顺序并整体应用。复合主键保留配置顺序。输入格式或表头不兼容时不替换当前设置。
 
-The standalone app reads the files you choose in your browser, with no file-upload step. You can use the downloaded HTML locally without a hosted service. Share exported reports only when you intend to share their contents; they can include data from your inputs.
+载入上述两份改名文件并导入[示例配置](../examples/mapped-config.json)，将恢复列映射与 `price` 的 `0.1` 容差。比较结果包含一条未变化记录。
 
-## Scope and limits
+## 规则簿、快照和离线使用
 
-Use RowDelta to inspect CSV snapshots such as inventory exports. Duplicate keys can remain unresolved. A conflict is evidence to review, not a guessed update or an automatic merge. It is not a spreadsheet editor, database synchronizer, or automatic data repair tool. Inputs are UTF-8 CSV text, not Excel workbooks. Comparison options affect what counts as a difference; verify them before relying on a result. Large files depend on the memory available in your browser; no capacity or speed benchmark is claimed here.
+导入[验收规则簿示例](../examples/acceptance-rules.json)，在当前比较上执行规则。快照记录汇总计数，可分别导入两轮比较的 JSON。源表头或规则不兼容时，可比性和未知项会单独呈现。规则、快照与下载 JSON 的字段名称保持原协议约定。
 
-## Download and source
-
-- [Standalone HTML for v1.10.0](https://github.com/Veiluna/rowdelta/releases/download/v1.11.0/rowdelta.html)
-- [Release page and attachments](https://github.com/Veiluna/rowdelta/releases/tag/v1.11.0)
-- [Source at v1.10.0](https://github.com/Veiluna/rowdelta/tree/v1.11.0)
-
-The release attachment is named `rowdelta.html`; the source entry point is `index.html`. This README documents local use and does not require a hosted demo.
-
-Licensed under [MIT](../LICENSE). Copyright © 2026 Veiluna.
-
-## Review fixes
-
-File errors remain associated with their own source. Changing keys preserves applicable ignore and normalization rules; a newly selected key cannot stay ignored. Results, unresolved source records and diagnostics use pages of 100 items, with Previous, Next and page-number navigation. Filtering and CSV export cover every matching entry, not only the current page. Original values in participating comparison fields determine duplicate cancellation; ignored columns are excluded from that match.
-
-Unresolved CSV entries include every original source field, including ignored columns, as unpaired evidence. / 未决 CSV 条目包含所有原始源字段（包括忽略列），仅作为未配对证据。
-
-Full JSON does not store the raw search phrase; its scope records only whether search was active. / 全量 JSON 不存储原始搜索词，仅记录是否启用搜索。
-
-## v1.1.0
-
-Paste a before and after CSV directly into the page; apply each side independently using its separator. Pasted input follows the same validation, source evidence and local-only handling as a file.
-
-## v1.2.0
-
-Swap the before and after sources, including applied data, source names, separator choices and each side’s unsubmitted paste draft. Applicable keys and comparison rules remain selected; compare again to inspect the reversed changes.
-
-## v1.3.0
-
-Each source independently detects comma, tab or semicolon from its header and valid CSV structure. The detected separator is shown. If multiple separators produce valid multi-column tables, choose the intended separator explicitly; single-column data uses comma. Try examples/semicolon.csv and examples/tab.tsv.
-
-## v1.4.0
-
-Filter reconciliation entries by a field with a known difference, combined with text and type filters. Unresolved groups have no assumed field differences and are excluded when a field is selected. CSV exports all differences of the matching entries across every page.
-
-## v1.5.0
-
-A field-frequency summary shows known changes, additions and removals for every participating column in the full comparison, ranked by total frequency. It remains independent of view filters and excludes unresolved pairings.
-
-## v1.6.0
-
-Candidate key profiles show empty-key rows, duplicate non-empty value groups, rows in those groups, and uniqueness separately for before and after. Counts describe each column individually; selecting a composite key can change uniqueness.
-
-## v1.7.0
-
-Set an absolute numeric tolerance per participating non-key column. Decimal comparisons are exact at the boundary and retain original text. Blanks, non-numeric values, keys and ambiguous duplicate matching are unaffected. Numeric syntax is decimal/scientific notation, at most 1024 characters and exponent magnitude 1000; whitespace follows the opt-in trim rule.
-
-## v1.8.0
-
-Explicitly map differently named columns one-to-one, including keys. Unmapped names stay distinct and collisions block comparison. Original source headers and values remain in JSON; CSV identifies before/after source columns. The renamed-before.csv / renamed-after.csv examples use id→account and price→cost. Swapping reverses mappings and their applicable rules. A collision in the reverse direction leaves both sources, rules, drafts and the current result in place.
-
-## v1.9.0
-
-Export a reproducible comparison-config JSON containing source header names, resolved delimiters, keys, ignored columns, normalization, numeric tolerances and explicit column mappings. It contains no records, source filenames, result filters or raw search phrases. Only valid comparison rules can be exported.
-
-## v1.10.0
-
-Import a comparison-config after loading both sources. It validates the exact ordered source headers, format, delimiters and every editable rule, then reparses locally and applies the settings together. Unsupported fields or any mismatch keep the current settings and result view unchanged. Imported composite keys appear in configuration order. Record identities and subsequent exports use that order. Review the restored rules before comparing again.
-
-Numeric example: load [tolerance-before.csv](../examples/tolerance-before.csv) and [tolerance-after.csv](../examples/tolerance-after.csv), choose `id`, and set the `amount` absolute tolerance to `0.1`. Record `01` is unchanged under that rule; `02` remains changed.
-
-Configuration example: load `renamed-before.csv` and `renamed-after.csv`, then import [mapped-config.json](../examples/mapped-config.json). It restores the renamed key/value pairs and `price` tolerance `0.1`; comparison yields one unchanged entry.
+本地 HTML 无需账户或服务。浏览器只读取所选文件。大文件的可用容量取决于当前浏览器内存。可在页面顶部打开独立英文标签页，原标签页的文件和草稿仍可继续使用。[MIT 许可](../LICENSE)。

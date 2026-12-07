@@ -1,0 +1,27 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { openApp } = require('./dom-harness.cjs');
+const root = path.resolve(__dirname,'..');
+
+test('UX 3.10 workflow follows actual source and comparison state', async () => {
+  const a = openApp(root); assert.match(a.get('ux-progress').textContent, /baseline and a revision/);
+  await a.input('before','id,v\n1,a'); assert.match(a.get('ux-progress').textContent,/revision/);
+  await a.input('after','id,v\n1,b'); assert.equal(a.get('ux-step-rules').disabled,false);
+  await a.get('compare').click(); assert.equal(a.get('ux-step-results').disabled,false);
+});
+
+test('workflow source step follows the missing side and a cancelled demo preserves data', async () => {
+  const app = openApp(root);
+  await app.input('before', 'id,v\n1,external');
+  let focused = false;
+  app.get('after-file').focus = () => { focused = true; };
+  await app.get('ux-step-sources').click();
+  assert.equal(focused, true);
+  app.context.confirm = () => false;
+  await app.get('example').click();
+  assert.equal(app.get('before-name').textContent, 'before.csv');
+  await app.get('acceptance-demo').click();
+  assert.equal(app.get('before-name').textContent, 'before.csv');
+});

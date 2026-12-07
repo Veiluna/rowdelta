@@ -1,28 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>RowDelta — Compare CSV files</title>
+<title>RowDelta — 比较 CSV 文件</title>
 <style><!-- STYLE --></style>
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v<!-- VERSION --></span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
-<section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
-<section class="input-grid" aria-label="Source files">
-<label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v<!-- VERSION --></span></a><span class="privacy"><span class="dot"></span>本地离线使用</span><a id="interface-language" href="?lang=en" target="_blank" rel="noopener" lang="en" title="在新标签页使用英文界面">English ↗</a></header>
+<section class="intro"><div><h1>比较 CSV 文件</h1><p class="lede">选择旧文件与新文件，再指定主键列。<br>文件只在本标签页中处理，无需登录或上传。</p></div><button id="example" class="secondary">试用示例 <span aria-hidden="true">↗</span></button></section>
+<section id="source-inputs" class="input-grid" aria-label="源文件">
+<label class="file-card"><span class="file-top"><span class="tag">旧文件</span></span><strong id="before-name">选择旧文件</strong><span class="file-hint" id="before-hint">选择 UTF-8 编码的 CSV 文件</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">选择文件 <span aria-hidden="true">↑</span></span></label>
 <div class="flow" aria-hidden="true">→</div>
-<label class="file-card after"><span class="file-top"><span class="tag">AFTER</span></span><strong id="after-name">Choose your revision</strong><span class="file-hint" id="after-hint">Select a UTF-8 CSV file</span><input id="after-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
+<label class="file-card after"><span class="file-top"><span class="tag">新文件</span></span><strong id="after-name">选择新文件</strong><span class="file-hint" id="after-hint">选择 UTF-8 编码的 CSV 文件</span><input id="after-file" type="file" accept=".csv,text/csv"><span class="browse">选择文件 <span aria-hidden="true">↑</span></span></label>
 </section>
-<section class="rules-panel"><div class="rule-title"><div><h2>Match by identity</h2><p id="key-help">Select one or more shared key columns.</p></div></div><div class="key-list" id="keys"></div><div id="more-rules"></div><button id="compare" class="primary" disabled>Compare files <span aria-hidden="true">→</span></button></section>
-<p class="config-actions"><button id="swap" class="secondary" disabled>Swap before and after ⇄</button> <button id="export-config" class="secondary" disabled>Export comparison config JSON ↓</button> <label class="secondary config-file">Import comparison config JSON ↑<input id="import-config" type="file" accept=".json,application/json" disabled></label></p>
+<section id="identity-rules" class="rules-panel"><div class="rule-title"><div><h2>按主键匹配</h2><p id="key-help">选择一个或多个共有列作为主键。</p></div></div><div class="key-list" id="keys"></div><div id="more-rules"></div><button id="compare" class="primary" disabled>比较文件 <span aria-hidden="true">→</span></button></section>
+<p class="config-actions"><button id="swap" class="secondary" disabled>交换新旧文件 ⇄</button> <button id="export-config" class="secondary" disabled>导出比较配置 JSON ↓</button> <label class="secondary config-file">导入比较配置 JSON ↑<input id="import-config" type="file" accept=".json,application/json" disabled></label></p>
 <p id="config-status" class="muted" role="status"></p>
 <p id="error" class="error" role="alert" hidden></p>
-<section id="results" hidden aria-label="Comparison results"><div class="result-heading"><div><h2>Comparison results</h2></div><div id="exports"></div></div><div id="counts" class="counts"></div><div id="schema" class="schema" hidden></div><div id="diagnostics"></div><div id="filters" class="filters"></div><p id="visible-count" class="muted" aria-live="polite"></p><div id="records"></div></section>
-<section id="empty" class="empty"><h2>Choose two files to begin</h2><p>Use Browse file above, or try the sample to explore a completed comparison.</p><div class="assurances"><span>✓ Values stay as text</span><span>✓ Source lines included</span><span>✓ Works without internet</span></div></section>
-<p class="muted">CSV exports all filter-matching entries across every page. Unresolved entries include all original source fields, including ignored columns, without pairing rows. CSV exports only filter-matching entries and prefixes formula-like cells with an apostrophe for spreadsheet safety. JSON exports the full reconciliation, including unchanged and unresolved entries, original values, rules, structure, and source lines. JSON always includes all records regardless of the active filters.</p>
-<footer><span>RowDelta · Offline CSV comparison</span><span>Local files · UTF-8 · No telemetry</span></footer>
+<section id="results" tabindex="-1" hidden aria-label="比较结果"><div class="result-heading"><div><h2>比较结果</h2></div><div id="exports"></div></div><div id="counts" class="counts"></div><div id="schema" class="schema" hidden></div><div id="diagnostics"></div><div id="filters" class="filters"></div><p id="visible-count" class="muted" aria-live="polite"></p><div id="records"></div></section>
+<section id="empty" class="empty"><h2>选择两份文件开始比较</h2><p>使用上方文件选择框，或点击“试用示例”查看一次完整的比较。</p><div class="assurances"><span>✓ 保留原始文本</span><span>✓ 可核对源行号</span><span>✓ 可离线工作</span></div></section>
+<p class="muted">CSV 导出包括所有页面中符合筛选的条目。待核对条目保留全部原始字段（含已忽略列）并维持未配对状态。为避免表格软件执行公式，疑似公式的单元格会在开头加单引号。完整 JSON 包含全部原始记录、规则、结构和源行号，也包含未变化及待核对记录。</p>
+<footer><span>RowDelta · 离线 CSV 比较</span><span>本地文件 · UTF-8 · 无遥测</span></footer>
 </main><script><!-- CORE --></script><script><!-- APP --></script>
 </body></html>

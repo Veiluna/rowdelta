@@ -1,21 +1,58 @@
 {
-  "version": "3.9.0",
-  "chromium": "159.0.8154.6",
-  "actual_browser": true,
-  "empty_directory": true,
-  "artifact": "rowdelta.html",
-  "outputs": {
-    "acceptance_checks": 9,
-    "snapshot_metrics": [
-      "blank-lines",
-      "cochange",
-      "fields",
-      "key-quality",
-      "statuses",
-      "widths"
-    ],
-    "actual_v3_0_import_in_ui": true
-  },
-  "errors": [],
-  "external_requests": []
+  "version": "3.10.0",
+  "artifactSha256": "98afcc37b76b0273ff5cd87fe831f8f9ce26927386c4f50ef737276d9a7a74f9",
+  "engine": "Chromium headless shell（桌面浏览器）",
+  "browser": "159.0.8154.6",
+  "defaultLanguage": "zh-CN",
+  "optionalLanguage": "en",
+  "status": "pass",
+  "workflowViewports": [
+    360,
+    1280
+  ],
+  "checks": [
+    "三步完成 CSV 比较"
+  ],
+  "englishWorkflowChecks": 1,
+  "regressions": [
+    "中文复核、规则与快照报告；机器 JSON 和同名用户字段保持原文",
+    "R8 验收范围、规则对象与上下限、缺失的观测值",
+    "R9 指标身份、源列原文、口径和未记录原因、独立列清单及双语机器下载"
+  ],
+  "userGuideInputs": [
+    "examples/inventory-before.csv",
+    "examples/inventory-after.csv"
+  ],
+  "checkedGuideControl": "#counts",
+  "layouts": [
+    {
+      "width": 360,
+      "emptyCompareTop": 569.61,
+      "firstSourceTop": 278.61,
+      "navTop": 186.77,
+      "navHeight": 75.84375,
+      "loadedCompareTop": 645.61,
+      "horizontalOverflow": false
+    },
+    {
+      "width": 768,
+      "emptyCompareTop": 472.06,
+      "firstSourceTop": 311.06,
+      "navTop": 203.06,
+      "navHeight": 50,
+      "loadedCompareTop": 720.06,
+      "horizontalOverflow": false
+    },
+    {
+      "width": 1280,
+      "emptyCompareTop": 493.22,
+      "firstSourceTop": 332.22,
+      "navTop": 224.22,
+      "navHeight": 50,
+      "loadedCompareTop": 741.22,
+      "horizontalOverflow": false
+    }
+  ],
+  "externalRequests": [],
+  "pageErrors": []
 }
