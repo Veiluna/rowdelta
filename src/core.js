@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '3.3.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '3.4.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -552,12 +552,12 @@
       const minimum = rule.kind === 'min-unchanged';
       return { rule, observed: observed ?? null, status: observed === undefined ? 'unknown' : (minimum ? observed >= rule.limit : observed <= rule.limit) ? 'pass' : 'fail' };
     });
-    return { schema: 'rowdelta.acceptance/1', toolVersion: '3.3.0', scope: 'Current comparison; counts do not certify production correctness.', status: checks.some(item => item.status === 'fail') ? 'fail' : checks.some(item => item.status === 'unknown') ? 'unknown' : 'pass', checks };
+    return { schema: 'rowdelta.acceptance/1', toolVersion: '3.4.0', scope: 'Current comparison; counts do not certify production correctness.', status: checks.some(item => item.status === 'fail') ? 'fail' : checks.some(item => item.status === 'unknown') ? 'unknown' : 'pass', checks };
   }
   function acceptanceDemo() {
     return { schema: 'rowdelta.rules/1', rules: [{"id": "budget-max-unresolved", "kind": "max-unresolved", "limit": 0}, {"id": "budget-max-added", "kind": "max-added", "limit": 0}, {"id": "budget-max-removed", "kind": "max-removed", "limit": 0}, {"id": "budget-max-changed", "kind": "max-changed", "limit": 0}, {"id": "budget-min-unchanged", "kind": "min-unchanged", "limit": 100}, {"id": "budget-max-field-changes", "kind": "max-field-changes", "limit": 0, "column": "stock"}, {"id": "budget-max-blank-keys", "kind": "max-blank-keys", "limit": 0, "side": "before"}, {"id": "budget-max-duplicate-groups", "kind": "max-duplicate-groups", "limit": 0, "side": "before"}, {"id": "budget-max-wide-changes", "kind": "max-wide-changes", "limit": 0, "width": 1}] };
   }
-  const snapshotMetrics = ["statuses", "fields", "blank-lines", "unmapped"];
+  const snapshotMetrics = ["statuses", "fields", "blank-lines", "unmapped", "key-quality"];
   function plain(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
   function safeCounter(value) { return Number.isSafeInteger(value) && value >= 0; }
   function canonical(value) {
@@ -571,7 +571,8 @@
     metrics.fields = summarizeFields(result).map(row => ({ identity: [row.column], count: row.changed }));
     metrics['blank-lines'] = result.diagnostics.filter(row => row.kind === 'empty-key').flatMap(row => row.rows.map(source => ({ identity: [row.side, String(source.line)], count: 1 })));
     metrics.unmapped = [...result.schema.removed.map(name => ({ identity: ['before', name], count: 1 })), ...result.schema.added.map(name => ({ identity: ['after', name], count: 1 }))];
-    return { schema: 'rowdelta.snapshot/1', toolVersion: '3.3.0', semantics: JSON.parse(JSON.stringify({ rules: result.rules, headers: { before: before.headers, after: after.headers } })), metrics };
+    const quality = selectedKeyProfile(before, after, result.rules.keys, result.rules.columnMapping); metrics['key-quality'] = ['before', 'after'].flatMap(side => ['duplicateGroups', 'duplicateRows', 'emptyRows', 'distinctNonEmpty'].map(name => ({ identity: [side, name], count: quality[side][name] })));
+    return { schema: 'rowdelta.snapshot/1', toolVersion: '3.4.0', semantics: JSON.parse(JSON.stringify({ rules: result.rules, headers: { before: before.headers, after: after.headers } })), metrics };
   }
   function loadSnapshot(value) {
     const item = typeof value === 'string' ? JSON.parse(value) : value;
@@ -594,6 +595,7 @@
         if (name === 'fields' && (row.identity.length !== 1 || !columns.includes(row.identity[0]))) throw new Error('Invalid field identity.');
         if (name === 'blank-lines' && (row.identity.length !== 2 || !['before', 'after'].includes(row.identity[0]) || !/^[1-9][0-9]*$/.test(row.identity[1]) || !Number.isSafeInteger(Number(row.identity[1])) || row.count !== 1)) throw new Error('Invalid source line.');
         if (name === 'unmapped' && (row.identity.length !== 2 || !['before', 'after'].includes(row.identity[0]) || !parsed.schema[row.identity[0] === 'before' ? 'removed' : 'added'].includes(row.identity[1]) || row.count !== 1)) throw new Error('Invalid unmatched column.');
+        if (name === 'key-quality' && (row.identity.length !== 2 || !['before', 'after'].includes(row.identity[0]) || !['duplicateGroups', 'duplicateRows', 'emptyRows', 'distinctNonEmpty'].includes(row.identity[1]))) throw new Error('Invalid key quality identity.');
       }
       if (name === 'statuses' && (rows.length !== 5 || rows.some(row => row.identity.length !== 1 || !['added', 'removed', 'changed', 'unchanged', 'unresolved'].includes(row.identity[0])))) throw new Error('Invalid status counters.');
     }
@@ -606,12 +608,13 @@
     const fields = item.metrics.fields; if (fields) { if (fields.length !== columns.length || fields.some(row => row.count > status.changed || normalized.keys.includes(row.identity[0]) && row.count !== 0)) throw new Error('Field counts contradict changed entries.'); const total = fields.reduce((sum, row) => sum + BigInt(row.count), 0n); if (total < BigInt(status.changed) || total > BigInt(status.changed) * BigInt(maximumWidth)) throw new Error('Impossible field change total.'); }
     const blanks = item.metrics['blank-lines']; if (blanks && blanks.length > status.unresolved) throw new Error('Blank source rows exceed unresolved entries.');
     if (item.metrics.unmapped) { const expected = [...parsed.schema.removed.map(name => ['before', name]), ...parsed.schema.added.map(name => ['after', name])]; if (canonical(item.metrics.unmapped.map(row => row.identity).sort((a, b) => canonical(a).localeCompare(canonical(b)))) !== canonical(expected.sort((a, b) => canonical(a).localeCompare(canonical(b))))) throw new Error('Unmatched inventory is incomplete.'); }
+    const quality = item.metrics['key-quality']; if (quality) { if (quality.length !== 8) throw new Error('Incomplete source key quality.'); let empty = 0, duplicateGroups = 0; for (const side of ['before', 'after']) { const q = Object.fromEntries(quality.filter(row => row.identity[0] === side).map(row => [row.identity[1], row.count])); if (Object.keys(q).length !== 4 || q.duplicateGroups > q.distinctNonEmpty || BigInt(q.duplicateRows) < 2n * BigInt(q.duplicateGroups) || !q.duplicateGroups && q.duplicateRows) throw new Error('Impossible duplicate key counters.'); if (blanks && blanks.filter(row => row.identity[0] === side).length !== q.emptyRows) throw new Error('Blank line and key quality disagree.'); empty += q.emptyRows; duplicateGroups += q.duplicateGroups; } if (!safeCounter(empty) || empty > status.unresolved || status.unresolved - empty > duplicateGroups) throw new Error('Key quality contradicts unresolved entries.'); }
     return JSON.parse(JSON.stringify(item));
   }
   function compareSnapshots(beforeValue, afterValue, options = {}) {
     const before = loadSnapshot(beforeValue), after = loadSnapshot(afterValue);
     const compatible = canonical(before.semantics) === canonical(after.semantics);
-    const report = { schema: 'rowdelta.snapshot-diff/1', toolVersion: '3.3.0', compatible, scope: 'Aggregate count changes between supplied snapshots; unrecorded metrics stay unknown.', items: [] };
+    const report = { schema: 'rowdelta.snapshot-diff/1', toolVersion: '3.4.0', compatible, scope: 'Aggregate count changes between supplied snapshots; unrecorded metrics stay unknown.', items: [] };
 
     for (const metric of snapshotMetrics) {
       const left = before.metrics[metric], right = after.metrics[metric];
