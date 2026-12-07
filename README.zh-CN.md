@@ -1,12 +1,12 @@
-# RowDelta 3.26.0
+# RowDelta 3.27.0
 
-[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.26.0/rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
+[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.27.0/rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
 
-## 跨筛选保留交接条目
+## 导出所选条目的行号清单
 
 双击下载的 `rowdelta.html`。分别选择[旧文件 CSV](examples/orders-before.csv)和[新文件 CSV](examples/orders-after.csv)，选 `order_id` 为主键，点击“比较文件”。使用自己的导出数据时，按相同步骤选择旧、新两份 UTF-8 CSV。
 
-勾选一条记录的 **加入交接清单**，再切换到 未变化。交接清单仍有 1 条；更换输入后旧选择会清空。
+勾选一条记录，展开 **导出已选清单**，点击 **下载所选工作清单**。下载的文本含 1 条记录、其状态及两侧源行号。
 
 [实操攻略与可下载的对账案例](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0)
 

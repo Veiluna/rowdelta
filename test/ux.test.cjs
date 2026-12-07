@@ -98,6 +98,11 @@ test('UX 3.26 selection persists across filters and clears on source changes', a
  const a=openApp(root); await a.get('ux-orders').click(); const box=a.controls('ux-selected')[0]; box.checked=true; await box.fire('change'); a.get('type-filter').value='unchanged'; await a.get('type-filter').fire('change'); assert.match(a.get('ux-selection-count').textContent,/1 entries selected/); await a.input('before','id,v\n1,x'); assert.match(a.get('ux-selection-count').textContent,/0 entries selected/);
 });
 
+
+test('UX 3.27 worklist is enabled only for a real selection', async () => {
+ const a=openApp(root); await a.get('ux-orders').click(); assert.equal(a.get('ux-worklist-download').disabled,true); const box=a.controls('ux-selected')[0]; box.checked=true; await box.fire('change'); assert.equal(a.get('ux-worklist-download').disabled,false);
+});
+
 test('workflow source step follows the missing side and a cancelled demo preserves data', async () => {
   const app = openApp(root);
   await app.input('before', 'id,v\n1,external');

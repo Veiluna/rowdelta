@@ -1,12 +1,12 @@
-# RowDelta 3.26.0
+# RowDelta 3.27.0
 
-[Download this offline HTML](https://github.com/Veiluna/rowdelta/releases/download/v3.26.0/rowdelta.html) · [Try latest online](https://veiluna.github.io/rowdelta/) · [中文说明](README.md)
+[Download this offline HTML](https://github.com/Veiluna/rowdelta/releases/download/v3.27.0/rowdelta.html) · [Try latest online](https://veiluna.github.io/rowdelta/) · [中文说明](README.md)
 
-## Keep a selection across filters
+## Export a selected worklist
 
 Open the downloaded `rowdelta.html` locally, then click **English ↗** to follow these English control labels in a new tab. Choose [Before CSV](examples/orders-before.csv) and [After CSV](examples/orders-after.csv) in the Before and After pickers, select **order_id** and click **Compare files**. For your own data, use any two UTF-8 CSV exports with a shared identity column.
 
-Tick **Select for worklist** on one entry, then filter to unchanged. The selection count remains one. Replacing an input clears the selection.
+Select one entry. Open **Export the selected worklist → Download selected worklist**. The text contains one entry, its status and source lines.
 
 [Hands-on reconciliation guide and downloadable inputs](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0)
 

@@ -933,6 +933,11 @@
     for (const box of document.querySelectorAll('input[name="ux-selected"]')) box.checked = uxSelection.has(Number(box.value));
 
 }
+{
+
+    $('ux-worklist-download').disabled = !state.result || !uxSelection.size;
+
+}
   }
   function setupUx() {
 {
@@ -1067,6 +1072,13 @@
 {
 
     const selection = make('p'); selection.id = 'ux-selection-count'; selection.setAttribute('role', 'status'); $('filters').before(selection);
+
+}
+{
+
+    const worklist = uxPanel('ux-worklist', L('Export the selected worklist', "导出已选清单"));
+    worklist.append(make('p', L('The text worklist contains stable comparison entry numbers, status and physical source lines. Original keys and cell values are omitted.', "文本清单包含本次比较内的条目编号、状态与物理行号，省略原始键值及单元格值。")));
+    worklist.append(uxButton('ux-worklist-download', L('Download selected worklist', "下载所选工作清单"), () => { if (!state.result || !uxSelection.size) return; download(uxWorklist(), 'rowdelta-worklist.txt', 'text/plain;charset=utf-8'); }));
 
 }
     const preflight = make('details', undefined, 'ux-panel'); preflight.id = 'ux-preflight';

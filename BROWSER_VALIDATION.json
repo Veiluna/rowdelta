@@ -1,6 +1,6 @@
 {
-  "version": "3.26.0",
-  "artifactSha256": "5828a0083348ee6db581177fdaf033271dd07944c6327f3019ef40b3979831ba",
+  "version": "3.27.0",
+  "artifactSha256": "b3eae57d41595e8b2eaca5ea2d73875893df203a4f37bf194a1b52337d81c0cc",
   "engine": "Chromium headless shell（桌面浏览器）",
   "browser": "159.0.8154.6",
   "defaultLanguage": "zh-CN",
@@ -27,9 +27,10 @@
     "在匹配结果中逐条导航",
     "从字段变化次数打开证据",
     "调查空主键与重复主键",
-    "跨筛选保留交接条目"
+    "跨筛选保留交接条目",
+    "导出所选条目的行号清单"
   ],
-  "englishWorkflowChecks": 17,
+  "englishWorkflowChecks": 18,
   "regressions": [
     "中文复核、规则与快照报告；机器 JSON 和同名用户字段保持原文",
     "R1 单侧错误保留文件与结果，取消草稿；成对草稿准确标明出错侧",
@@ -44,7 +45,7 @@
     "examples/orders-before.csv",
     "examples/orders-after.csv"
   ],
-  "checkedGuideControl": "#ux-selection-count",
+  "checkedGuideControl": "#ux-worklist",
   "layouts": [
     {
       "width": 360,
