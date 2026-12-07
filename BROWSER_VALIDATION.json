@@ -1,6 +1,6 @@
 {
-  "version": "3.15.0",
-  "artifactSha256": "dcdeef6d02c145509ab19200c10a97f1cde226bf8aa4cfedae2e5f37d00726e6",
+  "version": "3.16.0",
+  "artifactSha256": "9916e3b4b0ea16558821b5c33fe45ec180999b0c49e91a962f813ba2ce5500bc",
   "engine": "Chromium headless shell（桌面浏览器）",
   "browser": "159.0.8154.6",
   "defaultLanguage": "zh-CN",
@@ -16,13 +16,15 @@
     "比较两份订单导出",
     "预览表头与原始记录",
     "收起高级规则并保留草稿",
-    "核对主键候选列"
+    "核对主键候选列",
+    "从列清单定位映射设置"
   ],
-  "englishWorkflowChecks": 6,
+  "englishWorkflowChecks": 7,
   "regressions": [
     "中文复核、规则与快照报告；机器 JSON 和同名用户字段保持原文",
     "R1 单侧错误保留文件与结果，取消草稿；成对草稿准确标明出错侧",
     "R2 映射改变后旧证据失效，新检查显示实际源列与真实计数",
+    "R3 新文件独有列定位至可选其真实列名的下拉框，未擅自建立映射",
     "R8 验收范围、规则对象与上下限、缺失的观测值",
     "R9 指标身份、源列原文、口径和未记录原因、独立列清单及双语机器下载"
   ],
@@ -30,7 +32,7 @@
     "examples/orders-before.csv",
     "examples/orders-after.csv"
   ],
-  "checkedGuideControl": "#ux-candidates",
+  "checkedGuideControl": "#column-mapping",
   "layouts": [
     {
       "width": 360,

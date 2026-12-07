@@ -831,6 +831,23 @@
     $('ux-candidate-apply').disabled = !candidateColumns.length; $('ux-candidate-undo').disabled = !uxPreviousKeys;
 
 }
+{
+
+    const inventory = $('ux-schema-columns'); inventory.replaceChildren();
+    if (!state.before || !state.after) inventory.append(make('p', L('Load both sources to inspect shared and side-only columns.', "请载入两份文件，再检查共有列和单侧列。")));
+    else {
+      let mapped; try { mapped = effectiveAfter().headers; } catch { inventory.append(make('p', L('Resolve the mapping collision before comparing.', "请先修正列映射冲突，再进行比较。"))); }
+      if (mapped) for (const [title, columns] of [[L('Shared', "共有列"), state.before.headers.filter(x => mapped.includes(x))], [L('Before only', "仅旧文件存在"), state.before.headers.filter(x => !mapped.includes(x))], [L('After only', "仅新文件存在"), mapped.filter(x => !state.before.headers.includes(x))]]) {
+        const group = make('div'); group.append(make('strong', title + ': ' + columns.length + ' '));
+        for (const column of columns) group.append(uxButton('', column, () => { $('ux-rules-advanced').open = true; $('column-mapping').open = true; const controls = [...$('column-mapping').children].flatMap(x => [...x.children]).filter(x => x.mappingColumn !== undefined);
+          const control = controls.find(x => x.mappingColumn === column) ||
+            controls.find(x => [...x.children].some(option => option.value === column) && !state.after.headers.includes(x.mappingColumn)) ||
+            controls.find(x => [...x.children].some(option => option.value === column));
+          if (control) { control.focus?.(); control.scrollIntoView?.({ block: 'center' }); } })); inventory.append(group);
+      }
+    }
+
+}
   }
   function setupUx() {
 {
@@ -899,6 +916,11 @@
     const inspect = () => { if (!state.before || !state.after || !select.value) return; try { const profile = C.selectedKeyProfile(state.before, state.after, [select.value], columnMapping); quality.textContent = ['before', 'after'].map(side => enumText(side) + ' ' + JSON.stringify(profile.columns[side]) + ': ' + profile[side].emptyRows + L(' blank rows; ', " 个空键行，") + profile[side].duplicateGroups + L(' duplicate groups', " 个重复组")).join(' · ') + L('. Inspection does not change selected keys.', "。检查不会更改已选主键。"); } catch { quality.textContent = L('Candidate unavailable under current mappings.', "当前映射下无法使用该候选列。"); } };
     select.addEventListener('change', inspect);
     candidate.append(uxButton('ux-candidate-inspect', L('Inspect candidate', "检查候选列"), inspect), uxButton('ux-candidate-apply', L('Use this single key', "使用该列作为唯一主键"), () => { if (!select.value) return; uxPreviousKeys = options().keys; invalidate(); updateKeys([select.value], false); }), uxButton('ux-candidate-undo', L('Restore previous key selection', "恢复先前主键"), () => { if (!uxPreviousKeys) return; const previous = uxPreviousKeys; uxPreviousKeys = null; invalidate(); updateKeys(previous, false); }));
+
+}
+{
+
+    const preflight = uxPanel('ux-schema', L('Check columns before comparison', "比较前检查列结构")); $('identity-rules').before(preflight); preflight.append(make('div')); preflight.children[1].id = 'ux-schema-columns';
 
 }
     const preflight = make('details', undefined, 'ux-panel'); preflight.id = 'ux-preflight';

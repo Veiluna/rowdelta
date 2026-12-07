@@ -28,3 +28,13 @@ test('candidate evidence uses the current physical column names', async () => {
   mapping().value = 'alias2'; await mapping().fire('change');
   assert.doesNotMatch(a.get('ux-candidate-quality').textContent, /alias1/);
 });
+
+test('after-only column shortcut focuses a compatible mapping control', async () => {
+  const a = openApp(root);
+  await a.input('before','id,original\n1,x'); await a.input('after','id,replacement\n1,y');
+  let focused = null;
+  for (const select of a.all().filter(x => x.mappingColumn)) select.focus = () => { focused=select; };
+  const button = a.all().find(x => x.tagName === 'BUTTON' && x.textContent === 'replacement');
+  await button.click(); assert.ok(focused?.children.some(x => x.value === 'replacement'));
+  assert.equal(focused.value, '');
+});

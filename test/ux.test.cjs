@@ -43,6 +43,11 @@ test('UX 3.15 candidate inspection is non-mutating and selection can be restored
  const a=openApp(root); await a.get('example').click(); a.get('ux-candidate').value='item'; await a.get('ux-candidate-inspect').click(); assert.equal(a.controls('key').find(x=>x.checked).value,'id'); await a.get('ux-candidate-apply').click(); assert.equal(a.controls('key').find(x=>x.checked).value,'item'); await a.get('ux-candidate-undo').click(); assert.equal(a.controls('key').find(x=>x.checked).value,'id');
 });
 
+
+test('UX 3.16 preflight preserves side-only schema evidence', async () => {
+ const a=openApp(root); await a.input('before','id,old\n1,x'); await a.input('after','id,new\n1,y'); assert.match(a.get('ux-schema-columns').textContent,/Shared: 1/); assert.match(a.get('ux-schema-columns').textContent,/Before only: 1/); assert.match(a.get('ux-schema-columns').textContent,/After only: 1/);
+});
+
 test('workflow source step follows the missing side and a cancelled demo preserves data', async () => {
   const app = openApp(root);
   await app.input('before', 'id,v\n1,external');
