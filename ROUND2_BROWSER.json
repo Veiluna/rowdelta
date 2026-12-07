@@ -1,7 +1,7 @@
 {
-  "version": "3.7.0",
+  "version": "3.8.0",
   "chromium": "159.0.8154.6",
-  "sha256": "07095437c96f07f25e0975426ae844dd43ef2b07b18335fd71660ceebbf18dba",
+  "sha256": "c8fe68c4d7c29112b02406ec6560697bccece6fd233db1706c9bb24cc76e115f",
   "rejected_import_and_paste": [
     "added-unchanged",
     "added-fields",

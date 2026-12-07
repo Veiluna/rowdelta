@@ -581,8 +581,8 @@
     const capture = make('button', 'Save current snapshot', 'secondary'); capture.id = 'snapshot-save';
     capture.addEventListener('click', () => { try { const text = JSON.stringify(C.reconciliationSnapshot(state.result, state.before, state.after), null, 2) + '\n'; right.value = text; download(text, 'rowdelta-snapshot.json', 'application/json'); } catch { diff.textContent = 'Compare sources first.'; } });
     const compare = make('button', 'Compare snapshots', 'secondary'); compare.id = 'snapshot-compare';
-
-    const render = () => { try { diff.textContent = JSON.stringify(C.compareSnapshots(left.value, right.value, {}), null, 2); } catch { diff.textContent = 'Invalid snapshots or threshold. No input fragments are displayed.'; } };
+    const minimum = make('input'); minimum.type = 'number'; minimum.min = '0'; minimum.value = '0'; minimum.id = 'snapshot-minimum'; minimum.setAttribute('aria-label', 'Minimum absolute delta'); panel.append(minimum);
+    const render = () => { try { diff.textContent = JSON.stringify(C.compareSnapshots(left.value, right.value, { minimumDelta: Number(minimum.value) }), null, 2); } catch { diff.textContent = 'Invalid snapshots or threshold. No input fragments are displayed.'; } };
     compare.addEventListener('click', render);
     const example = make('button', 'Run cross-run demo', 'secondary'); example.id = 'snapshot-demo';
     example.addEventListener('click', () => {
