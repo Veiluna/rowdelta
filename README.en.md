@@ -1,12 +1,12 @@
-# RowDelta 3.20.0
+# RowDelta 3.21.0
 
-[Download this offline HTML](https://github.com/Veiluna/rowdelta/releases/download/v3.20.0/rowdelta.html) · [Try latest online](https://veiluna.github.io/rowdelta/) · [中文说明](README.md)
+[Download this offline HTML](https://github.com/Veiluna/rowdelta/releases/download/v3.21.0/rowdelta.html) · [Try latest online](https://veiluna.github.io/rowdelta/) · [中文说明](README.md)
 
-## Find a changed field
+## See the complete original row
 
 Open the downloaded `rowdelta.html` locally, then click **English ↗** to follow these English control labels in a new tab. Choose [Before CSV](examples/orders-before.csv) and [After CSV](examples/orders-after.csv) in the Before and After pickers, select **order_id** and click **Compare files**. For your own data, use any two UTF-8 CSV exports with a shared identity column.
 
-Choose the changed type and the **total** field. One changed entry matches: ORD-101.
+Filter to changed entries and the field **total**. Open **Show all original fields** on ORD-101 to see customer Bo and both original totals.
 
 [Hands-on reconciliation guide and downloadable inputs](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0)
 

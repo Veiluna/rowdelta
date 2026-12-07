@@ -68,6 +68,11 @@ test('UX 3.20 field focus counts real filtered changes', async () => {
  const a=openApp(root); await a.get('ux-orders').click(); a.get('type-filter').value='changed'; a.get('field-filter').value='total'; await a.get('field-filter').fire('change'); assert.match(a.get('ux-field-count').textContent,/1 matching/); assert.match(a.get('records').textContent,/ORD-101/);
 });
 
+
+test('UX 3.21 full-field toggle reveals unchanged original fields', async () => {
+ const a=openApp(root); await a.get('ux-orders').click(); const toggle=a.all().find(x=>x.className==='ux-full-toggle'); assert.ok(toggle); await toggle.click(); const detail=a.all().find(x=>x.className==='ux-full-fields'&&!x.hidden); assert.ok(detail); assert.match(detail.textContent,/customer/);
+});
+
 test('workflow source step follows the missing side and a cancelled demo preserves data', async () => {
   const app = openApp(root);
   await app.input('before', 'id,v\n1,external');

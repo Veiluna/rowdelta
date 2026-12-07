@@ -409,6 +409,16 @@
         }, enumText(side) + L(' source records', "的原始记录"));
       }
     } else card.append(make('p', L('All compared fields are equal.', "所有参与比较的字段均相同。"), 'explanation'));
+    if (record.type !== 'unresolved') {
+      const full = make('div', undefined, 'ux-full-fields'); full.hidden = true;
+      full.append(make('p', L('All original fields, including unchanged and ignored fields. Changed fields are listed first; source column names are retained.', "以下列出所有原始字段，包括未变化和已忽略的字段。变更字段优先显示，并保留两侧真实列名。")));
+      const columns = [...new Set([...record.fields.map(x => x.column), ...state.before.headers, ...effectiveAfter().headers])]; const table = make('table');
+      for (const column of columns) { const beforeIndex = state.before.headers.indexOf(column), afterIndex = effectiveAfter().headers.indexOf(column); const row = make('tr');
+        const actualAfter = afterIndex < 0 ? null : state.after.headers[afterIndex]; row.append(make('th', actualAfter && actualAfter !== column ? column + ' ↔ ' + actualAfter : column));
+        for (const [side, fieldIndex] of [['before', beforeIndex], ['after', afterIndex]]) { const source = record[side][0]; row.append(showCell(source && fieldIndex >= 0 ? { present: true, value: source.values[fieldIndex] } : { present: false }, side === 'before' ? 'old' : 'new')); } table.append(row);
+      } full.append(table);
+      const toggle = uxButton('', L('Show all original fields', "显示全部原始字段"), () => { full.hidden = !full.hidden; toggle.textContent = full.hidden ? L('Show all original fields', "显示全部原始字段") : L('Show changed fields only', "仅显示变化字段"); toggle.setAttribute('aria-expanded', String(!full.hidden)); }); toggle.className = 'ux-full-toggle'; toggle.setAttribute('aria-expanded', 'false'); card.append(toggle, full);
+    }
     return card;
   }
   function paged(container, items, renderer, label = enumText('entries'), id = '') {
@@ -885,6 +895,9 @@
     if (state.result) $('ux-field-count').textContent = ($('field-filter').value ? L('Field ', "字段 ") + $('field-filter').value : L('All changed fields', "全部变更字段")) + ': ' + C.filterRecords(state.result, currentFilter()).length + L(' matching entries under current type and search filters. Unresolved entries have unknown field differences.', " 条符合当前类型和搜索条件。待核对记录的字段变化未知。");
 
 }
+{
+
+}
   }
   function setupUx() {
 {
@@ -978,6 +991,9 @@
 {
 
     const count = make('p'); count.id = 'ux-field-count'; count.setAttribute('role', 'status'); $('filters').after(count);
+
+}
+{
 
 }
     const preflight = make('details', undefined, 'ux-panel'); preflight.id = 'ux-preflight';

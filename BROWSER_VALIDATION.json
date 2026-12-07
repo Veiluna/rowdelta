@@ -1,6 +1,6 @@
 {
-  "version": "3.20.0",
-  "artifactSha256": "153a1211d5daaa6dd2e40fb7ffb5323b6125fe2d5cde95916140ad9c5be0631d",
+  "version": "3.21.0",
+  "artifactSha256": "c918b3df1d856bd8e6c1f8f43fdc5a6fe23bf1258ff5387258226d548721ad2d",
   "engine": "Chromium headless shell（桌面浏览器）",
   "browser": "159.0.8154.6",
   "defaultLanguage": "zh-CN",
@@ -21,9 +21,10 @@
     "从统计数字定位改动",
     "从无匹配筛选恢复",
     "只移除一个筛选条件",
-    "按变化字段定位记录"
+    "按变化字段定位记录",
+    "查看完整原始行"
   ],
-  "englishWorkflowChecks": 11,
+  "englishWorkflowChecks": 12,
   "regressions": [
     "中文复核、规则与快照报告；机器 JSON 和同名用户字段保持原文",
     "R1 单侧错误保留文件与结果，取消草稿；成对草稿准确标明出错侧",
@@ -37,7 +38,7 @@
     "examples/orders-before.csv",
     "examples/orders-after.csv"
   ],
-  "checkedGuideControl": "#ux-field-count",
+  "checkedGuideControl": "#records .ux-full-fields",
   "layouts": [
     {
       "width": 360,
