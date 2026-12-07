@@ -1,9 +1,9 @@
-# RowDelta 3.23.0
+# RowDelta 3.24.0
 
-## 在匹配结果中逐条导航
+## 从字段变化次数打开证据
 
-选择 已修改，在 **逐条查看当前结果** 点 **下一条**。当前位置显示 **第 2 / 2 条**，下一条按钮停用。
+在 **已知字段变化** 点 **total**。字段筛选切换到 total，可看到 ORD-101 的变化。未确定配对不计作已知字段变化。
 
 默认简体中文，支持在独立标签页用英文操作。
 
-[下载单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.23.0/rowdelta.html) · [本版中文演示](https://github.com/Veiluna/rowdelta/blob/v3.23.0/README.md)
+[下载单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.24.0/rowdelta.html) · [本版中文演示](https://github.com/Veiluna/rowdelta/blob/v3.24.0/README.md)

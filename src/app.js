@@ -914,6 +914,12 @@
     }
 
 }
+{
+
+    $('ux-field-frequency').replaceChildren(make('h3', L('Known field differences', "已知字段变化")));
+    if (state.result) { $('ux-field-frequency').append(make('p', L('Full-comparison counts. Unresolved pairings are excluded; their field differences remain unknown.', "以下为全部记录的计数。待核对组的字段变化未知，不计入汇总。"), 'muted')); for (const field of C.summarizeFields(state.result)) { const button = uxButton('', field.column + ': ' + field.changed + L(' changed, ', " 次修改，") + field.added + L(' added, ', " 次新增，") + field.removed + L(' removed', " 次移除"), () => { $('type-filter').value = 'differences'; $('field-filter').value = field.column; $('text-filter').value = ''; renderRecords(); }); button.disabled = field.total === 0; $('ux-field-frequency').append(button); } }
+
+}
   }
   function setupUx() {
 {
@@ -1032,6 +1038,11 @@
     const navigator = make('section', undefined, 'ux-panel'); navigator.id = 'ux-navigator';
     navigator.append(make('h3', L('Inspect matching entries', "逐条查看当前结果")), uxButton('ux-previous', L('Previous entry', "上一条"), () => uxMove(-1)), uxButton('ux-next', L('Next entry', "下一条"), () => uxMove(1)));
     const position = make('p'); position.id = 'ux-position'; const detail = make('div'); detail.id = 'ux-focused-entry'; navigator.append(position, detail); $('records').before(navigator);
+
+}
+{
+
+    const frequencies = make('section', undefined, 'ux-panel'); frequencies.id = 'ux-field-frequency'; $('filters').before(frequencies);
 
 }
     const preflight = make('details', undefined, 'ux-panel'); preflight.id = 'ux-preflight';

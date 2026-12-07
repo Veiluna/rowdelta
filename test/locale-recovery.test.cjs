@@ -49,3 +49,11 @@ test('filtered equality and header-only inputs have distinct recovery actions', 
   for (const side of ['before','after']) await a.input(side,'id,v\n');
   await a.get('compare').click(); assert.match(a.get('ux-result-empty').textContent,/header/i);
 });
+
+test('zero-frequency columns do not open unrelated records', async () => {
+  const a=openApp(root);
+  await a.input('before','id,c,same\n1,old,x'); await a.input('after','id,c,same\n1,new,x');
+  await a.get('compare').click();
+  const button = a.get('ux-field-frequency').children.find(el=>el.textContent.startsWith('same:'));
+  assert.ok(button && (button.tagName !== 'BUTTON' || button.disabled));
+});

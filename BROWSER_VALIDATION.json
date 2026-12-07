@@ -1,6 +1,6 @@
 {
-  "version": "3.23.0",
-  "artifactSha256": "c07d1e4b0e7d8b9bb1ec0545934e14bb03fe9793f2d18f7232223d7b4e6a832f",
+  "version": "3.24.0",
+  "artifactSha256": "a9bcff8dbdeca9acaabe870657c51ee86340498be4d4f7e9d9d1f4d794ef170d",
   "engine": "Chromium headless shell（桌面浏览器）",
   "browser": "159.0.8154.6",
   "defaultLanguage": "zh-CN",
@@ -24,15 +24,17 @@
     "按变化字段定位记录",
     "查看完整原始行",
     "按物理行定位带换行的记录",
-    "在匹配结果中逐条导航"
+    "在匹配结果中逐条导航",
+    "从字段变化次数打开证据"
   ],
-  "englishWorkflowChecks": 14,
+  "englishWorkflowChecks": 15,
   "regressions": [
     "中文复核、规则与快照报告；机器 JSON 和同名用户字段保持原文",
     "R1 单侧错误保留文件与结果，取消草稿；成对草稿准确标明出错侧",
     "R2 映射改变后旧证据失效，新检查显示实际源列与真实计数",
     "R3 新文件独有列定位至可选其真实列名的下拉框，未擅自建立映射",
     "R4 无差异、空筛选和仅表头输入均有对应的恢复动作",
+    "R5 无已知差异的列不允许打开其他字段的证据",
     "R8 验收范围、规则对象与上下限、缺失的观测值",
     "R9 指标身份、源列原文、口径和未记录原因、独立列清单及双语机器下载"
   ],
@@ -40,7 +42,7 @@
     "examples/orders-before.csv",
     "examples/orders-after.csv"
   ],
-  "checkedGuideControl": "#ux-navigator",
+  "checkedGuideControl": "#ux-field-frequency",
   "layouts": [
     {
       "width": 360,

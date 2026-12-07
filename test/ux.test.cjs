@@ -83,6 +83,11 @@ test('UX 3.23 entry navigation stays inside filters and stops at boundaries', as
  const a=openApp(root); await a.get('ux-orders').click(); a.get('type-filter').value='changed'; await a.get('type-filter').fire('change'); assert.equal(a.get('ux-previous').disabled,true); await a.get('ux-next').click(); assert.match(a.get('ux-position').textContent,/Entry 2 of 2/); assert.equal(a.get('ux-next').disabled,true);
 });
 
+
+test('UX 3.24 frequency shortcut opens the same real field evidence', async () => {
+ const a=openApp(root); await a.get('ux-orders').click(); const b=a.get('ux-field-frequency').children.find(x=>x.textContent.startsWith('total:')); assert.ok(b); await b.click(); assert.equal(a.get('field-filter').value,'total'); assert.match(a.get('records').textContent,/ORD-101/);
+});
+
 test('workflow source step follows the missing side and a cancelled demo preserves data', async () => {
   const app = openApp(root);
   await app.input('before', 'id,v\n1,external');
