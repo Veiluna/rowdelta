@@ -801,6 +801,17 @@
 {
 
 }
+{
+
+    for (const side of ['before', 'after']) {
+      const area = $('ux-preview-' + side); area.replaceChildren(make('h3', enumText(side))); const data = state[side];
+      if (!data) { area.append(make('p', L('No parsed source yet.', "尚未载入已解析的文件。"))); continue; }
+      area.append(make('p', L('Previewing ', "预览记录：") + Math.min(5, data.rows.length) + L(' of ', " / ") + data.rows.length + L(' records. Physical source line is shown first.', " 条。首列为源文件中的物理行号。")));
+      const table = make('table'), head = make('tr'); for (const label of [L('Line', "行号"), ...data.headers]) head.append(make('th', label)); table.append(head);
+      for (const row of data.rows.slice(0, 5)) { const tr = make('tr'); for (const value of [String(row.line), ...row.values]) tr.append(make('td', value)); table.append(tr); } area.append(table);
+    }
+
+}
   }
   function setupUx() {
 {
@@ -848,6 +859,18 @@
     orderConfirm.append(uxButton('ux-orders-accept', L('Replace with order example', "替换为订单示例"), loadOrders), uxButton('ux-orders-cancel', L('Keep current sources', "保留当前文件"), () => { orderConfirm.hidden = true; })); scenarios.append(orderConfirm);
 
 }
+{
+
+    const previews = uxPanel('ux-previews', L('Preview source structure and rows', "预览表头和原始记录")); $('identity-rules').before(previews);
+    for (const side of ['before', 'after']) { const area = make('section'); area.id = 'ux-preview-' + side; previews.append(area); }
+
+}
+    const preflight = make('details', undefined, 'ux-panel'); preflight.id = 'ux-preflight';
+    preflight.append(make('summary', L('Inspect inputs before comparison', "比较前检查输入")));
+    $('identity-rules').before(preflight);
+    for (const id of ['ux-previews', 'ux-candidates', 'ux-schema']) {
+      const panel = $(id); if (panel) preflight.append(panel);
+    }
     uxReady = true; refreshUx();
   }
 

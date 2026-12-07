@@ -28,6 +28,11 @@ test('UX 3.12 order example runs real reconciliation with documented counts', as
   assert.equal(a.controls('key').find(x=>x.checked).value,'order_id');
 });
 
+
+test('UX 3.13 previews label sample and total counts without comparing', async () => {
+ const a=openApp(root); await a.input('before','id,v\n1,x\n2,y'); assert.match(a.get('ux-preview-before').textContent,/Previewing 2 of 2/); assert.match(a.get('ux-preview-before').textContent,/id/); assert.equal(a.get('ux-step-results').disabled,true);
+});
+
 test('workflow source step follows the missing side and a cancelled demo preserves data', async () => {
   const app = openApp(root);
   await app.input('before', 'id,v\n1,external');
