@@ -38,3 +38,14 @@ test('after-only column shortcut focuses a compatible mapping control', async ()
   await button.click(); assert.ok(focused?.children.some(x => x.value === 'replacement'));
   assert.equal(focused.value, '');
 });
+
+test('filtered equality and header-only inputs have distinct recovery actions', async () => {
+  const a = openApp(root);
+  for (const side of ['before','after']) await a.input(side,'id,v\n1,x');
+  await a.get('compare').click(); await a.get('ux-empty-recover').click();
+  a.get('text-filter').value='absent'; await a.get('text-filter').fire('input');
+  assert.match(a.get('ux-result-empty').textContent,/No entries match/);
+  await a.get('ux-empty-recover').click(); assert.match(a.get('visible-count').textContent,/Showing 1/);
+  for (const side of ['before','after']) await a.input(side,'id,v\n');
+  await a.get('compare').click(); assert.match(a.get('ux-result-empty').textContent,/header/i);
+});

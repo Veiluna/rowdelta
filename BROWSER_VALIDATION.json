@@ -1,6 +1,6 @@
 {
-  "version": "3.17.0",
-  "artifactSha256": "e70d5817178c4883c2e5739eb90abd13749bebcc00dc5e3386b9a4d3d0726fd6",
+  "version": "3.18.0",
+  "artifactSha256": "c82d141f01885a113d0aa39a8d5f558e5dc84ab4319fa7d3d6ea0bd8a2f6edce",
   "engine": "Chromium headless shell（桌面浏览器）",
   "browser": "159.0.8154.6",
   "defaultLanguage": "zh-CN",
@@ -18,14 +18,16 @@
     "收起高级规则并保留草稿",
     "核对主键候选列",
     "从列清单定位映射设置",
-    "从统计数字定位改动"
+    "从统计数字定位改动",
+    "从无匹配筛选恢复"
   ],
-  "englishWorkflowChecks": 8,
+  "englishWorkflowChecks": 9,
   "regressions": [
     "中文复核、规则与快照报告；机器 JSON 和同名用户字段保持原文",
     "R1 单侧错误保留文件与结果，取消草稿；成对草稿准确标明出错侧",
     "R2 映射改变后旧证据失效，新检查显示实际源列与真实计数",
     "R3 新文件独有列定位至可选其真实列名的下拉框，未擅自建立映射",
+    "R4 无差异、空筛选和仅表头输入均有对应的恢复动作",
     "R8 验收范围、规则对象与上下限、缺失的观测值",
     "R9 指标身份、源列原文、口径和未记录原因、独立列清单及双语机器下载"
   ],
@@ -33,7 +35,7 @@
     "examples/orders-before.csv",
     "examples/orders-after.csv"
   ],
-  "checkedGuideControl": "#ux-handoff",
+  "checkedGuideControl": "#filters",
   "layouts": [
     {
       "width": 360,

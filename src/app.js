@@ -854,6 +854,26 @@
     if (state.result) for (const type of ['added', 'removed', 'changed', 'unchanged', 'unresolved']) $('ux-handoff-counts').append(uxButton('', (chinese ? enumText(type) + ' ' + state.result.counts[type] + (type === 'unresolved' ? ' 条／组' : ' 条') : state.result.counts[type] + ' ' + type + (type === 'unresolved' ? ' entries / groups' : ' entries')), () => { $('type-filter').value = type; $('field-filter').value = ''; $('text-filter').value = ''; renderRecords(); $('records').scrollIntoView?.({ block: 'start' }); }));
 
 }
+{
+
+    const empty = $('ux-result-empty'); empty.replaceChildren(); empty.hidden = true;
+    if (state.result && !C.filterRecords(state.result, currentFilter()).length) {
+      empty.hidden = false;
+      const records = state.result.records.length, filter = currentFilter();
+      const equal = records > 0 && state.result.counts.unchanged === records;
+      if (!records) {
+        empty.append(make('p', L('Both files contain headers and no data rows.', '两份文件均只有表头，没有数据行。')));
+        empty.append(uxButton('ux-empty-recover', L('Choose a file with data rows', '选择含数据的文件'), () => { $('before-file').focus?.(); $('source-inputs').scrollIntoView?.({block: 'center'}); }));
+      } else {
+        const natural = equal && filter.type === 'differences' && !filter.query && !filter.field;
+        empty.append(make('p', natural ? L('No differences under the selected comparison rules. Inspect unchanged records or start another pair.', "按当前规则，两侧没有差异。可查看未变化的记录，或开始下一次比较。") : L('No entries match the current filters. Clear filters to return to differences.', "没有记录符合当前筛选。清除筛选即可返回差异列表。")));
+        empty.append(uxButton('ux-empty-recover', natural ? L('Show unchanged records', "查看未变化记录") : L('Clear filters', "清除筛选"), () => {
+          $('type-filter').value = equal ? 'unchanged' : 'differences'; $('field-filter').value = ''; $('text-filter').value = ''; renderRecords();
+        }));
+      }
+    }
+
+}
   }
   function setupUx() {
 {
@@ -932,6 +952,11 @@
 {
 
     const summary = make('section', undefined, 'ux-panel'); summary.id = 'ux-handoff'; summary.append(make('h3', L('Reconciliation handoff', "对账交接"))); const totals = make('div'); totals.id = 'ux-handoff-counts'; summary.append(totals); $('counts').before(summary);
+
+}
+{
+
+    const empty = make('div', undefined, 'ux-panel'); empty.id = 'ux-result-empty'; $('records').before(empty);
 
 }
     const preflight = make('details', undefined, 'ux-panel'); preflight.id = 'ux-preflight';
