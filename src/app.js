@@ -170,7 +170,7 @@
     $('error').textContent = messages.join(' | '); $('error').hidden = !messages.length; refreshUx();
   }
   function error(message) { comparisonError = message; showErrors(); }
-  function invalidate() { settingsRevision++; if ($('trim-values')) Object.assign(savedRules, options()); state.result = null; const decision = $('acceptance-output'); if (decision && decision.textContent) decision.textContent = L('Comparison changed. Run acceptance rules again.', "比较内容已变化，请重新执行验收规则。"); $('results').hidden = true; $('empty').hidden = false; error(''); }
+  function invalidate() { settingsRevision++; $('ux-line-output')?.replaceChildren(); if ($('trim-values')) Object.assign(savedRules, options()); state.result = null; const decision = $('acceptance-output'); if (decision && decision.textContent) decision.textContent = L('Comparison changed. Run acceptance rules again.', "比较内容已变化，请重新执行验收规则。"); $('results').hidden = true; $('empty').hidden = false; error(''); }
   function options() { return { keys: [...document.querySelectorAll('input[name="key"]:checked')].map(input => input.value), ignoreColumns: [...document.querySelectorAll('input[name="ignore"]:checked')].map(input => input.value), trimValues: !!$('trim-values')?.checked, ignoreCase: !!$('ignore-case')?.checked, tolerances: [...document.querySelectorAll('input[name="tolerance"]')].filter(input => input.value !== '' && !input.disabled).map(input => ({ column: input.columnName, absolute: input.value })), columnMapping }; }
   function effectiveAfter() { return { ...state.after, headers: C.mappedHeaders(state.before, state.after, columnMapping) }; }
   function renderMapping(open = false) {
@@ -898,6 +898,9 @@
 {
 
 }
+{
+
+}
   }
   function setupUx() {
 {
@@ -994,6 +997,21 @@
 
 }
 {
+
+}
+{
+
+    const locator = uxPanel('ux-locator', L('Locate a physical source line', "按物理行号定位"));
+    const side = make('select'); side.id = 'ux-line-side'; for (const value of ['before', 'after']) { const option = make('option', enumText(value)); option.value = value; side.append(option); }
+    const line = make('input'); line.id = 'ux-line-number'; line.type = 'number'; line.min = '1'; line.value = '2'; const output = make('div'); output.id = 'ux-line-output';
+    locator.append(uxLabel(L('Source', "源文件"), side), uxLabel(L('Physical line', "物理行号"), line), uxButton('ux-line-find', L('Locate evidence', "定位原始证据"), () => {
+      output.replaceChildren(); const n = Number(line.value); if (!state.result || !Number.isSafeInteger(n) || n < 1) { output.append(make('p', L('Compare sources and enter a positive whole physical line number.', "请先比较文件，再输入正整数物理行号。"))); return; }
+      const found = state.result.records.filter(record => record[side.value].some(row => n >= row.line && n <= uxEndLine(row)));
+      output.append(make('p', found.length + L(' matching reconciliation entries. Quoted multiline records cover every physical line in their original fields.', " 条匹配记录。带引号的多行字段按原始文件中的所有物理行定位。")));
+      for (const record of found) {
+        const evidence = renderRecord(record); evidence.className = 'ux-line-evidence'; output.append(evidence);
+      }
+    }), output);
 
 }
     const preflight = make('details', undefined, 'ux-panel'); preflight.id = 'ux-preflight';

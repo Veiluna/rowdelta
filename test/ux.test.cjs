@@ -73,6 +73,11 @@ test('UX 3.21 full-field toggle reveals unchanged original fields', async () => 
  const a=openApp(root); await a.get('ux-orders').click(); const toggle=a.all().find(x=>x.className==='ux-full-toggle'); assert.ok(toggle); await toggle.click(); const detail=a.all().find(x=>x.className==='ux-full-fields'&&!x.hidden); assert.ok(detail); assert.match(detail.textContent,/customer/);
 });
 
+
+test('UX 3.22 line lookup includes continuation lines in quoted CSV', async () => {
+ const a=openApp(root); await a.input('before','id,v\n1,"first\nsecond"'); await a.input('after','id,v\n1,new'); await a.get('compare').click(); a.get('ux-line-number').value='3'; await a.get('ux-line-find').click(); assert.match(a.get('ux-line-output').textContent,/1 matching/); assert.match(a.get('ux-line-output').textContent,/second/);
+});
+
 test('workflow source step follows the missing side and a cancelled demo preserves data', async () => {
   const app = openApp(root);
   await app.input('before', 'id,v\n1,external');
