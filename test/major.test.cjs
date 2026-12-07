@@ -34,3 +34,5 @@ test('snapshot import rejects corrupt counters and rules and compares exact sema
 });
 test('snapshot records statuses',()=>assert.ok(Array.isArray(C.reconciliationSnapshot(r,a,b).metrics['statuses'])));
 test('snapshot records fields',()=>assert.ok(Array.isArray(C.reconciliationSnapshot(r,a,b).metrics['fields'])));
+test('snapshot records blank-lines',()=>assert.ok(Array.isArray(C.reconciliationSnapshot(r,a,b).metrics['blank-lines'])));
+test('blank key evidence retains source physical lines',()=>assert.deepEqual(C.reconciliationSnapshot(r,a,b).metrics['blank-lines'].map(x=>x.identity),[['before','4'],['after','4']]));

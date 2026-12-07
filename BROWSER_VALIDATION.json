@@ -1,5 +1,5 @@
 {
-  "version": "3.1.0",
+  "version": "3.2.0",
   "chromium": "159.0.8154.6",
   "actual_browser": true,
   "empty_directory": true,
@@ -7,6 +7,7 @@
   "outputs": {
     "acceptance_checks": 9,
     "snapshot_metrics": [
+      "blank-lines",
       "fields",
       "statuses"
     ]
