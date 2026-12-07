@@ -1,12 +1,12 @@
-# First review repairs: v3.0.0
+# First review repairs: v3.1.0
 
 Private revised candidate; a new independent diff review is still required.
 
 Custom rulebooks remain across recomputation. Snapshot controls are independent of current CSV and retain drafts/output. Imported metrics reject inconsistent cross-counter relationships. Historical README labels retain their actual historical release target. Previous CSV decisions are marked for rerun.
 
-Before SHA256: `d8e41c787c7704ee37dc462c094b10016e1e575e735d94bb7062337272d5efbd`.
+Before SHA256: `d9658a35c2f72c1b4d355dea7b73ffa899bd3fe4442660f6da7e8e3f1fdc523d`.
 
-After SHA256: `3ca8dca3d866e3df9a2ce451211f7997203b1c94a8077beaf2db7683342d1f59`.
+After SHA256: `d4c1353c0bd04aa50ced56be13279c8a04646a63f173599ef371fd1d150bea31`.
 
 [Red/green incremental proof](REVIEW_FIX_DELTA.json) · [Full cumulative tests](MAJOR_CHECKS.json)
 

@@ -33,3 +33,4 @@ test('snapshot import rejects corrupt counters and rules and compares exact sema
   const unknown=C.compareSnapshots(legacy,left).items.find(x=>x.metric==='fields'); if(unknown) assert.equal(unknown.status,'unknown');
 });
 test('snapshot records statuses',()=>assert.ok(Array.isArray(C.reconciliationSnapshot(r,a,b).metrics['statuses'])));
+test('snapshot records fields',()=>assert.ok(Array.isArray(C.reconciliationSnapshot(r,a,b).metrics['fields'])));
