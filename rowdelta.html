@@ -859,7 +859,7 @@ summary {
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v3.5.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v3.6.0</span></a><span class="privacy"><span class="dot"></span>OFFLINE BY DESIGN</span></header>
 <section class="intro"><div><h1>Compare CSV files</h1><p class="lede">Choose a baseline and a revision, then select the key columns.<br>Files stay in this tab. No account or upload required.</p></div><button id="example" class="secondary">Try the sample <span aria-hidden="true">↗</span></button></section>
 <section class="input-grid" aria-label="Source files">
 <label class="file-card"><span class="file-top"><span class="tag">BEFORE</span></span><strong id="before-name">Choose your baseline</strong><span class="file-hint" id="before-hint">Select a UTF-8 CSV file</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">Browse file <span aria-hidden="true">↑</span></span></label>
@@ -1067,7 +1067,7 @@ summary {
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '3.5.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '3.6.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -1428,12 +1428,12 @@ summary {
       const minimum = rule.kind === 'min-unchanged';
       return { rule, observed: observed ?? null, status: observed === undefined ? 'unknown' : (minimum ? observed >= rule.limit : observed <= rule.limit) ? 'pass' : 'fail' };
     });
-    return { schema: 'rowdelta.acceptance/1', toolVersion: '3.5.0', scope: 'Current comparison; counts do not certify production correctness.', status: checks.some(item => item.status === 'fail') ? 'fail' : checks.some(item => item.status === 'unknown') ? 'unknown' : 'pass', checks };
+    return { schema: 'rowdelta.acceptance/1', toolVersion: '3.6.0', scope: 'Current comparison; counts do not certify production correctness.', status: checks.some(item => item.status === 'fail') ? 'fail' : checks.some(item => item.status === 'unknown') ? 'unknown' : 'pass', checks };
   }
   function acceptanceDemo() {
     return { schema: 'rowdelta.rules/1', rules: [{"id": "budget-max-unresolved", "kind": "max-unresolved", "limit": 0}, {"id": "budget-max-added", "kind": "max-added", "limit": 0}, {"id": "budget-max-removed", "kind": "max-removed", "limit": 0}, {"id": "budget-max-changed", "kind": "max-changed", "limit": 0}, {"id": "budget-min-unchanged", "kind": "min-unchanged", "limit": 100}, {"id": "budget-max-field-changes", "kind": "max-field-changes", "limit": 0, "column": "stock"}, {"id": "budget-max-blank-keys", "kind": "max-blank-keys", "limit": 0, "side": "before"}, {"id": "budget-max-duplicate-groups", "kind": "max-duplicate-groups", "limit": 0, "side": "before"}, {"id": "budget-max-wide-changes", "kind": "max-wide-changes", "limit": 0, "width": 1}] };
   }
-  const snapshotMetrics = ["statuses", "fields", "blank-lines", "unmapped", "key-quality", "widths"];
+  const snapshotMetrics = ["statuses", "fields", "blank-lines", "unmapped", "key-quality", "widths", "cochange"];
   function plain(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
   function safeCounter(value) { return Number.isSafeInteger(value) && value >= 0; }
   function canonical(value) {
@@ -1449,7 +1449,8 @@ summary {
     metrics.unmapped = [...result.schema.removed.map(name => ({ identity: ['before', name], count: 1 })), ...result.schema.added.map(name => ({ identity: ['after', name], count: 1 }))];
     const quality = selectedKeyProfile(before, after, result.rules.keys, result.rules.columnMapping); metrics['key-quality'] = ['before', 'after'].flatMap(side => ['duplicateGroups', 'duplicateRows', 'emptyRows', 'distinctNonEmpty'].map(name => ({ identity: [side, name], count: quality[side][name] })));
     metrics.widths = review(result, before, after, 'widths').items.map(row => ({ identity: [String(row.width)], count: row.entries }));
-    return { schema: 'rowdelta.snapshot/1', toolVersion: '3.5.0', semantics: JSON.parse(JSON.stringify({ rules: result.rules, headers: { before: before.headers, after: after.headers } })), metrics };
+    metrics.cochange = review(result, before, after, 'cochange').items.map(row => ({ identity: row.fields, count: row.entries }));
+    return { schema: 'rowdelta.snapshot/1', toolVersion: '3.6.0', semantics: JSON.parse(JSON.stringify({ rules: result.rules, headers: { before: before.headers, after: after.headers } })), metrics };
   }
   function loadSnapshot(value) {
     const item = typeof value === 'string' ? JSON.parse(value) : value;
@@ -1474,6 +1475,7 @@ summary {
         if (name === 'unmapped' && (row.identity.length !== 2 || !['before', 'after'].includes(row.identity[0]) || !parsed.schema[row.identity[0] === 'before' ? 'removed' : 'added'].includes(row.identity[1]) || row.count !== 1)) throw new Error('Invalid unmatched column.');
         if (name === 'key-quality' && (row.identity.length !== 2 || !['before', 'after'].includes(row.identity[0]) || !['duplicateGroups', 'duplicateRows', 'emptyRows', 'distinctNonEmpty'].includes(row.identity[1]))) throw new Error('Invalid key quality identity.');
         if (name === 'widths' && (row.identity.length !== 1 || !/^[1-9][0-9]*$/.test(row.identity[0]) || !Number.isSafeInteger(Number(row.identity[0])))) throw new Error('Invalid width.');
+        if (name === 'cochange' && (row.identity.length !== 2 || row.identity[0] >= row.identity[1] || row.identity.some(column => !columns.includes(column)))) throw new Error('Invalid cochange pair.');
       }
       if (name === 'statuses' && (rows.length !== 5 || rows.some(row => row.identity.length !== 1 || !['added', 'removed', 'changed', 'unchanged', 'unresolved'].includes(row.identity[0])))) throw new Error('Invalid status counters.');
     }
@@ -1488,12 +1490,13 @@ summary {
     if (item.metrics.unmapped) { const expected = [...parsed.schema.removed.map(name => ['before', name]), ...parsed.schema.added.map(name => ['after', name])]; if (canonical(item.metrics.unmapped.map(row => row.identity).sort((a, b) => canonical(a).localeCompare(canonical(b)))) !== canonical(expected.sort((a, b) => canonical(a).localeCompare(canonical(b))))) throw new Error('Unmatched inventory is incomplete.'); }
     const quality = item.metrics['key-quality']; if (quality) { if (quality.length !== 8) throw new Error('Incomplete source key quality.'); let empty = 0, duplicateGroups = 0; for (const side of ['before', 'after']) { const q = Object.fromEntries(quality.filter(row => row.identity[0] === side).map(row => [row.identity[1], row.count])); if (Object.keys(q).length !== 4 || q.duplicateGroups > q.distinctNonEmpty || BigInt(q.duplicateRows) < 2n * BigInt(q.duplicateGroups) || !q.duplicateGroups && q.duplicateRows) throw new Error('Impossible duplicate key counters.'); if (blanks && blanks.filter(row => row.identity[0] === side).length !== q.emptyRows) throw new Error('Blank line and key quality disagree.'); empty += q.emptyRows; duplicateGroups += q.duplicateGroups; } if (!safeCounter(empty) || empty > status.unresolved || status.unresolved - empty > duplicateGroups) throw new Error('Key quality contradicts unresolved entries.'); }
     const widths = item.metrics.widths; if (widths) { if (widths.some(row => Number(row.identity[0]) > maximumWidth || !row.count) || widths.reduce((sum, row) => sum + BigInt(row.count), 0n) !== BigInt(status.changed)) throw new Error('Width distribution contradicts changed entries.'); if (fields && widths.reduce((sum, row) => sum + BigInt(row.identity[0]) * BigInt(row.count), 0n) !== fields.reduce((sum, row) => sum + BigInt(row.count), 0n)) throw new Error('Width and field totals disagree.'); }
+    const pairs = item.metrics.cochange; if (pairs) { for (const row of pairs) { if (!row.count || row.count > status.changed) throw new Error('Pair count exceeds changed entries.'); if (fields) { const a = fields.find(field => field.identity[0] === row.identity[0]).count, b = fields.find(field => field.identity[0] === row.identity[1]).count; if (row.count > Math.min(a, b) || BigInt(row.count) < BigInt(a) + BigInt(b) - BigInt(status.changed)) throw new Error('Pair and field counts disagree.'); } } if (widths && pairs.reduce((sum, row) => sum + BigInt(row.count), 0n) !== widths.reduce((sum, row) => { const width = BigInt(row.identity[0]); return sum + width * (width - 1n) / 2n * BigInt(row.count); }, 0n)) throw new Error('Pair totals and widths disagree.'); }
     return JSON.parse(JSON.stringify(item));
   }
   function compareSnapshots(beforeValue, afterValue, options = {}) {
     const before = loadSnapshot(beforeValue), after = loadSnapshot(afterValue);
     const compatible = canonical(before.semantics) === canonical(after.semantics);
-    const report = { schema: 'rowdelta.snapshot-diff/1', toolVersion: '3.5.0', compatible, scope: 'Aggregate count changes between supplied snapshots; unrecorded metrics stay unknown.', items: [] };
+    const report = { schema: 'rowdelta.snapshot-diff/1', toolVersion: '3.6.0', compatible, scope: 'Aggregate count changes between supplied snapshots; unrecorded metrics stay unknown.', items: [] };
 
     for (const metric of snapshotMetrics) {
       const left = before.metrics[metric], right = after.metrics[metric];
