@@ -848,6 +848,12 @@
     }
 
 }
+{
+
+    $('ux-handoff-counts').replaceChildren();
+    if (state.result) for (const type of ['added', 'removed', 'changed', 'unchanged', 'unresolved']) $('ux-handoff-counts').append(uxButton('', (chinese ? enumText(type) + ' ' + state.result.counts[type] + (type === 'unresolved' ? ' 条／组' : ' 条') : state.result.counts[type] + ' ' + type + (type === 'unresolved' ? ' entries / groups' : ' entries')), () => { $('type-filter').value = type; $('field-filter').value = ''; $('text-filter').value = ''; renderRecords(); $('records').scrollIntoView?.({ block: 'start' }); }));
+
+}
   }
   function setupUx() {
 {
@@ -921,6 +927,11 @@
 {
 
     const preflight = uxPanel('ux-schema', L('Check columns before comparison', "比较前检查列结构")); $('identity-rules').before(preflight); preflight.append(make('div')); preflight.children[1].id = 'ux-schema-columns';
+
+}
+{
+
+    const summary = make('section', undefined, 'ux-panel'); summary.id = 'ux-handoff'; summary.append(make('h3', L('Reconciliation handoff', "对账交接"))); const totals = make('div'); totals.id = 'ux-handoff-counts'; summary.append(totals); $('counts').before(summary);
 
 }
     const preflight = make('details', undefined, 'ux-panel'); preflight.id = 'ux-preflight';

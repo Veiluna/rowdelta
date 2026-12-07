@@ -48,6 +48,11 @@ test('UX 3.16 preflight preserves side-only schema evidence', async () => {
  const a=openApp(root); await a.input('before','id,old\n1,x'); await a.input('after','id,new\n1,y'); assert.match(a.get('ux-schema-columns').textContent,/Shared: 1/); assert.match(a.get('ux-schema-columns').textContent,/Before only: 1/); assert.match(a.get('ux-schema-columns').textContent,/After only: 1/);
 });
 
+
+test('UX 3.17 handoff totals filter actual entries', async () => {
+ const a=openApp(root); await a.get('ux-orders').click(); const changed=a.get('ux-handoff-counts').children.find(x=>x.textContent==='2 changed entries'); await changed.click(); assert.equal(a.get('type-filter').value,'changed'); assert.match(a.get('visible-count').textContent,/Showing 2 of 5/);
+});
+
 test('workflow source step follows the missing side and a cancelled demo preserves data', async () => {
   const app = openApp(root);
   await app.input('before', 'id,v\n1,external');
