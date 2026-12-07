@@ -874,6 +874,12 @@
     }
 
 }
+{
+
+    $('ux-filter-chips').replaceChildren();
+    if (state.result) for (const [id, label, base] of [['type-filter', L('Type', "类型"), 'differences'], ['field-filter', L('Field', "字段"), ''], ['text-filter', L('Search', "搜索"), '']]) { const control = $(id); if (control.value !== base) $('ux-filter-chips').append(uxButton('ux-clear-' + id, label + ': ' + (id === 'type-filter' ? enumText(control.value) : control.value) + ' ×', () => { control.value = base; renderRecords(); })); }
+
+}
   }
   function setupUx() {
 {
@@ -957,6 +963,11 @@
 {
 
     const empty = make('div', undefined, 'ux-panel'); empty.id = 'ux-result-empty'; $('records').before(empty);
+
+}
+{
+
+    const chips = make('div'); chips.id = 'ux-filter-chips'; chips.setAttribute('aria-label', L('Active filters', "当前筛选")); $('filters').after(chips);
 
 }
     const preflight = make('details', undefined, 'ux-panel'); preflight.id = 'ux-preflight';

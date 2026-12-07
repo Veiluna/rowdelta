@@ -58,6 +58,11 @@ test('UX 3.18 equal data offers a working unchanged action', async () => {
  const a=openApp(root); await a.input('before','id,v\n1,x'); await a.input('after','id,v\n1,x'); await a.get('compare').click(); assert.match(a.get('ux-result-empty').textContent,/No differences/); await a.get('ux-empty-recover').click(); assert.equal(a.get('type-filter').value,'unchanged'); assert.match(a.get('visible-count').textContent,/Showing 1/);
 });
 
+
+test('UX 3.19 removing one chip preserves other filters', async () => {
+ const a=openApp(root); await a.get('ux-orders').click(); a.get('type-filter').value='changed'; a.get('text-filter').value='Ada'; await a.get('text-filter').fire('input'); await a.get('ux-clear-text-filter').click(); assert.equal(a.get('type-filter').value,'changed'); assert.equal(a.get('text-filter').value,'');
+});
+
 test('workflow source step follows the missing side and a cancelled demo preserves data', async () => {
   const app = openApp(root);
   await app.input('before', 'id,v\n1,external');

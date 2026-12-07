@@ -1,12 +1,12 @@
-# RowDelta 3.18.0
+# RowDelta 3.19.0
 
-[Download this offline HTML](https://github.com/Veiluna/rowdelta/releases/download/v3.18.0/rowdelta.html) · [Try latest online](https://veiluna.github.io/rowdelta/) · [中文说明](README.md)
+[Download this offline HTML](https://github.com/Veiluna/rowdelta/releases/download/v3.19.0/rowdelta.html) · [Try latest online](https://veiluna.github.io/rowdelta/) · [中文说明](README.md)
 
-## Recover from an empty search
+## Remove one filter at a time
 
 Open the downloaded `rowdelta.html` locally, then click **English ↗** to follow these English control labels in a new tab. Choose [Before CSV](examples/orders-before.csv) and [After CSV](examples/orders-after.csv) in the Before and After pickers, select **order_id** and click **Compare files**. For your own data, use any two UTF-8 CSV exports with a shared identity column.
 
-Enter **no-such-entry** in the search field. **Clear filters** returns to the four order differences. Comparing identical files offers **Show unchanged records** instead.
+Choose **changed** and search for **Ada**. Remove the **Search: Ada ×** chip. Both changed orders return, and the changed-type filter stays selected.
 
 [Hands-on reconciliation guide and downloadable inputs](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0)
 
