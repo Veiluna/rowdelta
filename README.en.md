@@ -1,12 +1,12 @@
-# RowDelta 3.13.0
+# RowDelta 3.14.0
 
-[Download this offline HTML](https://github.com/Veiluna/rowdelta/releases/download/v3.13.0/rowdelta.html) · [Try latest online](https://veiluna.github.io/rowdelta/) · [中文说明](README.md)
+[Download this offline HTML](https://github.com/Veiluna/rowdelta/releases/download/v3.14.0/rowdelta.html) · [Try latest online](https://veiluna.github.io/rowdelta/) · [中文说明](README.md)
 
-## Preview the original records
+## Keep advanced rules out of the way
 
 Open the downloaded `rowdelta.html` locally, then click **English ↗** to follow these English control labels in a new tab. Choose [Before CSV](examples/orders-before.csv) and [After CSV](examples/orders-after.csv) in the Before and After pickers, select **order_id** and click **Compare files**. For your own data, use any two UTF-8 CSV exports with a shared identity column.
 
-Open **Inspect inputs before comparison → Preview source structure and rows**. Each side shows four of four orders, their source headers and physical CSV line numbers.
+Expand **Advanced rules, review and snapshots**, edit the rulebook text, then **Collapse advanced workspaces**. Open it again to find your draft.
 
 [Hands-on reconciliation guide and downloadable inputs](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0)
 
@@ -18,7 +18,7 @@ This release in use
 
 Duplicate keys cancel only on exact original values of participating fields. Blank keys and residual ambiguity stay unresolved. Each row retains its original values and physical source lines. The filtered CSV covers all matching pages. Full JSON includes all original records.
 
-Edit an acceptance rulebook and compare saved summary snapshots from the tools on the page.
+Expand **Advanced rules, review and snapshots** to edit a rulebook or compare saved summaries.
 
 [Comparison and config reference](docs/COMPARISON_REFERENCE.en.md) · [Validation](VALIDATION.md) · [MIT license](LICENSE)
 

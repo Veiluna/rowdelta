@@ -1,6 +1,6 @@
 {
-  "version": "3.13.0",
-  "artifactSha256": "85f1214e9e05b80bfaeaaecf00460ae5061548c2832943c5a7ce987a7ee761c4",
+  "version": "3.14.0",
+  "artifactSha256": "5ea667ba8bd7b665a5c609871384b8b811b582dee56163f6071114a55a4fd954",
   "engine": "Chromium headless shell（桌面浏览器）",
   "browser": "159.0.8154.6",
   "defaultLanguage": "zh-CN",
@@ -14,9 +14,10 @@
     "三步完成 CSV 比较",
     "成对预览粘贴的 CSV",
     "比较两份订单导出",
-    "预览表头与原始记录"
+    "预览表头与原始记录",
+    "收起高级规则并保留草稿"
   ],
-  "englishWorkflowChecks": 4,
+  "englishWorkflowChecks": 5,
   "regressions": [
     "中文复核、规则与快照报告；机器 JSON 和同名用户字段保持原文",
     "R1 单侧错误保留文件与结果，取消草稿；成对草稿准确标明出错侧",
@@ -27,7 +28,7 @@
     "examples/orders-before.csv",
     "examples/orders-after.csv"
   ],
-  "checkedGuideControl": "#ux-previews",
+  "checkedGuideControl": "#acceptance-book",
   "layouts": [
     {
       "width": 360,
@@ -44,7 +45,7 @@
       "firstSourceTop": 311.06,
       "navTop": 203.06,
       "navHeight": 50,
-      "loadedCompareTop": 756.06,
+      "loadedCompareTop": 505.06,
       "horizontalOverflow": false
     },
     {
@@ -53,7 +54,7 @@
       "firstSourceTop": 332.22,
       "navTop": 224.22,
       "navHeight": 50,
-      "loadedCompareTop": 777.22,
+      "loadedCompareTop": 526.22,
       "horizontalOverflow": false
     }
   ],

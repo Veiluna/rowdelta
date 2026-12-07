@@ -33,6 +33,11 @@ test('UX 3.13 previews label sample and total counts without comparing', async (
  const a=openApp(root); await a.input('before','id,v\n1,x\n2,y'); assert.match(a.get('ux-preview-before').textContent,/Previewing 2 of 2/); assert.match(a.get('ux-preview-before').textContent,/id/); assert.equal(a.get('ux-step-results').disabled,true);
 });
 
+
+test('UX 3.14 collapse preserves rule drafts and puts advanced tools after results', async () => {
+ const a=openApp(root); a.get('acceptance-book').value='retained draft'; a.get('ux-advanced').open=true; await a.get('ux-collapse').click(); assert.equal(a.get('ux-advanced').open,false); assert.equal(a.get('acceptance-book').value,'retained draft'); assert.equal(a.get('major-panel').parentNode.id,'ux-advanced');
+});
+
 test('workflow source step follows the missing side and a cancelled demo preserves data', async () => {
   const app = openApp(root);
   await app.input('before', 'id,v\n1,external');

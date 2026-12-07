@@ -1,12 +1,12 @@
-# RowDelta 3.13.0
+# RowDelta 3.14.0
 
-[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.13.0/rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
+[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.14.0/rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
 
-## 预览表头与原始记录
+## 收起高级规则并保留草稿
 
 双击下载的 `rowdelta.html`。分别选择[旧文件 CSV](examples/orders-before.csv)和[新文件 CSV](examples/orders-after.csv)，选 `order_id` 为主键，点击“比较文件”。使用自己的导出数据时，按相同步骤选择旧、新两份 UTF-8 CSV。
 
-展开 **比较前检查输入 → 预览表头和原始记录**。两侧各显示全部 4 条订单，附表头和 CSV 物理行号。
+展开 **高级规则、复核与快照** 并编辑规则簿，点击 **收起高级工具** 收起，再展开即可找到原草稿。
 
 [实操攻略与可下载的对账案例](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0)
 

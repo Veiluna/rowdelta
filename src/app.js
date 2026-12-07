@@ -812,6 +812,12 @@
     }
 
 }
+{
+
+    for (const id of ['more-rules', 'column-mapping', 'key-profiles', 'selected-key-profile']) { const node = $(id); if (node && node.parentNode !== $('ux-rules-advanced')) $('ux-rules-advanced').append(node); }
+    if ($('review-panel') && $('review-panel').parentNode !== $('ux-advanced')) $('ux-advanced').append($('review-panel'));
+
+}
   }
   function setupUx() {
 {
@@ -863,6 +869,13 @@
 
     const previews = uxPanel('ux-previews', L('Preview source structure and rows', "预览表头和原始记录")); $('identity-rules').before(previews);
     for (const side of ['before', 'after']) { const area = make('section'); area.id = 'ux-preview-' + side; previews.append(area); }
+
+}
+{
+
+    const advanced = make('details', undefined, 'ux-panel'); advanced.id = 'ux-advanced'; advanced.append(make('summary', L('Advanced rules, review and snapshots', "高级规则、复核与快照"))); $('results').after(advanced); advanced.append($('major-panel'));
+    const rulesAdvanced = make('details', undefined, 'ux-panel'); rulesAdvanced.id = 'ux-rules-advanced'; rulesAdvanced.append(make('summary', L('Advanced matching rules and key quality', "高级匹配规则与主键质量"))); $('compare').before(rulesAdvanced);
+    $('results').before(uxButton('ux-collapse', L('Collapse advanced workspaces', "收起高级工具"), () => { advanced.open = false; rulesAdvanced.open = false; }));
 
 }
     const preflight = make('details', undefined, 'ux-panel'); preflight.id = 'ux-preflight';
