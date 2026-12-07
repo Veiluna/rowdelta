@@ -1,12 +1,12 @@
-# RowDelta 3.19.0
+# RowDelta 3.20.0
 
-[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.19.0/rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
+[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.20.0/rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
 
-## 只移除一个筛选条件
+## 按变化字段定位记录
 
 双击下载的 `rowdelta.html`。分别选择[旧文件 CSV](examples/orders-before.csv)和[新文件 CSV](examples/orders-after.csv)，选 `order_id` 为主键，点击“比较文件”。使用自己的导出数据时，按相同步骤选择旧、新两份 UTF-8 CSV。
 
-选择 **已修改** 并搜索 **Ada**。点 **搜索: Ada ×** 后重新显示两条改动，类型筛选仍为 已修改。
+将类型设为 已修改，再选择 **total** 字段。只剩 1 条匹配改动，订单号为 ORD-101。
 
 [实操攻略与可下载的对账案例](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0)
 

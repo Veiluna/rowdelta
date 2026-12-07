@@ -63,6 +63,11 @@ test('UX 3.19 removing one chip preserves other filters', async () => {
  const a=openApp(root); await a.get('ux-orders').click(); a.get('type-filter').value='changed'; a.get('text-filter').value='Ada'; await a.get('text-filter').fire('input'); await a.get('ux-clear-text-filter').click(); assert.equal(a.get('type-filter').value,'changed'); assert.equal(a.get('text-filter').value,'');
 });
 
+
+test('UX 3.20 field focus counts real filtered changes', async () => {
+ const a=openApp(root); await a.get('ux-orders').click(); a.get('type-filter').value='changed'; a.get('field-filter').value='total'; await a.get('field-filter').fire('change'); assert.match(a.get('ux-field-count').textContent,/1 matching/); assert.match(a.get('records').textContent,/ORD-101/);
+});
+
 test('workflow source step follows the missing side and a cancelled demo preserves data', async () => {
   const app = openApp(root);
   await app.input('before', 'id,v\n1,external');

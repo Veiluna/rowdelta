@@ -880,6 +880,11 @@
     if (state.result) for (const [id, label, base] of [['type-filter', L('Type', "类型"), 'differences'], ['field-filter', L('Field', "字段"), ''], ['text-filter', L('Search', "搜索"), '']]) { const control = $(id); if (control.value !== base) $('ux-filter-chips').append(uxButton('ux-clear-' + id, label + ': ' + (id === 'type-filter' ? enumText(control.value) : control.value) + ' ×', () => { control.value = base; renderRecords(); })); }
 
 }
+{
+
+    if (state.result) $('ux-field-count').textContent = ($('field-filter').value ? L('Field ', "字段 ") + $('field-filter').value : L('All changed fields', "全部变更字段")) + ': ' + C.filterRecords(state.result, currentFilter()).length + L(' matching entries under current type and search filters. Unresolved entries have unknown field differences.', " 条符合当前类型和搜索条件。待核对记录的字段变化未知。");
+
+}
   }
   function setupUx() {
 {
@@ -968,6 +973,11 @@
 {
 
     const chips = make('div'); chips.id = 'ux-filter-chips'; chips.setAttribute('aria-label', L('Active filters', "当前筛选")); $('filters').after(chips);
+
+}
+{
+
+    const count = make('p'); count.id = 'ux-field-count'; count.setAttribute('role', 'status'); $('filters').after(count);
 
 }
     const preflight = make('details', undefined, 'ux-panel'); preflight.id = 'ux-preflight';
