@@ -21,6 +21,13 @@ test('UX 3.11 pair preview is atomic and requires current confirmation', async (
   await a.get('compare').click(); assert.match(a.get('counts').textContent,/1changed/);
 });
 
+
+test('UX 3.12 order example runs real reconciliation with documented counts', async () => {
+  const a = openApp(root); await a.get('ux-orders').click();
+  assert.match(a.get('counts').textContent,/2changed/); assert.match(a.get('counts').textContent,/1added/);
+  assert.equal(a.controls('key').find(x=>x.checked).value,'order_id');
+});
+
 test('workflow source step follows the missing side and a cancelled demo preserves data', async () => {
   const app = openApp(root);
   await app.input('before', 'id,v\n1,external');

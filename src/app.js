@@ -798,6 +798,9 @@
 {
 
 }
+{
+
+}
   }
   function setupUx() {
 {
@@ -827,6 +830,22 @@
       for (const side of ['before', 'after']) { generation[side]++; $(side + '-file').value = ''; $(side + '-delimiter').value = 'auto'; }
       invalidate(); columnMapping = []; loaded('before', draft.a, 'pair-before.csv', draft.left); loaded('after', draft.b, 'pair-after.csv', draft.right); output.textContent = L('Pair applied. Review key columns, then compare.', "两侧文件已替换。请检查主键再比较。"); uxPairDraft = null; $('ux-pair-apply').disabled = true;
     }), uxButton('ux-pair-cancel', L('Cancel pair draft', "取消两侧草稿"), () => { uxPairDraft = null; $('ux-pair-before').value = ''; $('ux-pair-after').value = ''; $('ux-pair-apply').disabled = true; output.textContent = L('Draft cancelled. Current sources are unchanged.', "已取消草稿，当前文件仍可使用。"); }), output); $('ux-pair-apply').disabled = true;
+
+}
+{
+
+    const scenarios = uxPanel('ux-scenarios', L('Start with an example', "用示例开始")); scenarios.open = true;
+    scenarios.append(make('p', L('Synthetic order reconciliation: two changed orders, one addition, one removal, one unchanged order. Download the same inputs from examples/orders-before.csv and examples/orders-after.csv.', "合成订单包含 2 条修改、1 条新增、1 条移除及 1 条未变化。两个 CSV 下载按钮提供同一组示例数据。"), 'muted'));
+    const orderConfirm = make('div'); orderConfirm.id = 'ux-orders-confirm'; orderConfirm.hidden = true; orderConfirm.append(make('p', L('Loading the example replaces both current sources and comparison rules.', "载入示例将替换两侧文件和比较规则。")));
+    const loadOrders = () => {
+      const a = UX_ORDERS_BEFORE, b = UX_ORDERS_AFTER;
+      invalidate(); columnMapping = []; Object.assign(savedRules, { keys: ['order_id'], ignoreColumns: [], trimValues: false, ignoreCase: false, tolerances: [] });
+      for (const side of ['before', 'after']) { generation[side]++; $(side + '-delimiter').value = ','; $(side + '-file').value = ''; }
+      loaded('before', C.parseCSV(a), 'orders-before.csv', a); loaded('after', C.parseCSV(b), 'orders-after.csv', b); updateKeys(['order_id']); run();
+      orderConfirm.hidden = true;
+    };
+    scenarios.append(uxButton('ux-orders', L('Compare order example', "比较示例订单"), () => { if (state.before || state.after || originals.before || originals.after || $('before-file').files?.length || $('after-file').files?.length) orderConfirm.hidden = false; else loadOrders(); }), uxButton('ux-orders-before', L('Download orders before CSV', "下载旧订单 CSV"), () => download(UX_ORDERS_BEFORE + '\n', 'orders-before.csv', 'text/csv')), uxButton('ux-orders-after', L('Download orders after CSV', "下载新订单 CSV"), () => download(UX_ORDERS_AFTER + '\n', 'orders-after.csv', 'text/csv')));
+    orderConfirm.append(uxButton('ux-orders-accept', L('Replace with order example', "替换为订单示例"), loadOrders), uxButton('ux-orders-cancel', L('Keep current sources', "保留当前文件"), () => { orderConfirm.hidden = true; })); scenarios.append(orderConfirm);
 
 }
     uxReady = true; refreshUx();

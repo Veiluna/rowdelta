@@ -1,0 +1,5 @@
+order_id,customer,status,total
+ORD-100,Ada,paid,29.00
+ORD-101,Bo,paid,55.00
+ORD-103,Di,paid,8.00
+ORD-104,Eli,pending,20.00

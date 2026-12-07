@@ -1,12 +1,12 @@
-# RowDelta 3.11.0
+# RowDelta 3.12.0
 
-[Download this offline HTML](https://github.com/Veiluna/rowdelta/releases/download/v3.11.0/rowdelta.html) · [Try latest online](https://veiluna.github.io/rowdelta/) · [中文说明](README.md)
+[Download this offline HTML](https://github.com/Veiluna/rowdelta/releases/download/v3.12.0/rowdelta.html) · [Try latest online](https://veiluna.github.io/rowdelta/) · [中文说明](README.md)
 
-## Compare two pasted exports
+## Reconcile two order exports
 
-Open the downloaded `rowdelta.html` locally, then click **English ↗** to follow these English control labels in a new tab. Choose [Before CSV](examples/inventory-before.csv) and [After CSV](examples/inventory-after.csv) in the Before and After pickers, select **id** and click **Compare files**. For your own data, use any two UTF-8 CSV exports with a shared identity column.
+Open the downloaded `rowdelta.html` locally, then click **English ↗** to follow these English control labels in a new tab. Choose [Before CSV](examples/orders-before.csv) and [After CSV](examples/orders-after.csv) in the Before and After pickers, select **order_id** and click **Compare files**. For your own data, use any two UTF-8 CSV exports with a shared identity column.
 
-Expand **Paste a CSV pair**. Copy each linked CSV into its own box, choose **Preview pair**, then **Apply previewed pair** and **Compare files**. Cancelling a draft keeps the previous sources.
+Click **Compare order example**. The two download buttons save the exact example inputs. Load them through the ordinary file pickers and compare again to reproduce the totals.
 
 [Hands-on reconciliation guide and downloadable inputs](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0)
 
