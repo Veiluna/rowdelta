@@ -938,6 +938,9 @@
     $('ux-worklist-download').disabled = !state.result || !uxSelection.size;
 
 }
+{
+
+}
   }
   function setupUx() {
 {
@@ -1079,6 +1082,21 @@
     const worklist = uxPanel('ux-worklist', L('Export the selected worklist', "导出已选清单"));
     worklist.append(make('p', L('The text worklist contains stable comparison entry numbers, status and physical source lines. Original keys and cell values are omitted.', "文本清单包含本次比较内的条目编号、状态与物理行号，省略原始键值及单元格值。")));
     worklist.append(uxButton('ux-worklist-download', L('Download selected worklist', "下载所选工作清单"), () => { if (!state.result || !uxSelection.size) return; download(uxWorklist(), 'rowdelta-worklist.txt', 'text/plain;charset=utf-8'); }));
+
+}
+{
+
+    const reset = uxPanel('ux-reset', L('Start another comparison', "开始下一次比较")); const confirm = make('div'); confirm.id = 'ux-reset-confirm'; confirm.hidden = true;
+    reset.append(uxButton('ux-reset-request', L('Reset current comparison', "重置当前比较"), () => { confirm.hidden = false; }));
+    confirm.append(make('p', L('Reset clears both sources, pasted drafts, matching rules, results and selected worklist entries. Rulebook and snapshot drafts stay available in Advanced tools.', "重置将清除两侧文件、粘贴草稿、匹配规则、结果和交接选择。高级工具中的规则簿和快照草稿会保留。")));
+    confirm.append(uxButton('ux-reset-cancel', L('Cancel reset', "取消重置"), () => { confirm.hidden = true; }), uxButton('ux-reset-accept', L('Clear sources and start again', "清空文件并重新开始"), () => {
+      invalidate(); columnMapping = []; Object.assign(savedRules, { keys: [], ignoreColumns: [], trimValues: false, ignoreCase: false, tolerances: [] }); uxPreviousKeys = null; uxPairDraft = null;
+      for (const side of ['before', 'after']) { generation[side]++; state[side] = null; originals[side] = null; names[side] = ''; fileErrors[side] = ''; $(side + '-file').value = ''; $(side + '-paste').value = ''; $(side + '-delimiter').value = 'auto'; $(side + '-name').textContent = side === 'before' ? L('Choose your baseline', "选择旧文件") : L('Choose your revision', "选择新文件"); $(side + '-hint').textContent = L('Select a UTF-8 CSV file', "选择 UTF-8 编码的 CSV 文件"); $('ux-pair-' + side).value = ''; }
+      $('review-panel')?.remove();
+      for (const id of ['acceptance-output','snapshot-output','counts','records','schema','diagnostics','filters','exports','visible-count','field-summary','ux-handoff-counts','ux-filter-chips','ux-field-count','ux-focused-entry','ux-position','ux-field-frequency','ux-unresolved-list','ux-result-empty']) $(id)?.replaceChildren();
+      $('ux-orders-confirm').hidden = true;
+      $('ux-pair-apply').disabled = true; $('ux-pair-output').textContent = ''; $('config-status').textContent = ''; $('ux-line-output').replaceChildren(); updateKeys([], false); showErrors(); confirm.hidden = true;
+    })); reset.append(confirm);
 
 }
     const preflight = make('details', undefined, 'ux-panel'); preflight.id = 'ux-preflight';

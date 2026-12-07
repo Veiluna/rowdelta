@@ -57,3 +57,12 @@ test('zero-frequency columns do not open unrelated records', async () => {
   const button = a.get('ux-field-frequency').children.find(el=>el.textContent.startsWith('same:'));
   assert.ok(button && (button.tagName !== 'BUTTON' || button.disabled));
 });
+
+test('reset clears old review output and the searched key', async () => {
+  const a=openApp(root);
+  await a.get('ux-orders').click(); a.get('review-key').value='["ORD-100"]'; a.get('review-mode').value='key';
+  await a.get('review-run').click(); const output=a.get('review-output');
+  await a.get('ux-reset-request').click(); await a.get('ux-reset-accept').click();
+  assert.ok(!a.get('review-output') || !a.get('review-output').textContent);
+  assert.ok(!a.get('review-key') || !a.get('review-key').value);
+});
