@@ -1,0 +1,11 @@
+{
+  "project": "rowdelta",
+  "version": "3.0.0",
+  "artifact": "rowdelta.html",
+  "before_sha256": "3ca8dca3d866e3df9a2ce451211f7997203b1c94a8077beaf2db7683342d1f59",
+  "after_sha256": "14e845ec708e5a31b846f1ab73054fed4b9a79b72ff3614b95e19332e739341e",
+  "regression": "test/round2.test.cjs",
+  "runtime_evidence": [
+    "ROUND2_BROWSER.json"
+  ]
+}

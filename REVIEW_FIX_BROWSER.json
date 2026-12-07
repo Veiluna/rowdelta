@@ -1,9 +1,9 @@
 {
-  "version": "2.9.0",
+  "version": "3.0.0",
   "chromium": "159.0.8154.6",
   "actual_browser": true,
   "draft_persistence": true,
-  "independent_snapshot_workspace": false,
+  "independent_snapshot_workspace": true,
   "errors": [],
   "external_requests": []
 }

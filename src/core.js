@@ -191,7 +191,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '2.9.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '3.0.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -552,13 +552,76 @@
       const minimum = rule.kind === 'min-unchanged';
       return { rule, observed: observed ?? null, status: observed === undefined ? 'unknown' : (minimum ? observed >= rule.limit : observed <= rule.limit) ? 'pass' : 'fail' };
     });
-    return { schema: 'rowdelta.acceptance/1', toolVersion: '2.9.0', scope: 'Current comparison; counts do not certify production correctness.', status: checks.some(item => item.status === 'fail') ? 'fail' : checks.some(item => item.status === 'unknown') ? 'unknown' : 'pass', checks };
+    return { schema: 'rowdelta.acceptance/1', toolVersion: '3.0.0', scope: 'Current comparison; counts do not certify production correctness.', status: checks.some(item => item.status === 'fail') ? 'fail' : checks.some(item => item.status === 'unknown') ? 'unknown' : 'pass', checks };
   }
   function acceptanceDemo() {
     return { schema: 'rowdelta.rules/1', rules: [{"id": "budget-max-unresolved", "kind": "max-unresolved", "limit": 0}, {"id": "budget-max-added", "kind": "max-added", "limit": 0}, {"id": "budget-max-removed", "kind": "max-removed", "limit": 0}, {"id": "budget-max-changed", "kind": "max-changed", "limit": 0}, {"id": "budget-min-unchanged", "kind": "min-unchanged", "limit": 100}, {"id": "budget-max-field-changes", "kind": "max-field-changes", "limit": 0, "column": "stock"}, {"id": "budget-max-blank-keys", "kind": "max-blank-keys", "limit": 0, "side": "before"}, {"id": "budget-max-duplicate-groups", "kind": "max-duplicate-groups", "limit": 0, "side": "before"}, {"id": "budget-max-wide-changes", "kind": "max-wide-changes", "limit": 0, "width": 1}] };
   }
+  const snapshotMetrics = ["statuses"];
+  function plain(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
+  function safeCounter(value) { return Number.isSafeInteger(value) && value >= 0; }
+  function canonical(value) {
+    if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
+    if (plain(value)) return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical(value[key])).join(',') + '}';
+    return JSON.stringify(value);
+  }
+  function reconciliationSnapshot(result, before, after) {
+    if (!result) throw new Error('Compare sources first.');
+    const metrics = { statuses: Object.entries(result.counts).map(([key, count]) => ({ identity: [key], count })) };
 
-  const api = { rulebook, acceptance, acceptanceDemo,  review, reviewModes, parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, selectedKeyProfile, mappedHeaders, exportConfig, importConfig };
+    return { schema: 'rowdelta.snapshot/1', toolVersion: '3.0.0', semantics: JSON.parse(JSON.stringify({ rules: result.rules, headers: { before: before.headers, after: after.headers } })), metrics };
+  }
+  function loadSnapshot(value) {
+    const item = typeof value === 'string' ? JSON.parse(value) : value;
+    const keys = ['schema', 'toolVersion', 'semantics', 'metrics'];
+    if (!plain(item) || Object.keys(item).sort().join('|') !== keys.sort().join('|') || item.schema !== 'rowdelta.snapshot/1' || typeof item.toolVersion !== 'string' || !plain(item.metrics) || !plain(item.semantics) || Object.keys(item.semantics).sort().join('|') !== 'headers|rules') throw new Error('Invalid snapshot.');
+    const headers = item.semantics.headers;
+    if (!plain(headers) || Object.keys(headers).sort().join('|') !== 'after|before' || ['before', 'after'].some(side => !Array.isArray(headers[side]) || headers[side].some(name => typeof name !== 'string' || !name.trim()) || new Set(headers[side]).size !== headers[side].length)) throw new Error('Invalid snapshot headers.');
+    const empty = side => ({ headers: headers[side], rows: [], delimiter: ',' });
+    const parsed = compare(empty('before'), empty('after'), item.semantics.rules);
+    const normalized = parsed.rules;
+    const columns = [...new Set([...parsed.schema.before, ...parsed.schema.after])].filter(column => !normalized.ignoreColumns.includes(column));
+    if (canonical(normalized) !== canonical(item.semantics.rules)) throw new Error('Invalid snapshot rules.');
+    if (!Array.isArray(item.metrics.statuses) || Object.keys(item.metrics).some(name => !snapshotMetrics.includes(name))) throw new Error('Unsupported snapshot metrics.');
+    for (const [name, rows] of Object.entries(item.metrics)) {
+      if (!Array.isArray(rows)) throw new Error('Invalid metric rows.');
+      const seen = new Set();
+      for (const row of rows) {
+        if (!plain(row) || Object.keys(row).sort().join('|') !== 'count|identity' || !Array.isArray(row.identity) || !row.identity.length || row.identity.some(v => typeof v !== 'string') || !safeCounter(row.count) || seen.has(canonical(row.identity))) throw new Error('Invalid metric counter.');
+        seen.add(canonical(row.identity));
+
+      }
+      if (name === 'statuses' && (rows.length !== 5 || rows.some(row => row.identity.length !== 1 || !['added', 'removed', 'changed', 'unchanged', 'unresolved'].includes(row.identity[0])))) throw new Error('Invalid status counters.');
+    }
+    const status = Object.fromEntries(item.metrics.statuses.map(row => [row.identity[0], row.count]));
+    if (!safeCounter(Object.values(status).reduce((sum, value) => sum + value, 0))) throw new Error('Status total exceeds exact counter range.');
+    const oneSided = new Set([...parsed.schema.added, ...parsed.schema.removed].filter(column => !normalized.ignoreColumns.includes(column)));
+    if (oneSided.size && status.unchanged) throw new Error('Unchanged entries contradict participating one-sided columns.');
+    if (item.metrics.fields?.some(row => oneSided.has(row.identity[0]) && row.count !== status.changed)) throw new Error('One-sided field count contradicts changed entries.');
+    const maximumWidth = columns.length - normalized.keys.length; if (!maximumWidth && status.changed) throw new Error('Changed entries need a participating non-key field.');
+    return JSON.parse(JSON.stringify(item));
+  }
+  function compareSnapshots(beforeValue, afterValue, options = {}) {
+    const before = loadSnapshot(beforeValue), after = loadSnapshot(afterValue);
+    const compatible = canonical(before.semantics) === canonical(after.semantics);
+    const report = { schema: 'rowdelta.snapshot-diff/1', toolVersion: '3.0.0', compatible, scope: 'Aggregate count changes between supplied snapshots; unrecorded metrics stay unknown.', items: [] };
+
+    for (const metric of snapshotMetrics) {
+      const left = before.metrics[metric], right = after.metrics[metric];
+      const independent = false;
+      if (!left || !right || (!compatible && !independent)) { report.items.push({ metric, status: 'unknown', reason: !compatible ? 'incompatible comparison semantics' : 'metric not recorded on both sides' }); continue; }
+      const a = new Map(left.map(row => [canonical(row.identity), row]));
+      const b = new Map(right.map(row => [canonical(row.identity), row]));
+      for (const key of [...new Set([...a.keys(), ...b.keys()])].sort()) {
+        const l = a.get(key)?.count || 0, r = b.get(key)?.count || 0;
+        report.items.push({ metric, identity: (a.get(key) || b.get(key)).identity, before: l, after: r, delta: r - l, scope: independent ? 'source column inventory; independent of comparison count semantics' : 'same comparison semantics' });
+      }
+    }
+
+    return report;
+  }
+
+  const api = { rulebook, acceptance, acceptanceDemo, reconciliationSnapshot, loadSnapshot, compareSnapshots,  review, reviewModes, parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, selectedKeyProfile, mappedHeaders, exportConfig, importConfig };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

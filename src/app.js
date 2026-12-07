@@ -567,6 +567,34 @@
     const importLabel = make('label', 'Import rulebook '); importLabel.append(file);
     panel.append(book, importLabel, run, save, demo, output);
     const decision = make('button', 'Download acceptance decisions', 'secondary'); decision.id = 'acceptance-download'; decision.addEventListener('click', () => { try { download(JSON.stringify(C.acceptance(state.result, state.before, state.after, book.value), null, 2) + '\n', 'rowdelta-acceptance.json', 'application/json'); } catch { output.textContent = 'Invalid rulebook.'; } }); panel.append(decision);
+        panel.append(make('h2', 'Cross-run reconciliation snapshots'));
+    panel.append(make('p', 'Save a value-free snapshot, then import two snapshot JSON files for an offline count comparison. Different rules or headers produce unknown deltas.', 'muted'));
+    const left = make('textarea'); left.id = 'snapshot-before'; left.rows = 10; left.setAttribute('aria-label', 'Before snapshot JSON');
+    const right = make('textarea'); right.id = 'snapshot-after'; right.rows = 10; right.setAttribute('aria-label', 'After snapshot JSON');
+    const diff = make('pre'); diff.id = 'snapshot-output'; diff.className = 'raw'; diff.setAttribute('aria-live', 'polite');
+    for (const [side, target] of [['before', left], ['after', right]]) {
+      const input = make('input'); input.id = 'snapshot-import-' + side; input.type = 'file'; input.accept = '.json,application/json'; input.setAttribute('aria-label', 'Import ' + side + ' snapshot');
+      input.addEventListener('change', async () => { try { target.value = JSON.stringify(C.loadSnapshot(await input.files[0].text()), null, 2); } catch { diff.textContent = 'Invalid snapshot import.'; } });
+      const importLabel = make('label', 'Import ' + side + ' snapshot '); importLabel.append(input);
+      panel.append(make('h3', side === 'before' ? 'Earlier reconciliation snapshot' : 'Later reconciliation snapshot'), importLabel, target);
+    }
+    const capture = make('button', 'Save current snapshot', 'secondary'); capture.id = 'snapshot-save';
+    capture.addEventListener('click', () => { try { const text = JSON.stringify(C.reconciliationSnapshot(state.result, state.before, state.after), null, 2) + '\n'; right.value = text; download(text, 'rowdelta-snapshot.json', 'application/json'); } catch { diff.textContent = 'Compare sources first.'; } });
+    const compare = make('button', 'Compare snapshots', 'secondary'); compare.id = 'snapshot-compare';
+
+    const render = () => { try { diff.textContent = JSON.stringify(C.compareSnapshots(left.value, right.value, {}), null, 2); } catch { diff.textContent = 'Invalid snapshots or threshold. No input fragments are displayed.'; } };
+    compare.addEventListener('click', render);
+    const example = make('button', 'Run cross-run demo', 'secondary'); example.id = 'snapshot-demo';
+    example.addEventListener('click', () => {
+      const a = C.parseCSV('id,amount,stock\n1,10,1\n2,20,1\n,30,1\n9,90,1\n9,91,1');
+      const b = C.parseCSV('id,amount,stock\n1,11,2\n3,30,1\n,30,1\n9,90,1\n9,92,1');
+      const c = C.parseCSV('id,amount,stock\n1,10,1\n2,20,1\n4,40,1\n,30,1\n,31,1\n9,93,1\n9,94,1');
+      left.value = JSON.stringify(C.reconciliationSnapshot(C.compare(a, b, { keys: ['id'] }), a, b), null, 2);
+      right.value = JSON.stringify(C.reconciliationSnapshot(C.compare(a, c, { keys: ['id'] }), a, c), null, 2);
+      render();
+    });
+    panel.append(capture, compare, example, diff);
+
 
   }
 

@@ -1,0 +1,12 @@
+{
+  "version": "3.0.0",
+  "chromium": "159.0.8154.6",
+  "sha256": "14e845ec708e5a31b846f1ab73054fed4b9a79b72ff3614b95e19332e739341e",
+  "rejected_import_and_paste": [
+    "added-unchanged",
+    "removed-unchanged"
+  ],
+  "real_ambiguous_snapshot_accepted": true,
+  "errors": [],
+  "external_requests": []
+}

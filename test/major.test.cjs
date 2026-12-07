@@ -23,3 +23,13 @@ test('max-duplicate-groups evaluates actual evidence',()=>{ const got=check({"id
 test('max-wide-changes evaluates actual evidence',()=>{ const got=check({"id": "max-wide-changes", "kind": "max-wide-changes", "limit": 0, "width": 2}); assert.equal(got.observed,1); assert.equal(got.status,'fail'); });
 test('unknown field stays unknown',()=>assert.equal(check({id:'unknown',kind:'max-field-changes',column:'absent',limit:0}).status,'unknown'));
 test('acceptance decisions have a real download entry',()=>assert.ok(require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/app.js'),'utf8').includes("decision.id = 'acceptance-download'")));
+test('snapshot import rejects corrupt counters and rules and compares exact semantics',()=>{
+  const left=C.reconciliationSnapshot(r,a,b), right=C.reconciliationSnapshot(C.compare(a,a,{keys:['id']}),a,a);
+  const report=C.compareSnapshots(left,right); assert.equal(report.compatible,true); assert.equal(report.items.find(x=>x.metric==='statuses'&&x.identity[0]==='added').delta,-1);
+  const bad=JSON.parse(JSON.stringify(left));bad.metrics.statuses[0].count=-1;assert.throws(()=>C.loadSnapshot(bad));
+  const incompatible=C.reconciliationSnapshot(C.compare(a,b,{keys:['id'],ignoreCase:true}),a,b);
+  assert.equal(C.compareSnapshots(left,incompatible).compatible,false); assert.ok(C.compareSnapshots(left,incompatible).items.filter(x=>x.metric!=='unmapped').every(x=>x.status==='unknown'));
+  const legacy=JSON.parse(JSON.stringify(left)); delete legacy.metrics.fields;
+  const unknown=C.compareSnapshots(legacy,left).items.find(x=>x.metric==='fields'); if(unknown) assert.equal(unknown.status,'unknown');
+});
+test('snapshot records statuses',()=>assert.ok(Array.isArray(C.reconciliationSnapshot(r,a,b).metrics['statuses'])));

@@ -1,10 +1,10 @@
-# RowDelta 2.9.0
+# RowDelta 3.0.0
 
-[Download single-file release](https://github.com/Veiluna/rowdelta/releases/download/v2.9.0/rowdelta.html) · [Try online](https://veiluna.github.io/rowdelta/) · [中文说明](README.zh-CN.md)
+[Download single-file release](https://github.com/Veiluna/rowdelta/releases/download/v3.0.0/rowdelta.html) · [Try online](https://veiluna.github.io/rowdelta/) · [中文说明](README.zh-CN.md)
 
-**Downloadable acceptance decisions.**
+**Cross-run aggregate snapshots.**
 
-Download only `rowdelta.html` into an empty directory and open it locally. Click **Try the sample**, then **Run rulebook demo**. Edit the JSON, **Run acceptance rules**, import another rulebook, or **Download rulebook**.
+Download only `rowdelta.html` into an empty directory and open it locally. Click **Try the sample**, then **Run rulebook demo**. Edit the JSON, **Run acceptance rules**, import another rulebook, or **Download rulebook**. Click **Run cross-run demo** to populate two independently computed synthetic snapshots and compare them. **Save current snapshot** downloads the current comparison; import two saved snapshots or paste JSON and click **Compare snapshots**.
 
 ## New workflow
 
@@ -69,7 +69,7 @@ The editable demo rulebook intentionally fails budgets so the output demonstrate
 
 ## Behavior and evidence boundaries
 
-Rulebooks use `rowdelta.rules/1`, distinct nonempty `id` values and exact supported fields. Counts are reconciliation entries, with unresolved groups left unpaired. Imported JSON is validated; errors do not echo cell values. The acceptance panel works on the full current comparison independently of display filters. Edited and imported rulebooks stay in this tab across source changes and comparison reruns; only an explicit rulebook demo replaces them. When the CSV comparison changes, its previous decision is marked for rerun. Field budgets count known changed entries only; an unknown/ignored field returns unknown. Blank-key budgets use the complete selected original key tuple per source. Duplicate-group budgets use complete nonblank selected original key tuples per source. Modification width counts known modified fields on changed entries.
+Rulebooks use `rowdelta.rules/1`, distinct nonempty `id` values and exact supported fields. Counts are reconciliation entries, with unresolved groups left unpaired. Imported JSON is validated; errors do not echo cell values. The acceptance panel works on the full current comparison independently of display filters. Edited and imported rulebooks stay in this tab across source changes and comparison reruns; only an explicit rulebook demo replaces them. When the CSV comparison changes, its previous decision is marked for rerun. Field budgets count known changed entries only; an unknown/ignored field returns unknown. Blank-key budgets use the complete selected original key tuple per source. Duplicate-group budgets use complete nonblank selected original key tuples per source. Modification width counts known modified fields on changed entries. Snapshots use `rowdelta.snapshot/1`. Only metrics implemented in this version are captured. Both snapshots must have identical comparison rules and source headers for comparison-count deltas; mismatches yield unknown. Metrics not recorded on one side remain unknown. Within a metric recorded on both sides, a missing bucket means zero observations. These are aggregate evidence, not production correctness assertions. Snapshots contain field names, physical line indexes, aggregate counts and rule semantics; no cell or key values. The independent snapshot workspace is available immediately without loading CSV. Both imported drafts and their comparison output remain across CSV changes; capturing the current comparison only replaces the later snapshot. Imported metrics must satisfy the known count relationships available in this version. A column present on only one side after mapping and included in the comparison changes on every resolved matched row. The unchanged count must then be zero.
 
 ## Cumulative capabilities
 
@@ -83,6 +83,7 @@ Rulebooks use `rowdelta.rules/1`, distinct nonempty `id` values and exact suppor
 - Composite duplicate-group budgets
 - Modification width budgets
 - Downloadable acceptance decisions
+- Cross-run aggregate snapshots
 
 ## Retained 1.x comparison and review guide
 
