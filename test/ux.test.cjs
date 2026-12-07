@@ -12,6 +12,15 @@ test('UX 3.10 workflow follows actual source and comparison state', async () => 
   await a.get('compare').click(); assert.equal(a.get('ux-step-results').disabled,false);
 });
 
+
+test('UX 3.11 pair preview is atomic and requires current confirmation', async () => {
+  const a = openApp(root); await a.get('example').click();
+  a.get('ux-pair-before').value='id,v\n2,x'; a.get('ux-pair-after').value='id,v\n2,y';
+  await a.get('ux-pair-preview').click(); assert.equal(a.get('before-name').textContent,'inventory-before.csv');
+  await a.get('ux-pair-apply').click(); assert.equal(a.get('before-name').textContent,'pair-before.csv');
+  await a.get('compare').click(); assert.match(a.get('counts').textContent,/1changed/);
+});
+
 test('workflow source step follows the missing side and a cancelled demo preserves data', async () => {
   const app = openApp(root);
   await app.input('before', 'id,v\n1,external');

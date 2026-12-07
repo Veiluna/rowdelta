@@ -47,12 +47,12 @@ test('unapplied drafts travel with their source without replacing the applied da
   }
 });
 
-test('an invalid pasted replacement immediately shows the new source identity', async () => {
+test('an invalid paste preserves the previous source identity and reports its own error', async () => {
   const app = openApp(path.resolve(__dirname, '..'));
   await app.input('before', 'id,v\n1,old', 'old-file.csv');
   app.get('before-paste').value = 'id,v\n1';
   await app.get('before-use-paste').click();
-  assert.equal(app.get('before-name').textContent, 'before-pasted.csv');
+  assert.equal(app.get('before-name').textContent, 'old-file.csv');
   assert.match(app.get('error').textContent, /expected 2/);
 });
 

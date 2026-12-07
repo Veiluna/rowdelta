@@ -318,13 +318,19 @@
     area.setAttribute('aria-label', enumText(side) + L(' CSV text', "的 CSV 文本")); area.placeholder = 'id,value\n001,example';
     const use = make('button', L('Use pasted text', "使用粘贴内容"), 'secondary'); use.id = side + '-use-paste';
     use.addEventListener('click', () => {
-      generation[side]++; fileErrors[side] = ''; invalidate(); state[side] = null; updateKeys();
-      const text = area.value; originals[side] = text; names[side] = side + '-pasted.csv';
-      $(side + '-name').textContent = names[side]; $(side + '-file').value = '';
-      try { loaded(side, parseSource(side, text), names[side], text); }
-      catch (cause) { $(side + '-hint').textContent = L('Pasted text could not be read', "无法读取粘贴内容"); fileErrors[side] = displayError(cause.message); showErrors(); }
+      const text = area.value;
+      let parsed;
+      try { parsed = parseSource(side, text); }
+      catch (cause) { fileErrors[side] = displayError(cause.message); showErrors(); return; }
+      generation[side]++; invalidate(); $(side + '-file').value = '';
+      loaded(side, parsed, side + '-pasted.csv', text);
     });
-    paste.append(area, use);
+    const discard = make('button', L('Discard paste draft', '放弃粘贴草稿'), 'secondary');
+    discard.id = side + '-discard-paste';
+    discard.addEventListener('click', () => {
+      area.value = ''; fileErrors[side] = ''; showErrors();
+    });
+    paste.append(area, use, discard);
     const optionsPanel = make('details', undefined, 'ux-source-options');
     optionsPanel.append(make('summary', L('Separator and pasted text', "分隔符与粘贴输入")), wrapper, paste);
     container.append(optionsPanel);
@@ -789,6 +795,9 @@
     for (const id of ['sources', 'rules', 'results']) $('ux-step-' + id).setAttribute('aria-current', id === (state.result ? 'results' : ready ? 'rules' : 'sources') ? 'step' : 'false');
 
 }
+{
+
+}
   }
   function setupUx() {
 {
@@ -800,6 +809,24 @@
     }
     $('source-inputs').before(nav);
     const status = make('p'); status.id = 'ux-progress'; status.setAttribute('role', 'status'); nav.append(status);
+
+}
+{
+
+    const pair = uxPanel('ux-pair', L('Paste a CSV pair', "成对粘贴 CSV"));
+    pair.append(make('p', L('Paste both sources, preview their structure, then replace the current pair together. Existing sources stay intact when preview fails.', "分别粘贴两侧内容，预览结构后一次替换两份文件。预览失败时保留当前文件。"), 'muted'));
+    for (const side of ['before', 'after']) { const area = make('textarea'); area.id = 'ux-pair-' + side; area.rows = 4; area.setAttribute('aria-label', L('Pair ', "成对粘贴：") + enumText(side) + L(' CSV', " CSV")); area.addEventListener('input', () => { uxPairDraft = null; $('ux-pair-apply').disabled = true; }); pair.append(uxLabel(enumText(side), area)); }
+    const output = make('p'); output.id = 'ux-pair-output'; output.setAttribute('role', 'status');
+    pair.append(uxButton('ux-pair-preview', L('Preview pair', "预览两侧内容"), () => {
+      uxPairDraft = null; $('ux-pair-apply').disabled = true;
+      let failingSide = 'before';
+      try { const a = C.parseCSV($('ux-pair-before').value); failingSide = 'after'; const b = C.parseCSV($('ux-pair-after').value); uxPairDraft = { a, b, left: $('ux-pair-before').value, right: $('ux-pair-after').value }; output.textContent = L('Before: ', "旧文件：") + a.rows.length + L(' rows / ', " 行／") + a.headers.length + L(' columns. After: ', " 列；新文件：") + b.rows.length + L(' rows / ', " 行／") + b.headers.length + L(' columns. Confirm to replace both sources.', " 列。确认后将替换两侧文件。"); $('ux-pair-apply').disabled = false; }
+      catch (cause) { output.textContent = (failingSide === 'before' ? L('Before: ', "旧文件：") : L('After: ', "新文件：")) + displayError(cause.message); }
+    }), uxButton('ux-pair-apply', L('Apply previewed pair', "应用已预览的两侧内容"), () => {
+      const draft = uxPairDraft; if (!draft || draft.left !== $('ux-pair-before').value || draft.right !== $('ux-pair-after').value) { output.textContent = L('Preview the current pair before applying.', "请预览当前草稿后再应用。"); return; }
+      for (const side of ['before', 'after']) { generation[side]++; $(side + '-file').value = ''; $(side + '-delimiter').value = 'auto'; }
+      invalidate(); columnMapping = []; loaded('before', draft.a, 'pair-before.csv', draft.left); loaded('after', draft.b, 'pair-after.csv', draft.right); output.textContent = L('Pair applied. Review key columns, then compare.', "两侧文件已替换。请检查主键再比较。"); uxPairDraft = null; $('ux-pair-apply').disabled = true;
+    }), uxButton('ux-pair-cancel', L('Cancel pair draft', "取消两侧草稿"), () => { uxPairDraft = null; $('ux-pair-before').value = ''; $('ux-pair-after').value = ''; $('ux-pair-apply').disabled = true; output.textContent = L('Draft cancelled. Current sources are unchanged.', "已取消草稿，当前文件仍可使用。"); }), output); $('ux-pair-apply').disabled = true;
 
 }
     uxReady = true; refreshUx();

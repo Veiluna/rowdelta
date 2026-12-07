@@ -1,6 +1,6 @@
 {
-  "version": "3.10.0",
-  "artifactSha256": "98afcc37b76b0273ff5cd87fe831f8f9ce26927386c4f50ef737276d9a7a74f9",
+  "version": "3.11.0",
+  "artifactSha256": "0dce67018e3aa126a0360ff14358d097e31c12c5bd056a45530e922e308c9bb0",
   "engine": "Chromium headless shell（桌面浏览器）",
   "browser": "159.0.8154.6",
   "defaultLanguage": "zh-CN",
@@ -11,11 +11,13 @@
     1280
   ],
   "checks": [
-    "三步完成 CSV 比较"
+    "三步完成 CSV 比较",
+    "成对预览粘贴的 CSV"
   ],
-  "englishWorkflowChecks": 1,
+  "englishWorkflowChecks": 2,
   "regressions": [
     "中文复核、规则与快照报告；机器 JSON 和同名用户字段保持原文",
+    "R1 单侧错误保留文件与结果，取消草稿；成对草稿准确标明出错侧",
     "R8 验收范围、规则对象与上下限、缺失的观测值",
     "R9 指标身份、源列原文、口径和未记录原因、独立列清单及双语机器下载"
   ],

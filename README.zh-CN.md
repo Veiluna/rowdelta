@@ -1,12 +1,12 @@
-# RowDelta 3.10.0
+# RowDelta 3.11.0
 
-[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.10.0/rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
+[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.11.0/rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
 
-## 三步完成 CSV 比较
+## 成对预览粘贴的 CSV
 
 双击下载的 `rowdelta.html`。分别选择[旧文件 CSV](examples/inventory-before.csv)和[新文件 CSV](examples/inventory-after.csv)，选 `id` 为主键，点击“比较文件”。使用自己的导出数据时，按相同步骤选择旧、新两份 UTF-8 CSV。
 
-先选择旧文件，点 **1 · 添加文件** 定位到新文件选择框。加载两份文件后选主键、比较，再点 **3 · 核对与导出** 定位到结果。
+展开 **成对粘贴 CSV**，将下方两份 CSV 的完整内容分别粘贴，点击 **预览两侧内容** 核对行列数，点击 **应用已预览的两侧内容** 后比较。取消草稿会保留原文件。
 
 [实操攻略与可下载的对账案例](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0)
 
