@@ -1,12 +1,12 @@
-# RowDelta 3.24.0
+# RowDelta 3.25.0
 
-[Download this offline HTML](https://github.com/Veiluna/rowdelta/releases/download/v3.24.0/rowdelta.html) · [Try latest online](https://veiluna.github.io/rowdelta/) · [中文说明](README.md)
+[Download this offline HTML](https://github.com/Veiluna/rowdelta/releases/download/v3.25.0/rowdelta.html) · [Try latest online](https://veiluna.github.io/rowdelta/) · [中文说明](README.md)
 
-## Open evidence by field frequency
+## Investigate unresolved identities
 
-Open the downloaded `rowdelta.html` locally, then click **English ↗** to follow these English control labels in a new tab. Choose [Before CSV](examples/orders-before.csv) and [After CSV](examples/orders-after.csv) in the Before and After pickers, select **order_id** and click **Compare files**. For your own data, use any two UTF-8 CSV exports with a shared identity column.
+Open the downloaded `rowdelta.html` locally, then click **English ↗** to follow these English control labels in a new tab. Choose [Before CSV](examples/unresolved-before.csv) and [After CSV](examples/unresolved-after.csv) in the Before and After pickers, select **id** and click **Compare files**. For your own data, use any two UTF-8 CSV exports with a shared identity column.
 
-Click the **total** row in **Known field differences**. The field filter switches to total and the evidence includes ORD-101. Counts exclude unresolved pairings.
+Open **Investigate unresolved identities** and **Show unresolved entries**. Each blank key stays separate. The repeated key 9 has two source rows per side, on lines 3 and 4.
 
 [Hands-on reconciliation guide and downloadable inputs](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0)
 

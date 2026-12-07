@@ -88,6 +88,11 @@ test('UX 3.24 frequency shortcut opens the same real field evidence', async () =
  const a=openApp(root); await a.get('ux-orders').click(); const b=a.get('ux-field-frequency').children.find(x=>x.textContent.startsWith('total:')); assert.ok(b); await b.click(); assert.equal(a.get('field-filter').value,'total'); assert.match(a.get('records').textContent,/ORD-101/);
 });
 
+
+test('UX 3.25 unresolved queue distinguishes blank and ambiguous keys without pairing', async () => {
+ const a=openApp(root); await a.input('before','id,v\n,x\n9,a\n9,b'); await a.input('after','id,v\n,y\n9,c\n9,d'); await a.get('compare').click(); assert.match(a.get('ux-unresolved-list').textContent,/Empty key/); assert.match(a.get('ux-unresolved-list').textContent,/Before lines: 3, 4/); await a.get('ux-unresolved-focus').click(); assert.equal(a.get('type-filter').value,'unresolved');
+});
+
 test('workflow source step follows the missing side and a cancelled demo preserves data', async () => {
   const app = openApp(root);
   await app.input('before', 'id,v\n1,external');

@@ -1,12 +1,12 @@
-# RowDelta 3.24.0
+# RowDelta 3.25.0
 
-[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.24.0/rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
+[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.25.0/rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
 
-## 从字段变化次数打开证据
+## 调查空主键与重复主键
 
-双击下载的 `rowdelta.html`。分别选择[旧文件 CSV](examples/orders-before.csv)和[新文件 CSV](examples/orders-after.csv)，选 `order_id` 为主键，点击“比较文件”。使用自己的导出数据时，按相同步骤选择旧、新两份 UTF-8 CSV。
+双击下载的 `rowdelta.html`。分别选择[旧文件 CSV](examples/unresolved-before.csv)和[新文件 CSV](examples/unresolved-after.csv)，选 `id` 为主键，点击“比较文件”。使用自己的导出数据时，按相同步骤选择旧、新两份 UTF-8 CSV。
 
-在 **已知字段变化** 点 **total**。字段筛选切换到 total，可看到 ORD-101 的变化。未确定配对不计作已知字段变化。
+展开 **调查待核对主键**，点 **查看待核对条目**。空主键各自保留；重复键 9 在两侧均对应第 3、4 行，仍待人工核对。
 
 [实操攻略与可下载的对账案例](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0)
 

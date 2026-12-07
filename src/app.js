@@ -920,6 +920,11 @@
     if (state.result) { $('ux-field-frequency').append(make('p', L('Full-comparison counts. Unresolved pairings are excluded; their field differences remain unknown.', "以下为全部记录的计数。待核对组的字段变化未知，不计入汇总。"), 'muted')); for (const field of C.summarizeFields(state.result)) { const button = uxButton('', field.column + ': ' + field.changed + L(' changed, ', " 次修改，") + field.added + L(' added, ', " 次新增，") + field.removed + L(' removed', " 次移除"), () => { $('type-filter').value = 'differences'; $('field-filter').value = field.column; $('text-filter').value = ''; renderRecords(); }); button.disabled = field.total === 0; $('ux-field-frequency').append(button); } }
 
 }
+{
+
+    $('ux-unresolved-list').replaceChildren(); if (state.result) { const unresolved = state.result.records.filter(x => x.type === 'unresolved'); $('ux-unresolved-list').append(make('p', unresolved.length + L(' unresolved entries / groups. No rows are automatically paired.', " 条／组待核对。系统保留原始行，未自动配对。"))); for (const record of unresolved) $('ux-unresolved-list').append(make('p', ((record.reason && enumText(record.reason)) || L('Ambiguous residual duplicate identity.', "同一主键仍有多条记录，无法确定配对。")) + L(' Before lines: ', " 旧文件行号：") + (record.before.map(x => x.line).join(', ') || enumText('none')) + L('. After lines: ', "；新文件行号：") + (record.after.map(x => x.line).join(', ') || enumText('none')) + '.')); }
+
+}
   }
   function setupUx() {
 {
@@ -1043,6 +1048,12 @@
 {
 
     const frequencies = make('section', undefined, 'ux-panel'); frequencies.id = 'ux-field-frequency'; $('filters').before(frequencies);
+
+}
+{
+
+    const queue = uxPanel('ux-unresolved', L('Investigate unresolved identities', "调查待核对主键")); const list = make('div'); list.id = 'ux-unresolved-list'; queue.append(list);
+    queue.append(uxButton('ux-unresolved-focus', L('Show unresolved entries', "查看待核对条目"), () => { if (!state.result) return; $('type-filter').value = 'unresolved'; $('field-filter').value = ''; $('text-filter').value = ''; renderRecords(); }));
 
 }
     const preflight = make('details', undefined, 'ux-panel'); preflight.id = 'ux-preflight';

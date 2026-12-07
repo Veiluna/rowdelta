@@ -1,9 +1,9 @@
-# RowDelta 3.24.0
+# RowDelta 3.25.0
 
-## 从字段变化次数打开证据
+## 调查空主键与重复主键
 
-在 **已知字段变化** 点 **total**。字段筛选切换到 total，可看到 ORD-101 的变化。未确定配对不计作已知字段变化。
+展开 **调查待核对主键**，点 **查看待核对条目**。空主键各自保留；重复键 9 在两侧均对应第 3、4 行，仍待人工核对。
 
 默认简体中文，支持在独立标签页用英文操作。
 
-[下载单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.24.0/rowdelta.html) · [本版中文演示](https://github.com/Veiluna/rowdelta/blob/v3.24.0/README.md)
+[下载单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.25.0/rowdelta.html) · [本版中文演示](https://github.com/Veiluna/rowdelta/blob/v3.25.0/README.md)
