@@ -443,7 +443,7 @@ footer span span {
   color: var(--muted);
 }
 
-.record, .ux-line-evidence {
+.record, .ux-line-evidence, .ux-navigation-evidence {
   border: 1px solid var(--line);
   border-radius: 8px;
   margin: 12px 0;

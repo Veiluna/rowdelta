@@ -78,6 +78,11 @@ test('UX 3.22 line lookup includes continuation lines in quoted CSV', async () =
  const a=openApp(root); await a.input('before','id,v\n1,"first\nsecond"'); await a.input('after','id,v\n1,new'); await a.get('compare').click(); a.get('ux-line-number').value='3'; await a.get('ux-line-find').click(); assert.match(a.get('ux-line-output').textContent,/1 matching/); assert.match(a.get('ux-line-output').textContent,/second/);
 });
 
+
+test('UX 3.23 entry navigation stays inside filters and stops at boundaries', async () => {
+ const a=openApp(root); await a.get('ux-orders').click(); a.get('type-filter').value='changed'; await a.get('type-filter').fire('change'); assert.equal(a.get('ux-previous').disabled,true); await a.get('ux-next').click(); assert.match(a.get('ux-position').textContent,/Entry 2 of 2/); assert.equal(a.get('ux-next').disabled,true);
+});
+
 test('workflow source step follows the missing side and a cancelled demo preserves data', async () => {
   const app = openApp(root);
   await app.input('before', 'id,v\n1,external');

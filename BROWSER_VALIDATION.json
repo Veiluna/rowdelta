@@ -1,6 +1,6 @@
 {
-  "version": "3.22.0",
-  "artifactSha256": "1d859c068240194c72cfb009db88e08ff2f4c672d9ce412b7f9a1781a63b790a",
+  "version": "3.23.0",
+  "artifactSha256": "c07d1e4b0e7d8b9bb1ec0545934e14bb03fe9793f2d18f7232223d7b4e6a832f",
   "engine": "Chromium headless shell（桌面浏览器）",
   "browser": "159.0.8154.6",
   "defaultLanguage": "zh-CN",
@@ -23,9 +23,10 @@
     "只移除一个筛选条件",
     "按变化字段定位记录",
     "查看完整原始行",
-    "按物理行定位带换行的记录"
+    "按物理行定位带换行的记录",
+    "在匹配结果中逐条导航"
   ],
-  "englishWorkflowChecks": 13,
+  "englishWorkflowChecks": 14,
   "regressions": [
     "中文复核、规则与快照报告；机器 JSON 和同名用户字段保持原文",
     "R1 单侧错误保留文件与结果，取消草稿；成对草稿准确标明出错侧",
@@ -36,10 +37,10 @@
     "R9 指标身份、源列原文、口径和未记录原因、独立列清单及双语机器下载"
   ],
   "userGuideInputs": [
-    "examples/multiline-before.csv",
-    "examples/multiline-after.csv"
+    "examples/orders-before.csv",
+    "examples/orders-after.csv"
   ],
-  "checkedGuideControl": "#ux-line-output",
+  "checkedGuideControl": "#ux-navigator",
   "layouts": [
     {
       "width": 360,

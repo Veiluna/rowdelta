@@ -901,6 +901,19 @@
 {
 
 }
+{
+
+    if (state.result) { const entries = C.filterRecords(state.result, currentFilter()); let index = entries.indexOf(uxFocusedRecord); if (index < 0) index = 0; uxFocusedRecord = entries[index] || null;
+      $('ux-position').textContent = entries.length ? L('Entry ', "第 ") + (index + 1) + L(' of ', " / ") + entries.length + L(' in the current filters.', " 条（当前筛选范围）。") : L('No matching entry.', "没有匹配的条目。"); $('ux-previous').disabled = index === 0 || !entries.length; $('ux-next').disabled = index >= entries.length - 1 || !entries.length;
+      $('ux-focused-entry').replaceChildren();
+      if (uxFocusedRecord) {
+        const evidence = renderRecord(uxFocusedRecord);
+        evidence.className = 'ux-navigation-evidence';
+        $('ux-focused-entry').append(evidence);
+      }
+    }
+
+}
   }
   function setupUx() {
 {
@@ -1012,6 +1025,13 @@
         const evidence = renderRecord(record); evidence.className = 'ux-line-evidence'; output.append(evidence);
       }
     }), output);
+
+}
+{
+
+    const navigator = make('section', undefined, 'ux-panel'); navigator.id = 'ux-navigator';
+    navigator.append(make('h3', L('Inspect matching entries', "逐条查看当前结果")), uxButton('ux-previous', L('Previous entry', "上一条"), () => uxMove(-1)), uxButton('ux-next', L('Next entry', "下一条"), () => uxMove(1)));
+    const position = make('p'); position.id = 'ux-position'; const detail = make('div'); detail.id = 'ux-focused-entry'; navigator.append(position, detail); $('records').before(navigator);
 
 }
     const preflight = make('details', undefined, 'ux-panel'); preflight.id = 'ux-preflight';

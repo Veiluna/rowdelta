@@ -1,12 +1,12 @@
-# RowDelta 3.22.0
+# RowDelta 3.23.0
 
-[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.22.0/rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
+[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.23.0/rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
 
-## 按物理行定位带换行的记录
+## 在匹配结果中逐条导航
 
-双击下载的 `rowdelta.html`。分别选择[旧文件 CSV](examples/multiline-before.csv)和[新文件 CSV](examples/multiline-after.csv)，选 `id` 为主键，点击“比较文件”。使用自己的导出数据时，按相同步骤选择旧、新两份 UTF-8 CSV。
+双击下载的 `rowdelta.html`。分别选择[旧文件 CSV](examples/orders-before.csv)和[新文件 CSV](examples/orders-after.csv)，选 `order_id` 为主键，点击“比较文件”。使用自己的导出数据时，按相同步骤选择旧、新两份 UTF-8 CSV。
 
-展开 **按物理行号定位**，选 **before**，输入 **3** 后定位。对应记录从第 2 行开始，其中的 second 位于物理第 3 行。
+选择 已修改，在 **逐条查看当前结果** 点 **下一条**。当前位置显示 **第 2 / 2 条**，下一条按钮停用。
 
 [实操攻略与可下载的对账案例](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0)
 

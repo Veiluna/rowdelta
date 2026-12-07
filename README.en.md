@@ -1,12 +1,12 @@
-# RowDelta 3.22.0
+# RowDelta 3.23.0
 
-[Download this offline HTML](https://github.com/Veiluna/rowdelta/releases/download/v3.22.0/rowdelta.html) · [Try latest online](https://veiluna.github.io/rowdelta/) · [中文说明](README.md)
+[Download this offline HTML](https://github.com/Veiluna/rowdelta/releases/download/v3.23.0/rowdelta.html) · [Try latest online](https://veiluna.github.io/rowdelta/) · [中文说明](README.md)
 
-## Locate a quoted multiline record
+## Step through matching entries
 
-Open the downloaded `rowdelta.html` locally, then click **English ↗** to follow these English control labels in a new tab. Choose [Before CSV](examples/multiline-before.csv) and [After CSV](examples/multiline-after.csv) in the Before and After pickers, select **id** and click **Compare files**. For your own data, use any two UTF-8 CSV exports with a shared identity column.
+Open the downloaded `rowdelta.html` locally, then click **English ↗** to follow these English control labels in a new tab. Choose [Before CSV](examples/orders-before.csv) and [After CSV](examples/orders-after.csv) in the Before and After pickers, select **order_id** and click **Compare files**. For your own data, use any two UTF-8 CSV exports with a shared identity column.
 
-In **Locate a physical source line**, choose **before**, enter **3** and locate the evidence. The row starting on line 2 contains “second” on physical line 3.
+Select the changed type, then **Next entry** in **Inspect matching entries**. Position reads **Entry 2 of 2** and Next is disabled.
 
 [Hands-on reconciliation guide and downloadable inputs](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0)
 
