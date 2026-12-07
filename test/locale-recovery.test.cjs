@@ -17,3 +17,14 @@ test('rejected paste keeps input and identifies the failing side', async () => {
   a.get('ux-pair-before').value = 'id,v\n1,x'; a.get('ux-pair-after').value = 'id,v\n1,"bad';
   await a.get('ux-pair-preview').click(); assert.match(a.get('ux-pair-output').textContent, /After:/);
 });
+
+test('candidate evidence uses the current physical column names', async () => {
+  const a = openApp(root);
+  await a.input('before','id,v\n1,x'); await a.input('after','id,alias1,alias2\n1,,right');
+  const mapping = () => a.all().find(el => el.mappingColumn === 'v');
+  mapping().value = 'alias1'; await mapping().fire('change');
+  a.get('ux-candidate').value = 'v'; await a.get('ux-candidate-inspect').click();
+  assert.match(a.get('ux-candidate-quality').textContent, /alias1/);
+  mapping().value = 'alias2'; await mapping().fire('change');
+  assert.doesNotMatch(a.get('ux-candidate-quality').textContent, /alias1/);
+});

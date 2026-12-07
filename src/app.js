@@ -246,6 +246,8 @@
     }
   }
   function updateKeys(requestedKeys, allowDefault = requestedKeys === undefined) {
+    const inspected = $('ux-candidate-quality');
+    if (inspected) inspected.textContent = '';
     const mappingOpen = !!$('column-mapping')?.open, profilesOpen = !!$('key-profiles')?.open;
     $('key-profiles')?.remove();
     if ($('selected-key-profile')) { $('selected-key-profile').replaceChildren(); $('selected-key-profile').hidden = true; }
@@ -292,6 +294,8 @@
     return C.parseCSV(text, delimiter);
   }
   function loaded(side, data, name, original) {
+    uxPreviousKeys = null;
+    $('ux-candidate-quality').textContent = '';
     state[side] = data; fileErrors[side] = ''; error('');
     data.name = name;
     if (original !== undefined) originals[side] = original;
@@ -818,6 +822,15 @@
     if ($('review-panel') && $('review-panel').parentNode !== $('ux-advanced')) $('ux-advanced').append($('review-panel'));
 
 }
+{
+
+    const candidateColumns = state.before && state.after ? state.before.headers.filter(column => { try { return effectiveAfter().headers.includes(column); } catch { return false; } }) : [];
+    const candidateValue = $('ux-candidate').value;
+    $('ux-candidate').replaceChildren(); for (const column of candidateColumns) { const option = make('option', column); option.value = column; $('ux-candidate').append(option); }
+    if (candidateColumns.includes(candidateValue)) $('ux-candidate').value = candidateValue;
+    $('ux-candidate-apply').disabled = !candidateColumns.length; $('ux-candidate-undo').disabled = !uxPreviousKeys;
+
+}
   }
   function setupUx() {
 {
@@ -876,6 +889,16 @@
     const advanced = make('details', undefined, 'ux-panel'); advanced.id = 'ux-advanced'; advanced.append(make('summary', L('Advanced rules, review and snapshots', "高级规则、复核与快照"))); $('results').after(advanced); advanced.append($('major-panel'));
     const rulesAdvanced = make('details', undefined, 'ux-panel'); rulesAdvanced.id = 'ux-rules-advanced'; rulesAdvanced.append(make('summary', L('Advanced matching rules and key quality', "高级匹配规则与主键质量"))); $('compare').before(rulesAdvanced);
     $('results').before(uxButton('ux-collapse', L('Collapse advanced workspaces', "收起高级工具"), () => { advanced.open = false; rulesAdvanced.open = false; }));
+
+}
+{
+
+    const candidate = uxPanel('ux-candidates', L('Inspect a candidate identity column', "检查候选主键列")); $('identity-rules').before(candidate);
+    const select = make('select'); select.id = 'ux-candidate'; select.setAttribute('aria-label', L('Candidate key column', "候选主键列")); candidate.append(uxLabel(L('Candidate', "候选列"), select));
+    const quality = make('p'); quality.id = 'ux-candidate-quality'; candidate.append(quality);
+    const inspect = () => { if (!state.before || !state.after || !select.value) return; try { const profile = C.selectedKeyProfile(state.before, state.after, [select.value], columnMapping); quality.textContent = ['before', 'after'].map(side => enumText(side) + ' ' + JSON.stringify(profile.columns[side]) + ': ' + profile[side].emptyRows + L(' blank rows; ', " 个空键行，") + profile[side].duplicateGroups + L(' duplicate groups', " 个重复组")).join(' · ') + L('. Inspection does not change selected keys.', "。检查不会更改已选主键。"); } catch { quality.textContent = L('Candidate unavailable under current mappings.', "当前映射下无法使用该候选列。"); } };
+    select.addEventListener('change', inspect);
+    candidate.append(uxButton('ux-candidate-inspect', L('Inspect candidate', "检查候选列"), inspect), uxButton('ux-candidate-apply', L('Use this single key', "使用该列作为唯一主键"), () => { if (!select.value) return; uxPreviousKeys = options().keys; invalidate(); updateKeys([select.value], false); }), uxButton('ux-candidate-undo', L('Restore previous key selection', "恢复先前主键"), () => { if (!uxPreviousKeys) return; const previous = uxPreviousKeys; uxPreviousKeys = null; invalidate(); updateKeys(previous, false); }));
 
 }
     const preflight = make('details', undefined, 'ux-panel'); preflight.id = 'ux-preflight';

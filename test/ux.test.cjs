@@ -38,6 +38,11 @@ test('UX 3.14 collapse preserves rule drafts and puts advanced tools after resul
  const a=openApp(root); a.get('acceptance-book').value='retained draft'; a.get('ux-advanced').open=true; await a.get('ux-collapse').click(); assert.equal(a.get('ux-advanced').open,false); assert.equal(a.get('acceptance-book').value,'retained draft'); assert.equal(a.get('major-panel').parentNode.id,'ux-advanced');
 });
 
+
+test('UX 3.15 candidate inspection is non-mutating and selection can be restored', async () => {
+ const a=openApp(root); await a.get('example').click(); a.get('ux-candidate').value='item'; await a.get('ux-candidate-inspect').click(); assert.equal(a.controls('key').find(x=>x.checked).value,'id'); await a.get('ux-candidate-apply').click(); assert.equal(a.controls('key').find(x=>x.checked).value,'item'); await a.get('ux-candidate-undo').click(); assert.equal(a.controls('key').find(x=>x.checked).value,'id');
+});
+
 test('workflow source step follows the missing side and a cancelled demo preserves data', async () => {
   const app = openApp(root);
   await app.input('before', 'id,v\n1,external');
