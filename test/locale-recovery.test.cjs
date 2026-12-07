@@ -66,3 +66,22 @@ test('reset clears old review output and the searched key', async () => {
   assert.ok(!a.get('review-output') || !a.get('review-output').textContent);
   assert.ok(!a.get('review-key') || !a.get('review-key').value);
 });
+
+test('downloadable handoff names the actual keys on both sides', async () => {
+  const a=openApp(root);
+  await a.input('before','old_id,v\n1,a'); await a.input('after','new_id,v\n1,b');
+  const m=a.all().find(x=>x.mappingColumn==='old_id'); m.value='new_id'; await m.fire('change');
+  for (const key of a.controls('key')) { key.checked=key.value==='old_id'; await key.fire('change'); }
+  await a.get('compare').click(); let blob;
+  a.context.URL = {createObjectURL(value){blob=value;return 'blob:report';},revokeObjectURL(){}};
+  await a.get('ux-summary-download').click(); assert.ok(blob);
+  const out=await blob.text(); assert.match(out,/Before key columns: \["old_id"\]/); assert.match(out,/After key columns: \["new_id"\]/);
+  await a.input('before','id,old_field\n1,x'); await a.input('after','id,new_field\n1,y');
+  await a.get('compare').click();
+  for (const field of ['old_field','new_field']) {
+    a.get('field-filter').value=field; await a.get('field-filter').fire('change');
+    await a.get('ux-summary-download').click(); const report=await blob.text();
+    const pair=field==='old_field' ? '"old_field" / null' : 'null / "new_field"';
+    assert.ok(report.includes('source columns before / after: '+pair));
+  }
+});

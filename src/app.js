@@ -941,6 +941,11 @@
 {
 
 }
+{
+
+    $('ux-summary-download').disabled = !state.result;
+
+}
   }
   function setupUx() {
 {
@@ -1097,6 +1102,15 @@
       $('ux-orders-confirm').hidden = true;
       $('ux-pair-apply').disabled = true; $('ux-pair-output').textContent = ''; $('config-status').textContent = ''; $('ux-line-output').replaceChildren(); updateKeys([], false); showErrors(); confirm.hidden = true;
     })); reset.append(confirm);
+
+}
+{
+
+    const handoff = uxPanel('ux-summary', L('Download a human-readable handoff', "下载可读交接摘要"));
+    handoff.append(make('p', L('Includes input labels, selected key column names, full counts and current display scope. Original keys and cell values are omitted. Input filenames and column names can still identify your data.', "摘要包含文件名、主键列名、完整计数和当前显示范围。省略原始键值及单元格值；文件名和列名仍可能标识数据来源。")));
+    handoff.append(uxButton('ux-summary-download', L('Download handoff summary', "下载交接摘要"), () => { if (!state.result) return; const filter = currentFilter(), count = C.filterRecords(state.result, filter).length;
+      const text = [L('RowDelta reconciliation handoff', "RowDelta 对账交接摘要"), L('Before source: ', "旧文件：") + JSON.stringify(names.before), L('After source: ', "新文件：") + JSON.stringify(names.after), L('Before key columns: ', '旧文件的实际主键列：') + JSON.stringify(state.result.rules.keys), L('After key columns: ', '新文件的实际主键列：') + JSON.stringify(state.result.rules.keys.map(key => columnMapping.find(pair => pair.before === key)?.after || key)), L('Full comparison counts: ', "完整比较计数：") + (chinese ? Object.entries(state.result.counts).map(([kind,count])=>enumText(kind)+' '+count).join('，') : JSON.stringify(state.result.counts)), L('Display scope: type=', "显示范围：类型＝") + enumText(filter.type) + L('; field=', "，字段＝") + JSON.stringify(filter.field) + (filter.field ? L(' (source columns before / after: ', '（实际旧列／新列：') + JSON.stringify(state.before.headers.includes(filter.field) ? filter.field : null) + ' / ' + JSON.stringify(state.after.headers[effectiveAfter().headers.indexOf(filter.field)] ?? null) + L(')', '）') : '') + L('; search=', "，搜索＝") + (filter.query ? L('[active; query text omitted]', "已启用（省略搜索词）") : L('[none]', "无")), L('Matching entries: ', "匹配条目：") + count + L(' of ', " / ") + state.result.records.length, L('Selected entries: ', "已选条目数：") + uxSelection.size, L('Unresolved entries are unpaired. Known field changes exclude unresolved pairings.', "待核对记录保持未配对，字段变化汇总仅含已知差异。"), L('Original keys, search query and cell values are omitted. Source filenames and column names are included.', "摘要省略原始主键值、搜索词及单元格值，保留文件名和列名。"), L('This handoff is comparison evidence, not an acceptance or correctness certificate.', "本摘要用于核对比较证据。请结合业务规则自行验收。")].join('\n') + '\n'; download(text, 'rowdelta-handoff.txt', 'text/plain;charset=utf-8');
+    }));
 
 }
     const preflight = make('details', undefined, 'ux-panel'); preflight.id = 'ux-preflight';

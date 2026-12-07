@@ -1,12 +1,12 @@
-# RowDelta 3.28.0
+# RowDelta 3.29.0
 
-[Download this offline HTML](https://github.com/Veiluna/rowdelta/releases/download/v3.28.0/rowdelta.html) · [Try latest online](https://veiluna.github.io/rowdelta/) · [中文说明](README.md)
+[Download this offline HTML](https://github.com/Veiluna/rowdelta/releases/download/v3.29.0/rowdelta.html) · [Try latest online](https://veiluna.github.io/rowdelta/) · [中文说明](README.md)
 
-## Start the next comparison
+## Hand off a filtered reconciliation
 
 Open the downloaded `rowdelta.html` locally, then click **English ↗** to follow these English control labels in a new tab. Choose [Before CSV](examples/orders-before.csv) and [After CSV](examples/orders-after.csv) in the Before and After pickers, select **order_id** and click **Compare files**. For your own data, use any two UTF-8 CSV exports with a shared identity column.
 
-Choose **Start another comparison → Reset current comparison**. Cancel to keep the orders. Request reset again and choose **Clear sources and start again** to clear the pair.
+Select changed entries and search for **Ada**. Under **Download a human-readable handoff**, download the summary. It reports **Matching entries: 1 of 5** with labels, keys and totals. Search text and original cells are omitted.
 
 [Hands-on reconciliation guide and downloadable inputs](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0)
 

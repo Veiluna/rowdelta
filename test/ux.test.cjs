@@ -108,6 +108,11 @@ test('UX 3.28 cancel keeps sources while confirm starts a clean workflow', async
  const a=openApp(root); await a.get('ux-orders').click(); await a.get('ux-reset-request').click(); await a.get('ux-reset-cancel').click(); assert.equal(a.get('before-name').textContent,'orders-before.csv'); await a.get('ux-reset-request').click(); await a.get('ux-reset-accept').click(); assert.equal(a.get('before-name').textContent,'Choose your baseline'); assert.equal(a.get('compare').disabled,true); assert.match(a.get('ux-progress').textContent,/baseline and a revision/);
 });
 
+
+test('UX 3.29 handoff requires current comparison and invalidates on source edits', async () => {
+ const a=openApp(root); assert.equal(a.get('ux-summary-download').disabled,true); await a.get('ux-orders').click(); assert.equal(a.get('ux-summary-download').disabled,false); await a.input('after','id,v\n1,x'); assert.equal(a.get('ux-summary-download').disabled,true);
+});
+
 test('workflow source step follows the missing side and a cancelled demo preserves data', async () => {
   const app = openApp(root);
   await app.input('before', 'id,v\n1,external');
