@@ -1,5 +1,5 @@
 {
-  "version": "3.8.0",
+  "version": "3.9.0",
   "chromium": "159.0.8154.6",
   "actual_browser": true,
   "empty_directory": true,
@@ -13,7 +13,8 @@
       "key-quality",
       "statuses",
       "widths"
-    ]
+    ],
+    "actual_v3_0_import_in_ui": true
   },
   "errors": [],
   "external_requests": []

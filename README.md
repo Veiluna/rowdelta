@@ -1,8 +1,8 @@
-# RowDelta 3.8.0
+# RowDelta 3.9.0
 
-[Download single-file release](https://github.com/Veiluna/rowdelta/releases/download/v3.8.0/rowdelta.html) · [Try online](https://veiluna.github.io/rowdelta/) · [中文说明](README.zh-CN.md)
+[Download single-file release](https://github.com/Veiluna/rowdelta/releases/download/v3.9.0/rowdelta.html) · [Try online](https://veiluna.github.io/rowdelta/) · [中文说明](README.zh-CN.md)
 
-**Absolute delta focus.**
+**Offline snapshot difference export.**
 
 Download only `rowdelta.html` into an empty directory and open it locally. Click **Try the sample**, then **Run rulebook demo**. Edit the JSON, **Run acceptance rules**, import another rulebook, or **Download rulebook**. Click **Run cross-run demo** to populate two independently computed synthetic snapshots and compare them. **Save current snapshot** downloads the current comparison; import two saved snapshots or paste JSON and click **Compare snapshots**.
 
@@ -92,6 +92,7 @@ Rulebooks use `rowdelta.rules/1`, distinct nonempty `id` values and exact suppor
 - Co-changing field pair deltas
 - Comparison semantic explanations
 - Absolute delta focus
+- Offline snapshot difference export
 
 ## Retained 1.x comparison and review guide
 

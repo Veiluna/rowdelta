@@ -594,7 +594,7 @@
       render();
     });
     panel.append(capture, compare, example, diff);
-
+    const saveDiff = make('button', 'Download snapshot differences', 'secondary'); saveDiff.id = 'snapshot-download'; saveDiff.addEventListener('click', () => { try { download(JSON.stringify(C.compareSnapshots(left.value, right.value, { minimumDelta: Number(minimum.value) }), null, 2) + '\n', 'rowdelta-snapshot-diff.json', 'application/json'); } catch { diff.textContent = 'Invalid snapshots.'; } }); panel.append(saveDiff);
 
   }
 

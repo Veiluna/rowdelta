@@ -1,4 +1,4 @@
-# rowdelta v3.8.0 candidate validation
+# rowdelta v3.9.0 candidate validation
 
 The new regression failed against the previous candidate before implementation. The complete cumulative tests passed after implementation.
 
@@ -9,4 +9,4 @@ Real Chromium offline acceptance ran on the standalone HTML copied into an empty
 - [ROUND2_DELTA.json](ROUND2_DELTA.json)
 - [ROUND2_BROWSER.json](ROUND2_BROWSER.json)
 
-SHA256 `rowdelta.html`: `c8fe68c4d7c29112b02406ec6560697bccece6fd233db1706c9bb24cc76e115f`. Private candidate only; independent review and publication have not been implied by these checks.
+SHA256 `rowdelta.html`: `ff1fddbcdfd1fc470fb357fca606e2db6470ac37f722daa2a6f1eda8b5dd2045`. Private candidate only; independent review and publication have not been implied by these checks.
