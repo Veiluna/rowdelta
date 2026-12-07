@@ -1,5 +1,5 @@
 {
-  "version": "3.4.0",
+  "version": "3.5.0",
   "chromium": "159.0.8154.6",
   "actual_browser": true,
   "empty_directory": true,
@@ -10,7 +10,8 @@
       "blank-lines",
       "fields",
       "key-quality",
-      "statuses"
+      "statuses",
+      "widths"
     ]
   },
   "errors": [],

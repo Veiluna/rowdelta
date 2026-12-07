@@ -1,3 +1,3 @@
-# v3.4.0
+# v3.5.0
 
-Adds **Composite-key quality deltas** with an executable single-file workflow, incremental regression coverage and a synthetic demonstration. All previous capabilities remain available. This directory is a private candidate, not publication evidence.
+Adds **Modification width deltas** with an executable single-file workflow, incremental regression coverage and a synthetic demonstration. All previous capabilities remain available. This directory is a private candidate, not publication evidence.
