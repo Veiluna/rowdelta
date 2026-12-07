@@ -93,6 +93,11 @@ test('UX 3.25 unresolved queue distinguishes blank and ambiguous keys without pa
  const a=openApp(root); await a.input('before','id,v\n,x\n9,a\n9,b'); await a.input('after','id,v\n,y\n9,c\n9,d'); await a.get('compare').click(); assert.match(a.get('ux-unresolved-list').textContent,/Empty key/); assert.match(a.get('ux-unresolved-list').textContent,/Before lines: 3, 4/); await a.get('ux-unresolved-focus').click(); assert.equal(a.get('type-filter').value,'unresolved');
 });
 
+
+test('UX 3.26 selection persists across filters and clears on source changes', async () => {
+ const a=openApp(root); await a.get('ux-orders').click(); const box=a.controls('ux-selected')[0]; box.checked=true; await box.fire('change'); a.get('type-filter').value='unchanged'; await a.get('type-filter').fire('change'); assert.match(a.get('ux-selection-count').textContent,/1 entries selected/); await a.input('before','id,v\n1,x'); assert.match(a.get('ux-selection-count').textContent,/0 entries selected/);
+});
+
 test('workflow source step follows the missing side and a cancelled demo preserves data', async () => {
   const app = openApp(root);
   await app.input('before', 'id,v\n1,external');

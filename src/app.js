@@ -170,7 +170,7 @@
     $('error').textContent = messages.join(' | '); $('error').hidden = !messages.length; refreshUx();
   }
   function error(message) { comparisonError = message; showErrors(); }
-  function invalidate() { settingsRevision++; $('ux-line-output')?.replaceChildren(); if ($('trim-values')) Object.assign(savedRules, options()); state.result = null; const decision = $('acceptance-output'); if (decision && decision.textContent) decision.textContent = L('Comparison changed. Run acceptance rules again.', "比较内容已变化，请重新执行验收规则。"); $('results').hidden = true; $('empty').hidden = false; error(''); }
+  function invalidate() { if (uxReady) { uxSelection.clear(); uxFocusedRecord = null; } settingsRevision++; $('ux-line-output')?.replaceChildren(); if ($('trim-values')) Object.assign(savedRules, options()); state.result = null; const decision = $('acceptance-output'); if (decision && decision.textContent) decision.textContent = L('Comparison changed. Run acceptance rules again.', "比较内容已变化，请重新执行验收规则。"); $('results').hidden = true; $('empty').hidden = false; error(''); }
   function options() { return { keys: [...document.querySelectorAll('input[name="key"]:checked')].map(input => input.value), ignoreColumns: [...document.querySelectorAll('input[name="ignore"]:checked')].map(input => input.value), trimValues: !!$('trim-values')?.checked, ignoreCase: !!$('ignore-case')?.checked, tolerances: [...document.querySelectorAll('input[name="tolerance"]')].filter(input => input.value !== '' && !input.disabled).map(input => ({ column: input.columnName, absolute: input.value })), columnMapping }; }
   function effectiveAfter() { return { ...state.after, headers: C.mappedHeaders(state.before, state.after, columnMapping) }; }
   function renderMapping(open = false) {
@@ -391,6 +391,8 @@
     identity.append(make('span', enumText(record.type), 'badge ' + record.type), make('code', record.key.map(value => JSON.stringify(value)).join(' / ')));
     head.append(identity, make('span', (chinese ? `旧文件 ${lineText(record.before)} → 新文件 ${lineText(record.after)}` : `Before ${lineText(record.before)} → After ${lineText(record.after)}`), 'source-lines'));
     card.append(head);
+    const selected = make('input'); selected.type = 'checkbox'; selected.name = 'ux-selected'; selected.value = String(state.result.records.indexOf(record)); selected.checked = uxSelection.has(Number(selected.value)); selected.setAttribute('aria-label', L('Select entry ', "选择第 ") + (Number(selected.value) + 1) + L(' for handoff', " 条用于交接"));
+    selected.addEventListener('change', () => { const index = Number(selected.value); if (selected.checked) uxSelection.add(index); else uxSelection.delete(index); refreshUx(); }); card.append(uxLabel(L('Select for worklist', "加入交接清单"), selected));
     if (record.fields.length) {
       const table = make('table'); const thead = make('thead'); const headings = make('tr');
       for (const title of [L('Field', "字段"), L('Before', "旧文件"), L('After', "新文件")]) { const th = make('th', title); th.scope = 'col'; headings.append(th); }
@@ -925,6 +927,12 @@
     $('ux-unresolved-list').replaceChildren(); if (state.result) { const unresolved = state.result.records.filter(x => x.type === 'unresolved'); $('ux-unresolved-list').append(make('p', unresolved.length + L(' unresolved entries / groups. No rows are automatically paired.', " 条／组待核对。系统保留原始行，未自动配对。"))); for (const record of unresolved) $('ux-unresolved-list').append(make('p', ((record.reason && enumText(record.reason)) || L('Ambiguous residual duplicate identity.', "同一主键仍有多条记录，无法确定配对。")) + L(' Before lines: ', " 旧文件行号：") + (record.before.map(x => x.line).join(', ') || enumText('none')) + L('. After lines: ', "；新文件行号：") + (record.after.map(x => x.line).join(', ') || enumText('none')) + '.')); }
 
 }
+{
+
+    $('ux-selection-count').textContent = uxSelection.size + L(' entries selected for handoff. Selection stays across filters and clears when sources or comparison rules change.', " 条已加入交接清单。切换筛选会保留选择，更换文件或规则会清空选择。");
+    for (const box of document.querySelectorAll('input[name="ux-selected"]')) box.checked = uxSelection.has(Number(box.value));
+
+}
   }
   function setupUx() {
 {
@@ -1054,6 +1062,11 @@
 
     const queue = uxPanel('ux-unresolved', L('Investigate unresolved identities', "调查待核对主键")); const list = make('div'); list.id = 'ux-unresolved-list'; queue.append(list);
     queue.append(uxButton('ux-unresolved-focus', L('Show unresolved entries', "查看待核对条目"), () => { if (!state.result) return; $('type-filter').value = 'unresolved'; $('field-filter').value = ''; $('text-filter').value = ''; renderRecords(); }));
+
+}
+{
+
+    const selection = make('p'); selection.id = 'ux-selection-count'; selection.setAttribute('role', 'status'); $('filters').before(selection);
 
 }
     const preflight = make('details', undefined, 'ux-panel'); preflight.id = 'ux-preflight';
