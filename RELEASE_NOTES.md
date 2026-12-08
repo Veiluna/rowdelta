@@ -1,7 +1,7 @@
-# RowDelta 3.30.0
+# RowDelta 3.31.0
 
-## 对照两份导出表中的空字符串
+## 定位空字符串所在的源记录
 
-核对旧文件的 10 条记录中有 1 个空字符串、9 个非空字符串。新文件分别为 9、1、8。选 legacy 可查看仅旧文件存在的列。
+展开旧文件的“空字符串的物理起始行”，核对第 4 行。第一条订单有带引号的跨行备注，它后面的记录仍按原 CSV 行号显示。
 
-[下载本版单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.30.0/rowdelta.html) · [中文操作与样例](README.md) · [浏览器验证](BROWSER_VALIDATION.json)
+[下载本版单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.31.0/rowdelta.html) · [中文操作与样例](README.md) · [浏览器验证](BROWSER_VALIDATION.json)

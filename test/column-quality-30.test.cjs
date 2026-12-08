@@ -10,8 +10,9 @@ const newText = 'id,amount,new_only\n1,0,X\n2,,Y';
 
 test('column quality counts exact empty strings and preserves other raw values', () => {
   const source = parseCSV(oldText);
-  assert.deepEqual(columnQuality(source, 'amount'), { total: 4, empty: 2, nonempty: 2 });
-  assert.deepEqual(columnQuality(parseCSV('id,amount'), 'amount'), { total: 0, empty: 0, nonempty: 0 });
+  const counters = ({ total, empty, nonempty }) => ({ total, empty, nonempty });
+  assert.deepEqual(counters(columnQuality(source, 'amount')), { total: 4, empty: 2, nonempty: 2 });
+  assert.deepEqual(counters(columnQuality(parseCSV('id,amount'), 'amount')), { total: 0, empty: 0, nonempty: 0 });
   assert.equal(columnQuality(source, 'missing'), null);
   assert.equal(source.rows[2].values[1], ' ');
 });

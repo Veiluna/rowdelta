@@ -1,12 +1,12 @@
-# RowDelta 3.30.0
+# RowDelta 3.31.0
 
-[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.30.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
+[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.31.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
 
-## Compare exact empty strings in two exports
+## Locate source records with empty strings
 
-Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **amount** before comparing records.
+Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **region** before comparing records.
 
-Verify 10 rows, 1 empty and 9 nonempty in the before file and 9, 1 and 8 in the after file. Select legacy to inspect a column present only in the before file.
+Open Empty string starting lines in the before file and check line 4. The first order has a quoted multiline note; following records keep their original line numbers.
 
 ![Result in Chromium](docs/this-release.png)
 

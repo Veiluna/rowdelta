@@ -824,6 +824,22 @@
       count.id = 'quality-' + side + '-' + id;
       list.append(name, count);
     };
+    const evidence = (side, id, title, lines) => {
+      const details = make('details', undefined, 'quality-detail');
+      details.id = 'quality-' + side + '-' + id + '-lines';
+      details.append(make('summary', title + ' (' + lines.length + ')'));
+      if (!lines.length) {
+        details.append(make('p', L('No matching source rows.', '没有符合条件的源记录。')));
+        return details;
+      }
+      const entries = make('div', undefined, 'quality-lines');
+      details.append(entries);
+      const token = line => make('span', String(line));
+      const label = L('physical source lines', '个物理起始行号');
+      if (lines.length <= 100) entries.append(...lines.map(token));
+      else paged(entries, lines, token, label, details.id + '-page');
+      return details;
+    };
     const render = () => {
       for (const side of ['before', 'after']) {
         const area = areas[side], source = state[side];
@@ -841,7 +857,7 @@
         metric(numbers, side, 'total', L('Source rows', '源记录数'), quality.total);
         metric(numbers, side, 'empty', L('Empty strings', '空字符串'), quality.empty);
         metric(numbers, side, 'nonempty', L('Nonempty strings', '非空字符串'), quality.nonempty);
-        area.append(numbers);
+        area.append(numbers, evidence(side, 'empty', L('Empty string starting lines', '空字符串的物理起始行'), quality.emptyLines));
       }
     };
     let lastBefore, lastAfter;
