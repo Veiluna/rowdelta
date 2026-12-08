@@ -801,6 +801,18 @@
   function uxEndLine(row) { return row.line + row.values.reduce((count, value) => count + (value.match(/\r\n|\r|\n/g) || []).length, 0); }
   function uxMove(delta) { if (!state.result) return; const entries = C.filterRecords(state.result, currentFilter()), current = Math.max(0, entries.indexOf(uxFocusedRecord)); uxFocusedRecord = entries[Math.max(0, Math.min(entries.length - 1, current + delta))] || null; refreshUx(); }
   function uxWorklist() { return [L('RowDelta selected worklist', "RowDelta 所选记录清单"), L('Selected entries: ', "已选条目数：") + uxSelection.size, ...[...uxSelection].sort((a, b) => a - b).map(index => { const record = state.result.records[index]; return L('Entry ', "第 ") + (index + 1) + ' · ' + enumText(record.type) + L(' · before lines ', " · 旧文件行号 ") + (record.before.map(x => x.line).join(', ') || enumText('none')) + L(' · after lines ', " · 新文件行号 ") + (record.after.map(x => x.line).join(', ') || enumText('none')); }), L('Original keys and cell values omitted. Unresolved rows remain unpaired.', "本清单省略原始键值及单元格值。待核对记录保持未配对。")].join('\n') + '\n'; }
+  function sourceRecordsTable(source, rows) {
+    const table = make('table'), head = make('tr');
+    for (const label of [L('Line', '行号'), ...source.headers]) head.append(make('th', label));
+    table.append(head);
+    for (const row of rows) {
+      const tr = make('tr');
+      for (const value of [String(row.line), ...row.values]) tr.append(make('td', value));
+      table.append(tr);
+    }
+    return table;
+  }
+
   let refreshColumnQuality;
   function setupColumnQuality() {
     const panel = make('details', undefined, 'ux-panel');
@@ -824,7 +836,7 @@
       count.id = 'quality-' + side + '-' + id;
       list.append(name, count);
     };
-    const evidence = (side, id, title, lines) => {
+    const evidence = (side, id, title, lines, source) => {
       const details = make('details', undefined, 'quality-detail');
       details.id = 'quality-' + side + '-' + id + '-lines';
       details.append(make('summary', title + ' (' + lines.length + ')'));
@@ -834,7 +846,28 @@
       }
       const entries = make('div', undefined, 'quality-lines');
       details.append(entries);
-      const token = line => make('span', String(line));
+      const original = make('div', undefined, 'quality-source-row');
+      original.id = 'quality-' + side + '-' + id + '-original';
+      original.hidden = true;
+      original.tabIndex = -1;
+      if (source) details.append(original);
+      const token = line => {
+        const number = make('span', String(line));
+        if (!source) return number;
+        const button = uxButton('', '', () => {
+          const row = source.rows.find(item => item.line === line);
+          if (!row) return;
+          original.hidden = false;
+          original.replaceChildren(
+            make('h4', L('Original record starting at line ', '原始记录的物理起始行：') + line),
+            sourceRecordsTable(source, [row]));
+          original.focus?.();
+        });
+        button.className = 'secondary quality-line-button';
+        button.setAttribute('aria-label', L('Show original record starting at line ', '查看物理起始行为以下行号的原始记录：') + line);
+        button.append(number);
+        return button;
+      };
       const label = L('physical source lines', '个物理起始行号');
       if (lines.length <= 100) entries.append(...lines.map(token));
       else paged(entries, lines, token, label, details.id + '-page');
@@ -858,9 +891,11 @@
         metric(numbers, side, 'empty', L('Empty strings', '空字符串'), quality.empty);
         metric(numbers, side, 'nonempty', L('Nonempty strings', '非空字符串'), quality.nonempty);
         metric(numbers, side, 'whitespace', L('Whitespace-only strings', '纯空白字符串'), quality.whitespaceLines.length);
+        metric(numbers, side, 'padded', L('Text padded with whitespace', '首尾带空白的文本'), quality.paddedLines.length);
         area.append(numbers,
           evidence(side, 'empty', L('Empty string starting lines', '空字符串的物理起始行'), quality.emptyLines),
-          evidence(side, 'whitespace', L('Whitespace-only starting lines', '纯空白字符串的物理起始行'), quality.whitespaceLines));
+          evidence(side, 'whitespace', L('Whitespace-only starting lines', '纯空白字符串的物理起始行'), quality.whitespaceLines),
+          evidence(side, 'padded', L('Padded text starting lines', '首尾带空白文本的物理起始行'), quality.paddedLines, source));
       }
     };
     let lastBefore, lastAfter;
@@ -906,8 +941,7 @@
       const area = $('ux-preview-' + side); area.replaceChildren(make('h3', enumText(side))); const data = state[side];
       if (!data) { area.append(make('p', L('No parsed source yet.', "尚未载入已解析的文件。"))); continue; }
       area.append(make('p', L('Previewing ', "预览记录：") + Math.min(5, data.rows.length) + L(' of ', " / ") + data.rows.length + L(' records. Physical source line is shown first.', " 条。首列为源文件中的物理行号。")));
-      const table = make('table'), head = make('tr'); for (const label of [L('Line', "行号"), ...data.headers]) head.append(make('th', label)); table.append(head);
-      for (const row of data.rows.slice(0, 5)) { const tr = make('tr'); for (const value of [String(row.line), ...row.values]) tr.append(make('td', value)); table.append(tr); } area.append(table);
+      area.append(sourceRecordsTable(data, data.rows.slice(0, 5)));
     }
 
 }

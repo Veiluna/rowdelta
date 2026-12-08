@@ -1,12 +1,12 @@
-# RowDelta 3.32.0
+# RowDelta 3.33.0
 
-[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.32.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
+[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.33.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
 
-## Find whitespace-only cells
+## Find text with surrounding whitespace
 
 Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **region** before comparing records.
 
-The before file has one whitespace-only string at line 5. The empty string on line 4 is counted separately. The after file has no whitespace-only strings.
+Expand Padded text starting lines and verify line 6 in before and line 5 in after. Click 6 to inspect original order A04, including the spaces around its region code.
 
 ![Result in Chromium](docs/this-release.png)
 

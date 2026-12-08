@@ -932,3 +932,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 .quality-detail { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
 .quality-lines { margin: 6px 0; }
 .quality-lines span { display: inline-block; font-variant-numeric: tabular-nums; margin: 0 8px 4px 0; }
+
+.quality-source-row { max-width: 100%; overflow-x: auto; }
+.quality-source-row td { white-space: pre-wrap; overflow-wrap: anywhere; }
+.quality-line-button span { margin: 0; }
