@@ -1,12 +1,14 @@
-# RowDelta 3.47.0
+# RowDelta 3.48.0
 
-[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.47.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
+[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.48.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
 
-## Open source details from the empty-rate ranking
+## Download column-quality evidence as JSON
 
 Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **region** before comparing records.
 
-Open Rank shared columns by empty-rate change. Amount and region tie at about +1.1111 percentage points. Click amount to switch to its details.
+Download column quality JSON. Region has 10 and 9 records. The absent after-side legacy field has status missing-column and null counts. The file keeps column names and omits original cells.
+
+[JSON downloaded during this version’s browser check](docs/quality-evidence-example.json)
 
 ![Result in Chromium](docs/this-release.png)
 

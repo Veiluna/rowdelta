@@ -1,7 +1,7 @@
-# RowDelta 3.47.0
+# RowDelta 3.48.0
 
-## 从空字符串率排行进入源列详情
+## 下载逐列质量证据 JSON
 
-展开“按空字符串率变化排列共有列”，核对 amount 和 region 并列增加约 1.1111 个百分点。点击 amount 可切换详情。
+点击“下载逐列质量证据 JSON”。region 两侧记录数为 10 和 9。legacy 缺失的新侧写为 missing-column，计数为 null。该文件保留列名并省略原始单元格。
 
-[下载本版单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.47.0/rowdelta.html) · [中文操作与样例](README.md) · [浏览器验证](BROWSER_VALIDATION.json)
+[下载本版单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.48.0/rowdelta.html) · [中文操作与样例](README.md) · [浏览器验证](BROWSER_VALIDATION.json)

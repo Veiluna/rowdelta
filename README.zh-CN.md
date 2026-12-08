@@ -1,12 +1,14 @@
-# RowDelta 3.47.0
+# RowDelta 3.48.0
 
-[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.47.0/rowdelta.html) · [本版单文件](rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
+[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.48.0/rowdelta.html) · [本版单文件](rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
 
-## 从空字符串率排行进入源列详情
+## 下载逐列质量证据 JSON
 
 双击打开 `rowdelta.html`，分别选择[旧文件 CSV](examples/quality-before.csv)和[新文件 CSV](examples/quality-after.csv)。展开 **检查源列质量**，选择 **region**，可在比较前完成检查。
 
-展开“按空字符串率变化排列共有列”，核对 amount 和 region 并列增加约 1.1111 个百分点。点击 amount 可切换详情。
+点击“下载逐列质量证据 JSON”。region 两侧记录数为 10 和 9。legacy 缺失的新侧写为 missing-column，计数为 null。该文件保留列名并省略原始单元格。
+
+[在本版浏览器实测下载的 JSON](docs/quality-evidence-example.json)
 
 ![本版浏览器操作结果](docs/this-release.png)
 

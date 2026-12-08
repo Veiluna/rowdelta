@@ -844,7 +844,12 @@
     lengthPanel.append(make('summary', L('Check a maximum length', '检查长度上限')),
       uxLabel(L('Maximum Unicode code points', '最多允许的 Unicode 码点'), limit), lengthStatus, lengthResults);
     const rankingArea = make('div');
-    panel.append(title, make('p', L('Read the original column in each loaded file before comparing. An empty cell contains zero characters.', '可在比较前检查任一已载入文件的原始列。空字符串含零个字符。'), 'muted'), uxLabel(L('Source column', '源列'), column), sides, lengthPanel, crossSource, rankingArea);
+    const exportEvidence = uxButton('quality-evidence-download', L('Download column quality JSON', '下载逐列质量证据 JSON'), () => {
+      if (mappingConflict || (!state.before && !state.after)) return;
+      const report = C.qualityEvidence(state.before, state.after, columnMapping);
+      download(JSON.stringify(report, null, 2) + '\n', 'rowdelta-column-quality.json', 'application/json;charset=utf-8');
+    });
+    panel.append(title, make('p', L('Read the original column in each loaded file before comparing. An empty cell contains zero characters.', '可在比较前检查任一已载入文件的原始列。空字符串含零个字符。'), 'muted'), uxLabel(L('Source column', '源列'), column), sides, lengthPanel, crossSource, rankingArea, exportEvidence);
     $('ux-preflight').before(panel);
     const metric = (list, side, id, title, value) => {
       const name = make('dt', title);
@@ -1089,6 +1094,7 @@
         column.append(option);
       }
       column.disabled = headers.length === 0;
+      exportEvidence.disabled = mappingConflict || headers.length === 0;
       column.value = headers.includes(selected) ? selected : headers[0] || '';
       render();
       renderRanking();
