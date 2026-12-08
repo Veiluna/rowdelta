@@ -1,14 +1,14 @@
 {
-  "version": "3.39.0",
+  "version": "3.40.0",
   "state": "pass",
   "browser": "159.0.8154.6",
   "engine": "Chromium headless shell",
-  "artifactSha256": "1d2892a97a514727e6a0ec50d99fd178c973fb08d908e7992ec6683b9bbbb472",
+  "artifactSha256": "c94e17c9d955877dac9b2fee64b384eda35a55bbfcd3656a32ab876b64599921",
   "workflow": [
     {
       "viewport": 1280,
       "locale": "zh-CN",
-      "feature": "核对只在新文件出现的类别",
+      "feature": "比较共有类别的出现次数",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -24,7 +24,7 @@
     {
       "viewport": 360,
       "locale": "zh-CN",
-      "feature": "核对只在新文件出现的类别",
+      "feature": "比较共有类别的出现次数",
       "layout": {
         "document": 360,
         "viewport": 360
@@ -40,7 +40,7 @@
     {
       "viewport": 1280,
       "locale": "en",
-      "feature": "核对只在新文件出现的类别",
+      "feature": "比较共有类别的出现次数",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -54,7 +54,7 @@
       ]
     }
   ],
-  "checkedAt": "2026-12-08T06:49:04.484720+00:00",
+  "checkedAt": "2026-12-08T06:49:06.284832+00:00",
   "status": "pass",
   "defaultLanguage": "zh-CN",
   "optionalLanguage": "en",
@@ -63,7 +63,7 @@
     1280
   ],
   "checks": [
-    "核对只在新文件出现的类别",
+    "比较共有类别的出现次数",
     "通过原入口比较样例"
   ],
   "pageErrors": [],

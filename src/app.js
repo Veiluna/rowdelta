@@ -953,9 +953,18 @@
       }
       const beforeOnly = C.onlyColumnValues(results.before, results.after);
       const afterOnly = C.onlyColumnValues(results.after, results.before);
+      const frequency = C.compareColumnQuality(results.before, results.after);
+      const renderChange = group => {
+        const item = make('div', undefined, 'quality-group');
+        const delta = group.delta > 0 ? '+' + group.delta : String(group.delta);
+        item.append(make('strong', JSON.stringify(group.value)),
+          make('p', enumText('before') + ' ' + group.before + ' · ' + enumText('after') + ' ' + group.after + L(' · Delta ', ' · 变化 ') + delta));
+        return item;
+      };
       crossSource.replaceChildren(
         sharedDetails('quality-before-only', L('Categories in before only', '仅旧文件出现的类别'), beforeOnly, renderValue),
-        sharedDetails('quality-after-only', L('Categories in after only', '仅新文件出现的类别'), afterOnly, renderValue));
+        sharedDetails('quality-after-only', L('Categories in after only', '仅新文件出现的类别'), afterOnly, renderValue),
+        sharedDetails('quality-shared', L('Count changes in shared categories', '共有类别频次变化'), frequency?.shared ?? null, renderChange));
       if (mappingConflict) crossSource.append(make('p', L('Resolve the column mapping conflict to compare both sources.', '修正列映射冲突后可核对两侧类别。')));
     };
     let lastBefore, lastAfter, lastMapping;
