@@ -1,12 +1,12 @@
-# RowDelta 3.31.0
+# RowDelta 3.32.0
 
-[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.31.0/rowdelta.html) · [本版单文件](rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
+[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.32.0/rowdelta.html) · [本版单文件](rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
 
-## 定位空字符串所在的源记录
+## 找出只含空白的单元格
 
 双击打开 `rowdelta.html`，分别选择[旧文件 CSV](examples/quality-before.csv)和[新文件 CSV](examples/quality-after.csv)。展开 **检查源列质量**，选择 **region**，可在比较前完成检查。
 
-展开旧文件的“空字符串的物理起始行”，核对第 4 行。第一条订单有带引号的跨行备注，它后面的记录仍按原 CSV 行号显示。
+旧文件有 1 条纯空白记录。展开其物理起始行可定位第 5 行。第 4 行的空字符串单独计数。新文件没有纯空白记录。
 
 ![本版浏览器操作结果](docs/this-release.png)
 

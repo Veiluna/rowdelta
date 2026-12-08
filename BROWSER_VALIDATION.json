@@ -1,14 +1,14 @@
 {
-  "version": "3.31.0",
+  "version": "3.32.0",
   "state": "pass",
   "browser": "159.0.8154.6",
   "engine": "Chromium headless shell",
-  "artifactSha256": "842406d24c8ef89bd8e67a8f8a3e2cb544cd37bdb364727039d00b91c23d3b7a",
+  "artifactSha256": "c60d53dc8e04b7b230d20f57992070cea57f739f9b06efacc86e49ea7b208d2c",
   "workflow": [
     {
       "viewport": 1280,
       "locale": "zh-CN",
-      "feature": "定位空字符串所在的源记录",
+      "feature": "找出只含空白的单元格",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -24,7 +24,7 @@
     {
       "viewport": 360,
       "locale": "zh-CN",
-      "feature": "定位空字符串所在的源记录",
+      "feature": "找出只含空白的单元格",
       "layout": {
         "document": 360,
         "viewport": 360
@@ -40,7 +40,7 @@
     {
       "viewport": 1280,
       "locale": "en",
-      "feature": "定位空字符串所在的源记录",
+      "feature": "找出只含空白的单元格",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -54,7 +54,7 @@
       ]
     }
   ],
-  "checkedAt": "2026-12-08T06:45:46.142405+00:00",
+  "checkedAt": "2026-12-08T06:45:48.392745+00:00",
   "status": "pass",
   "defaultLanguage": "zh-CN",
   "optionalLanguage": "en",
@@ -63,7 +63,7 @@
     1280
   ],
   "checks": [
-    "定位空字符串所在的源记录",
+    "找出只含空白的单元格",
     "通过原入口比较样例"
   ],
   "pageErrors": [],

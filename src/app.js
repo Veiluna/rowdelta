@@ -857,7 +857,10 @@
         metric(numbers, side, 'total', L('Source rows', '源记录数'), quality.total);
         metric(numbers, side, 'empty', L('Empty strings', '空字符串'), quality.empty);
         metric(numbers, side, 'nonempty', L('Nonempty strings', '非空字符串'), quality.nonempty);
-        area.append(numbers, evidence(side, 'empty', L('Empty string starting lines', '空字符串的物理起始行'), quality.emptyLines));
+        metric(numbers, side, 'whitespace', L('Whitespace-only strings', '纯空白字符串'), quality.whitespaceLines.length);
+        area.append(numbers,
+          evidence(side, 'empty', L('Empty string starting lines', '空字符串的物理起始行'), quality.emptyLines),
+          evidence(side, 'whitespace', L('Whitespace-only starting lines', '纯空白字符串的物理起始行'), quality.whitespaceLines));
       }
     };
     let lastBefore, lastAfter;
