@@ -1,14 +1,14 @@
 {
-  "version": "3.46.0",
+  "version": "3.47.0",
   "state": "pass",
   "browser": "159.0.8154.6",
   "engine": "Chromium headless shell",
-  "artifactSha256": "86dbfed84c805e0b91af85dd2829c722445dcc77e337b7d1405d85116f452111",
+  "artifactSha256": "965ac71ce252fdbb8d728ff5d5d9556ad51fd3436900e5824ac54dc0937fdf5a",
   "workflow": [
     {
       "viewport": 1280,
       "locale": "zh-CN",
-      "feature": "比较严格空字符串率与百分点变化",
+      "feature": "从空字符串率排行进入源列详情",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -27,7 +27,7 @@
     {
       "viewport": 360,
       "locale": "zh-CN",
-      "feature": "比较严格空字符串率与百分点变化",
+      "feature": "从空字符串率排行进入源列详情",
       "layout": {
         "document": 360,
         "viewport": 360
@@ -46,7 +46,7 @@
     {
       "viewport": 1280,
       "locale": "en",
-      "feature": "比较严格空字符串率与百分点变化",
+      "feature": "从空字符串率排行进入源列详情",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -63,7 +63,7 @@
       ]
     }
   ],
-  "checkedAt": "2026-12-08T07:03:20.622323+00:00",
+  "checkedAt": "2026-12-08T07:03:22.518610+00:00",
   "status": "pass",
   "defaultLanguage": "zh-CN",
   "optionalLanguage": "en",
@@ -72,7 +72,7 @@
     1280
   ],
   "checks": [
-    "比较严格空字符串率与百分点变化",
+    "从空字符串率排行进入源列详情",
     "通过原入口比较样例"
   ],
   "pageErrors": [],

@@ -1,12 +1,12 @@
-# RowDelta 3.46.0
+# RowDelta 3.47.0
 
-[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.46.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
+[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.47.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
 
-## Compare strict empty rates and percentage-point change
+## Open source details from the empty-rate ranking
 
 Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **region** before comparing records.
 
-Verify 1/10 (10%) in before and 1/9 (about 11.11%) in after, a change of about +1.1111 percentage points. Both sides require records to determine a change.
+Open Rank shared columns by empty-rate change. Amount and region tie at about +1.1111 percentage points. Click amount to switch to its details.
 
 ![Result in Chromium](docs/this-release.png)
 

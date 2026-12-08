@@ -1,12 +1,12 @@
-# RowDelta 3.46.0
+# RowDelta 3.47.0
 
-[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.46.0/rowdelta.html) · [本版单文件](rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
+[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.47.0/rowdelta.html) · [本版单文件](rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
 
-## 比较严格空字符串率与百分点变化
+## 从空字符串率排行进入源列详情
 
 双击打开 `rowdelta.html`，分别选择[旧文件 CSV](examples/quality-before.csv)和[新文件 CSV](examples/quality-after.csv)。展开 **检查源列质量**，选择 **region**，可在比较前完成检查。
 
-核对旧文件 1/10（10%）、新文件 1/9（约 11.11%），上升约 1.1111 个百分点。两侧都有记录时才计算变化。
+展开“按空字符串率变化排列共有列”，核对 amount 和 region 并列增加约 1.1111 个百分点。点击 amount 可切换详情。
 
 ![本版浏览器操作结果](docs/this-release.png)
 

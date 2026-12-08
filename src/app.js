@@ -843,7 +843,8 @@
     const lengthResults = make('div', undefined, 'quality-sides');
     lengthPanel.append(make('summary', L('Check a maximum length', '检查长度上限')),
       uxLabel(L('Maximum Unicode code points', '最多允许的 Unicode 码点'), limit), lengthStatus, lengthResults);
-    panel.append(title, make('p', L('Read the original column in each loaded file before comparing. An empty cell contains zero characters.', '可在比较前检查任一已载入文件的原始列。空字符串含零个字符。'), 'muted'), uxLabel(L('Source column', '源列'), column), sides, lengthPanel, crossSource);
+    const rankingArea = make('div');
+    panel.append(title, make('p', L('Read the original column in each loaded file before comparing. An empty cell contains zero characters.', '可在比较前检查任一已载入文件的原始列。空字符串含零个字符。'), 'muted'), uxLabel(L('Source column', '源列'), column), sides, lengthPanel, crossSource, rankingArea);
     $('ux-preflight').before(panel);
     const metric = (list, side, id, title, value) => {
       const name = make('dt', title);
@@ -1032,6 +1033,40 @@
         sharedDetails('quality-shared', L('Count changes in shared categories', '共有类别频次变化'), frequency?.shared ?? null, renderChange));
       if (mappingConflict) crossSource.append(make('p', L('Resolve the column mapping conflict to compare both sources.', '修正列映射冲突后可核对两侧类别。')));
     };
+    const renderRanking = () => {
+      const placement = make('details', undefined, 'quality-detail');
+      placement.id = 'quality-ranking';
+      placement.append(make('summary', L('Rank shared columns by empty-rate change', '按空字符串率变化排列共有列')));
+      const entries = make('div');
+      placement.append(entries);
+      rankingArea.replaceChildren(placement);
+      let rendered = false;
+      placement.addEventListener('toggle', () => {
+        if (!placement.open || rendered) return;
+        rendered = true;
+        if (mappingConflict) {
+          entries.append(make('p', L('Resolve the column mapping conflict before ranking.', '修正列映射冲突后可排列共有列。')));
+          return;
+        }
+        const rows = C.rankEmptyRates(state.before, state.after, pairs);
+        if (!rows.length) {
+          entries.append(make('p', L('Load two files with at least one shared column.', '请载入两份至少有一列共有列的文件。')));
+          return;
+        }
+        const rowButton = item => {
+          const label = item.before === item.after ? item.before : item.before + ' → ' + item.after;
+          const delta = item.rate.delta === null ? L('unknown', '未知') : signedPercent(item.rate.delta) + L(' pp', ' 个百分点');
+          return uxButton('', label + ' · ' + delta, () => {
+            column.value = item.id;
+            render();
+            column.focus?.();
+            column.scrollIntoView?.({ block: 'center' });
+          });
+        };
+        if (rows.length <= 100) entries.append(...rows.map(rowButton));
+        else paged(entries, rows, rowButton, L('columns', '个源列'), placement.id + '-page');
+      });
+    };
     let lastBefore, lastAfter, lastMapping;
     refreshColumnQuality = () => {
       if (state.before === lastBefore && state.after === lastAfter && columnMapping === lastMapping) return;
@@ -1056,6 +1091,7 @@
       column.disabled = headers.length === 0;
       column.value = headers.includes(selected) ? selected : headers[0] || '';
       render();
+      renderRanking();
     };
     column.addEventListener('change', render);
   }
