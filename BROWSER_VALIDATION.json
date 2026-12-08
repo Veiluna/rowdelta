@@ -1,14 +1,14 @@
 {
-  "version": "3.38.0",
+  "version": "3.39.0",
   "state": "pass",
   "browser": "159.0.8154.6",
   "engine": "Chromium headless shell",
-  "artifactSha256": "c9da46edca4ca2856c19b910f4671c74326771ee02fa3f97be75472cddbfa977",
+  "artifactSha256": "1d2892a97a514727e6a0ec50d99fd178c973fb08d908e7992ec6683b9bbbb472",
   "workflow": [
     {
       "viewport": 1280,
       "locale": "zh-CN",
-      "feature": "核对只在旧文件出现的类别",
+      "feature": "核对只在新文件出现的类别",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -24,7 +24,7 @@
     {
       "viewport": 360,
       "locale": "zh-CN",
-      "feature": "核对只在旧文件出现的类别",
+      "feature": "核对只在新文件出现的类别",
       "layout": {
         "document": 360,
         "viewport": 360
@@ -40,7 +40,7 @@
     {
       "viewport": 1280,
       "locale": "en",
-      "feature": "核对只在旧文件出现的类别",
+      "feature": "核对只在新文件出现的类别",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -54,7 +54,7 @@
       ]
     }
   ],
-  "checkedAt": "2026-12-08T06:49:02.475906+00:00",
+  "checkedAt": "2026-12-08T06:49:04.484720+00:00",
   "status": "pass",
   "defaultLanguage": "zh-CN",
   "optionalLanguage": "en",
@@ -63,7 +63,7 @@
     1280
   ],
   "checks": [
-    "核对只在旧文件出现的类别",
+    "核对只在新文件出现的类别",
     "通过原入口比较样例"
   ],
   "pageErrors": [],

@@ -1,12 +1,12 @@
-# RowDelta 3.38.0
+# RowDelta 3.39.0
 
-[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.38.0/rowdelta.html) · [本版单文件](rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
+[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.39.0/rowdelta.html) · [本版单文件](rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
 
-## 核对只在旧文件出现的类别
+## 核对只在新文件出现的类别
 
 双击打开 `rowdelta.html`，分别选择[旧文件 CSV](examples/quality-before.csv)和[新文件 CSV](examples/quality-after.csv)。展开 **检查源列质量**，选择 **region**，可在比较前完成检查。
 
-展开“仅旧文件出现的类别”，核对 SE 来自第 12 行。两侧表头不同时，可先在高级匹配规则中建立实际列名的映射。
+展开“仅新文件出现的类别”，核对 NW 来自第 10 行。再选择 extended，即可查看只有新列、两侧类别待核对的情况。
 
 ![本版浏览器操作结果](docs/this-release.png)
 

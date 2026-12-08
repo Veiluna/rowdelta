@@ -952,7 +952,10 @@
           valueDetails('quality-' + side + '-case-groups', L('Different originals that match after default lowercasing', '默认转换为小写后合并的原值组'), quality.caseGroups, renderVariants));
       }
       const beforeOnly = C.onlyColumnValues(results.before, results.after);
-      crossSource.replaceChildren(sharedDetails('quality-before-only', L('Categories in before only', '仅旧文件出现的类别'), beforeOnly, renderValue));
+      const afterOnly = C.onlyColumnValues(results.after, results.before);
+      crossSource.replaceChildren(
+        sharedDetails('quality-before-only', L('Categories in before only', '仅旧文件出现的类别'), beforeOnly, renderValue),
+        sharedDetails('quality-after-only', L('Categories in after only', '仅新文件出现的类别'), afterOnly, renderValue));
       if (mappingConflict) crossSource.append(make('p', L('Resolve the column mapping conflict to compare both sources.', '修正列映射冲突后可核对两侧类别。')));
     };
     let lastBefore, lastAfter, lastMapping;
