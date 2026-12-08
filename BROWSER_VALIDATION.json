@@ -1,14 +1,14 @@
 {
-  "version": "3.35.0",
+  "version": "3.36.0",
   "state": "pass",
   "browser": "159.0.8154.6",
   "engine": "Chromium headless shell",
-  "artifactSha256": "974f39fcff92a53d12c6a8c85a432028f6fc9e41231d90c21c7b288c29f99f2f",
+  "artifactSha256": "7b45e4366f711dcd0866710bf98a70136e8b260c2278dfd0b9ffbc9c790e1db4",
   "workflow": [
     {
       "viewport": 1280,
       "locale": "zh-CN",
-      "feature": "查看重复原值组的全部源行",
+      "feature": "核对首尾空白造成的写法差异",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -24,7 +24,7 @@
     {
       "viewport": 360,
       "locale": "zh-CN",
-      "feature": "查看重复原值组的全部源行",
+      "feature": "核对首尾空白造成的写法差异",
       "layout": {
         "document": 360,
         "viewport": 360
@@ -40,7 +40,7 @@
     {
       "viewport": 1280,
       "locale": "en",
-      "feature": "查看重复原值组的全部源行",
+      "feature": "核对首尾空白造成的写法差异",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -54,7 +54,7 @@
       ]
     }
   ],
-  "checkedAt": "2026-12-08T06:48:55.916134+00:00",
+  "checkedAt": "2026-12-08T06:48:58.114673+00:00",
   "status": "pass",
   "defaultLanguage": "zh-CN",
   "optionalLanguage": "en",
@@ -63,7 +63,7 @@
     1280
   ],
   "checks": [
-    "查看重复原值组的全部源行",
+    "核对首尾空白造成的写法差异",
     "通过原入口比较样例"
   ],
   "pageErrors": [],

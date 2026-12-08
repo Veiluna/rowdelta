@@ -900,6 +900,15 @@
       else paged(lines, group.lines, asLine, L('physical source lines', '个物理起始行号'));
       return item;
     };
+    const renderVariants = group => {
+      const item = make('div', undefined, 'quality-group');
+      item.append(make('strong', L('Diagnostic value ', '诊断分组值 ') + JSON.stringify(group.value)));
+      const variants = make('div');
+      item.append(variants);
+      if (group.variants.length <= 100) variants.append(...group.variants.map(renderValue));
+      else paged(variants, group.variants, renderValue, L('original spellings', '种原始写法'));
+      return item;
+    };
     const render = () => {
       for (const side of ['before', 'after']) {
         const area = areas[side], source = state[side];
@@ -925,7 +934,8 @@
           evidence(side, 'empty', L('Empty string starting lines', '空字符串的物理起始行'), quality.emptyLines),
           evidence(side, 'whitespace', L('Whitespace-only starting lines', '纯空白字符串的物理起始行'), quality.whitespaceLines),
           evidence(side, 'padded', L('Padded text starting lines', '首尾带空白文本的物理起始行'), quality.paddedLines, source),
-          valueDetails('quality-' + side + '-duplicates', L('Repeated original values', '重复原值组'), quality.duplicates, renderValue));
+          valueDetails('quality-' + side + '-duplicates', L('Repeated original values', '重复原值组'), quality.duplicates, renderValue),
+          valueDetails('quality-' + side + '-trim-groups', L('Different originals that match after trimming', '去首尾空白后合并的原值组'), quality.trimGroups, renderVariants));
       }
     };
     let lastBefore, lastAfter;

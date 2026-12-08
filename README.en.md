@@ -1,12 +1,12 @@
-# RowDelta 3.35.0
+# RowDelta 3.36.0
 
-[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.35.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
+[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.36.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
 
-## Inspect all source lines of exact duplicate groups
+## Inspect variants that match after trimming
 
 Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **region** before comparing records.
 
-Expand Repeated original values in before and verify that NE appears on starting lines 2, 8 and 10. Each occurrence has its own location.
+Expand Different originals that match after trimming in before. “NE” and “ NE ” share one diagnostic group. Original values and comparison rules are preserved.
 
 ![Result in Chromium](docs/this-release.png)
 

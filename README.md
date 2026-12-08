@@ -1,12 +1,12 @@
-# RowDelta 3.35.0
+# RowDelta 3.36.0
 
-[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.35.0/rowdelta.html) · [本版单文件](rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
+[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.36.0/rowdelta.html) · [本版单文件](rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
 
-## 查看重复原值组的全部源行
+## 核对首尾空白造成的写法差异
 
 双击打开 `rowdelta.html`，分别选择[旧文件 CSV](examples/quality-before.csv)和[新文件 CSV](examples/quality-after.csv)。展开 **检查源列质量**，选择 **region**，可在比较前完成检查。
 
-展开旧文件的“重复原值组”，核对 NE 对应物理起始行 2、8、10。组内会保留每次出现的位置。
+在旧文件展开“去首尾空白后合并的原值组”。原写法 “NE” 与 “ NE ” 落在同一诊断组，原值和比较规则均保留。
 
 ![本版浏览器操作结果](docs/this-release.png)
 
