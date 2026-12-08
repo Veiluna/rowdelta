@@ -1,12 +1,12 @@
-# RowDelta 3.42.0
+# RowDelta 3.43.0
 
-[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.42.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
+[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.43.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
 
-## Locate embedded field line breaks
+## Find digit strings with leading zeroes
 
-Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **comment** before comparing records.
+Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **amount** before comparing records.
 
-Open Embedded line break starting lines for the before file and check line 2. Line 3 continues the same record.
+Expand Leading-zero starting lines. The second line of each file contains 010. The diagnostic applies to strings of at least two ASCII digits beginning with zero.
 
 ![Result in Chromium](docs/this-release.png)
 

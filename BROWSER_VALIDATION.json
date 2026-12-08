@@ -1,14 +1,14 @@
 {
-  "version": "3.42.0",
+  "version": "3.43.0",
   "state": "pass",
   "browser": "159.0.8154.6",
   "engine": "Chromium headless shell",
-  "artifactSha256": "29f7009cbf6e7882674ac098ed92331a41b7ebab346cc0d5d419fa3ee51f7973",
+  "artifactSha256": "64601d40c15cab8e47d90a98789626c16a2caf738cd135202f27326bad7cdcff",
   "workflow": [
     {
       "viewport": 1280,
       "locale": "zh-CN",
-      "feature": "定位字段内嵌的换行",
+      "feature": "查找带前导零的纯数字文本",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -24,7 +24,7 @@
     {
       "viewport": 360,
       "locale": "zh-CN",
-      "feature": "定位字段内嵌的换行",
+      "feature": "查找带前导零的纯数字文本",
       "layout": {
         "document": 360,
         "viewport": 360
@@ -40,7 +40,7 @@
     {
       "viewport": 1280,
       "locale": "en",
-      "feature": "定位字段内嵌的换行",
+      "feature": "查找带前导零的纯数字文本",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -54,7 +54,7 @@
       ]
     }
   ],
-  "checkedAt": "2026-12-08T06:49:10.415423+00:00",
+  "checkedAt": "2026-12-08T06:49:12.382268+00:00",
   "status": "pass",
   "defaultLanguage": "zh-CN",
   "optionalLanguage": "en",
@@ -63,7 +63,7 @@
     1280
   ],
   "checks": [
-    "定位字段内嵌的换行",
+    "查找带前导零的纯数字文本",
     "通过原入口比较样例"
   ],
   "pageErrors": [],

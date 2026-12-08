@@ -1,7 +1,7 @@
-# RowDelta 3.42.0
+# RowDelta 3.43.0
 
-## 定位字段内嵌的换行
+## 查找带前导零的纯数字文本
 
-展开旧文件“含内嵌换行记录的物理起始行”，核对第 2 行订单。第 3 行是同一记录的续行。
+展开“带前导零记录的物理起始行”，旧、新文件第 2 行都含 010。检查范围是 ASCII 数字组成且至少两位的以 0 开头文本。
 
-[下载本版单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.42.0/rowdelta.html) · [中文操作与样例](README.md) · [浏览器验证](BROWSER_VALIDATION.json)
+[下载本版单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.43.0/rowdelta.html) · [中文操作与样例](README.md) · [浏览器验证](BROWSER_VALIDATION.json)
