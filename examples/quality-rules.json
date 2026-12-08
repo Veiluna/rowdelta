@@ -1,0 +1,7 @@
+{
+  "schema": "rowdelta.column-quality-rules/1",
+  "rules": [
+    { "before": "region", "after": "region", "maxBasisPoints": 1050 },
+    { "before": "legacy", "after": "legacy", "maxBasisPoints": 10000 }
+  ]
+}

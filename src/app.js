@@ -814,6 +814,105 @@
   }
 
   let refreshColumnQuality;
+  function setupColumnQualityRules(currentPair) {
+    const panel = make('details', undefined, 'quality-detail');
+    panel.id = 'quality-rules';
+    const threshold = make('input');
+    threshold.id = 'quality-rule-threshold';
+    threshold.type = 'number';
+    threshold.min = '0';
+    threshold.max = '100';
+    threshold.step = '0.01';
+    const current = make('p');
+    current.id = 'quality-rule-columns';
+    const status = make('p');
+    status.id = 'quality-rule-status';
+    status.setAttribute('role', 'status');
+    const decisions = make('div');
+    decisions.id = 'quality-rule-decisions';
+    const importFile = make('input');
+    importFile.id = 'quality-rules-import';
+    importFile.type = 'file';
+    importFile.accept = '.json,application/json';
+    let book = { schema: C.columnQualityRuleSchema, rules: [] }, generation = 0;
+    const render = () => {
+      const pair = currentPair();
+      current.textContent = pair?.before && pair?.after ? pair.before + ' → ' + pair.after : L('Select a column with a valid pair of sources.', '请选择两侧均存在且映射有效的源列。');
+      save.disabled = !pair?.before || !pair.after;
+      exportRules.disabled = book.rules.length === 0;
+      decisions.replaceChildren();
+      if (!book.rules.length) {
+        decisions.append(make('p', L('No quality rules saved.', '尚未保存质量约束。')));
+        return;
+      }
+      const results = C.assessQualityRules(state.before, state.after, book);
+      for (const [index, result] of results.entries()) {
+        const rule = result.rule;
+        const row = make('section', undefined, 'quality-group');
+        row.append(make('strong', rule.before + ' → ' + rule.after + ' · ≤ ' + (rule.maxBasisPoints / 100) + '%'));
+        for (const side of ['before', 'after']) {
+          const observed = result[side];
+          let text;
+          if (observed.status === 'unknown') {
+            const reasons = {
+              'missing-column': L('column missing', '缺少源列'),
+              'missing-source': L('file missing', '尚未载入文件'),
+              'no-rows': L('zero records', '没有源记录')
+            };
+            text = L('Undetermined', '不可判定') + ' · ' + reasons[observed.reason];
+          } else {
+            text = (observed.status === 'pass' ? L('Pass', '通过') : L('Over limit', '超限')) + ' · ' + observed.empty + '/' + observed.total;
+          }
+          row.append(make('p', enumText(side) + ' · ' + text));
+        }
+        row.append(uxButton('', L('Remove rule', '移除此约束'), () => {
+          generation++;
+          book = { ...book, rules: book.rules.filter((_, position) => position !== index) };
+          render();
+        }));
+        decisions.append(row);
+      }
+    };
+    const save = uxButton('quality-rule-save', L('Save and test limit', '保存并检查上限'), () => {
+      const pair = currentPair();
+      if (!pair?.before || !pair.after) return;
+      const field = threshold.value;
+      const percent = Number(field);
+      if (!/^(?:[0-9]+|[0-9]*\.[0-9]{1,2})$/.test(field) || !Number.isFinite(percent) || percent > 100) {
+        status.textContent = L('Enter 0 to 100 with up to two decimal places.', '请输入 0 至 100，最多保留两位小数。');
+        return;
+      }
+      const rules = book.rules.filter(rule => rule.before !== pair.before || rule.after !== pair.after);
+      rules.push({ before: pair.before, after: pair.after, maxBasisPoints: Math.round(percent * 100) });
+      generation++;
+      book = { ...book, rules };
+      status.textContent = L('Quality limit saved and checked.', '已保存并检查质量上限。');
+      render();
+    });
+    const exportRules = uxButton('quality-rules-export', L('Download reusable quality rules', '下载可复用的质量约束'), () => {
+      if (book.rules.length) download(JSON.stringify(book, null, 2) + '\n', 'rowdelta-column-quality-rules.json', 'application/json;charset=utf-8');
+    });
+    importFile.addEventListener('change', async () => {
+      const file = importFile.files?.[0];
+      if (!file) return;
+      importFile.value = '';
+      const revision = ++generation;
+      try {
+        const contents = await file.text();
+        if (revision !== generation) return;
+        book = C.readQualityRules(contents);
+        status.textContent = L('Quality rules loaded and checked against current files.', '已载入质量约束并核对当前文件。');
+        render();
+      } catch {
+        if (revision === generation) status.textContent = L('The quality rules file could not be loaded. Check the JSON document.', '无法载入质量约束，请检查 JSON 文件。');
+      }
+    });
+    panel.append(make('summary', L('Set reusable empty-rate limits', '设置可复用的空字符串率上限')),
+      current, uxLabel(L('Maximum empty rate (%)', '空字符串率上限（%）'), threshold), save, status, decisions,
+      exportRules, uxLabel(L('Load saved quality rules', '载入已保存的质量约束'), importFile));
+    return { panel, render };
+  }
+
   function setupColumnQuality() {
     const panel = make('details', undefined, 'ux-panel');
     panel.id = 'column-quality';
@@ -937,6 +1036,8 @@
       return unavailable;
     };
     let pairs = [], mappingConflict = false, inspected = {};
+    const limits = setupColumnQualityRules(() => mappingConflict ? null : pairs.find(pair => pair.id === column.value));
+    panel.append(limits.panel);
     const renderLimit = () => {
       lengthResults.replaceChildren();
       if (!limit.value) {
@@ -1021,6 +1122,7 @@
           valueDetails('quality-' + side + '-most-frequent', L('Highest-frequency categories', '频次最高的类别'), quality.mostFrequent, renderValue, L('No nonempty values.', '此列没有非空值。')));
       }
       renderLimit();
+      limits.render();
       const beforeOnly = C.onlyColumnValues(results.before, results.after);
       const afterOnly = C.onlyColumnValues(results.after, results.before);
       const frequency = C.compareColumnQuality(results.before, results.after);

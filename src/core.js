@@ -163,7 +163,7 @@
       if (count) return { column, status: count.total > 0 ? 'available' : 'no-rows', ...count };
       return { column, status: source ? 'missing-column' : 'missing-source', total: null, empty: null, nonempty: null };
     };
-    return { schema: 'rowdelta.column-quality/1', toolVersion: '3.48.0', columns: pairs.map(pair => {
+    return { schema: 'rowdelta.column-quality/1', toolVersion: '3.49.0', columns: pairs.map(pair => {
       const old = availability(before, pair.before, left), next = availability(after, pair.after, right);
       return {
         before: old,
@@ -171,6 +171,43 @@
         emptyRateDelta: compareEmptyRates(left.get(pair.before), right.get(pair.after)).delta
       };
     }) };
+  }
+
+  const columnQualityRuleSchema = 'rowdelta.column-quality-rules/1';
+  function readQualityRules(input) {
+    const book = typeof input === 'string' ? JSON.parse(input) : input;
+    if (!book || book.schema !== columnQualityRuleSchema || !Array.isArray(book.rules)) throw new Error('Invalid column-quality rulebook.');
+    const pairs = new Set();
+    const rules = book.rules.map(rule => {
+      if (!rule || typeof rule.before !== 'string' || !rule.before.trim() || typeof rule.after !== 'string' || !rule.after.trim() ||
+        !Number.isInteger(rule.maxBasisPoints) || rule.maxBasisPoints < 0 || rule.maxBasisPoints > 10000) {
+        throw new Error('Invalid column-quality rule.');
+      }
+      const { before, after, maxBasisPoints } = rule;
+      const key = JSON.stringify([before, after]);
+      if (pairs.has(key)) throw new Error('Duplicate column-quality rule.');
+      pairs.add(key);
+      return { before, after, maxBasisPoints };
+    });
+    return { schema: columnQualityRuleSchema, rules };
+  }
+
+  function assessQualityRules(before, after, input) {
+    const { rules } = readQualityRules(input);
+    const left = qualityEmptyCounters(before), right = qualityEmptyCounters(after);
+    function test(source, counters, column, maxBasisPoints) {
+      if (!source) return { status: 'unknown', reason: 'missing-source' };
+      const count = counters.get(column);
+      if (!count) return { status: 'unknown', reason: 'missing-column' };
+      if (!count.total) return { status: 'unknown', reason: 'no-rows', ...count };
+      const pass = BigInt(count.empty) * 10000n <= BigInt(count.total) * BigInt(maxBasisPoints);
+      return { status: pass ? 'pass' : 'fail', ...count };
+    }
+    return rules.map(rule => ({
+      rule,
+      before: test(before, left, rule.before, rule.maxBasisPoints),
+      after: test(after, right, rule.after, rule.maxBasisPoints)
+    }));
   }
 
   function compare(before, after, options = {}) {
@@ -319,7 +356,7 @@
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '3.48.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '3.49.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -680,7 +717,7 @@
       const minimum = rule.kind === 'min-unchanged';
       return { rule, observed: observed ?? null, status: observed === undefined ? 'unknown' : (minimum ? observed >= rule.limit : observed <= rule.limit) ? 'pass' : 'fail' };
     });
-    return { schema: 'rowdelta.acceptance/1', toolVersion: '3.48.0', scope: 'Current comparison; counts do not certify production correctness.', status: checks.some(item => item.status === 'fail') ? 'fail' : checks.some(item => item.status === 'unknown') ? 'unknown' : 'pass', checks };
+    return { schema: 'rowdelta.acceptance/1', toolVersion: '3.49.0', scope: 'Current comparison; counts do not certify production correctness.', status: checks.some(item => item.status === 'fail') ? 'fail' : checks.some(item => item.status === 'unknown') ? 'unknown' : 'pass', checks };
   }
   function acceptanceDemo() {
     return { schema: 'rowdelta.rules/1', rules: [{"id": "budget-max-unresolved", "kind": "max-unresolved", "limit": 0}, {"id": "budget-max-added", "kind": "max-added", "limit": 0}, {"id": "budget-max-removed", "kind": "max-removed", "limit": 0}, {"id": "budget-max-changed", "kind": "max-changed", "limit": 0}, {"id": "budget-min-unchanged", "kind": "min-unchanged", "limit": 100}, {"id": "budget-max-field-changes", "kind": "max-field-changes", "limit": 0, "column": "stock"}, {"id": "budget-max-blank-keys", "kind": "max-blank-keys", "limit": 0, "side": "before"}, {"id": "budget-max-duplicate-groups", "kind": "max-duplicate-groups", "limit": 0, "side": "before"}, {"id": "budget-max-wide-changes", "kind": "max-wide-changes", "limit": 0, "width": 1}] };
@@ -702,7 +739,7 @@
     const quality = selectedKeyProfile(before, after, result.rules.keys, result.rules.columnMapping); metrics['key-quality'] = ['before', 'after'].flatMap(side => ['duplicateGroups', 'duplicateRows', 'emptyRows', 'distinctNonEmpty'].map(name => ({ identity: [side, name], count: quality[side][name] })));
     metrics.widths = review(result, before, after, 'widths').items.map(row => ({ identity: [String(row.width)], count: row.entries }));
     metrics.cochange = review(result, before, after, 'cochange').items.map(row => ({ identity: row.fields, count: row.entries }));
-    return { schema: 'rowdelta.snapshot/1', toolVersion: '3.48.0', semantics: JSON.parse(JSON.stringify({ rules: result.rules, headers: { before: before.headers, after: after.headers } })), metrics };
+    return { schema: 'rowdelta.snapshot/1', toolVersion: '3.49.0', semantics: JSON.parse(JSON.stringify({ rules: result.rules, headers: { before: before.headers, after: after.headers } })), metrics };
   }
   function loadSnapshot(value) {
     const item = typeof value === 'string' ? JSON.parse(value) : value;
@@ -748,7 +785,7 @@
   function compareSnapshots(beforeValue, afterValue, options = {}) {
     const before = loadSnapshot(beforeValue), after = loadSnapshot(afterValue);
     const compatible = canonical(before.semantics) === canonical(after.semantics);
-    const report = { schema: 'rowdelta.snapshot-diff/1', toolVersion: '3.48.0', compatible, scope: 'Aggregate count changes between supplied snapshots; unrecorded metrics stay unknown.', items: [] };
+    const report = { schema: 'rowdelta.snapshot-diff/1', toolVersion: '3.49.0', compatible, scope: 'Aggregate count changes between supplied snapshots; unrecorded metrics stay unknown.', items: [] };
     report.compatibility = { rulesEqual: canonical(before.semantics.rules) === canonical(after.semantics.rules), headersEqual: canonical(before.semantics.headers) === canonical(after.semantics.headers), reason: compatible ? 'same exact rule semantics and source headers' : 'rules or source headers differ; no comparable deltas' };
     for (const metric of snapshotMetrics) {
       const left = before.metrics[metric], right = after.metrics[metric];
@@ -765,7 +802,7 @@
     return report;
   }
 
-  const api = { columnQuality, onlyColumnValues, compareColumnQuality, qualityColumnPairs, compareEmptyRates, rankEmptyRates, qualityEvidence, rulebook, acceptance, acceptanceDemo, reconciliationSnapshot, loadSnapshot, compareSnapshots,  review, reviewModes, parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, selectedKeyProfile, mappedHeaders, exportConfig, importConfig };
+  const api = { columnQuality, onlyColumnValues, compareColumnQuality, qualityColumnPairs, compareEmptyRates, rankEmptyRates, qualityEvidence, readQualityRules, assessQualityRules, columnQualityRuleSchema, rulebook, acceptance, acceptanceDemo, reconciliationSnapshot, loadSnapshot, compareSnapshots,  review, reviewModes, parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, selectedKeyProfile, mappedHeaders, exportConfig, importConfig };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

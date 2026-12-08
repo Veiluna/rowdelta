@@ -952,7 +952,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v3.48.0</span></a><span class="privacy"><span class="dot"></span>本地离线使用</span><a id="interface-language" href="?lang=en" target="_blank" rel="noopener" lang="en" title="在新标签页使用英文界面">English ↗</a></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v3.49.0</span></a><span class="privacy"><span class="dot"></span>本地离线使用</span><a id="interface-language" href="?lang=en" target="_blank" rel="noopener" lang="en" title="在新标签页使用英文界面">English ↗</a></header>
 <section class="intro"><div><h1>比较 CSV 文件</h1><p class="lede">选择旧文件与新文件，再指定主键列。<br>文件只在本标签页中处理，无需登录或上传。</p></div><button id="example" class="secondary">试用示例 <span aria-hidden="true">↗</span></button></section>
 <section id="source-inputs" class="input-grid" aria-label="源文件">
 <label class="file-card"><span class="file-top"><span class="tag">旧文件</span></span><strong id="before-name">选择旧文件</strong><span class="file-hint" id="before-hint">选择 UTF-8 编码的 CSV 文件</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">选择文件 <span aria-hidden="true">↑</span></span></label>
@@ -1132,7 +1132,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
       if (count) return { column, status: count.total > 0 ? 'available' : 'no-rows', ...count };
       return { column, status: source ? 'missing-column' : 'missing-source', total: null, empty: null, nonempty: null };
     };
-    return { schema: 'rowdelta.column-quality/1', toolVersion: '3.48.0', columns: pairs.map(pair => {
+    return { schema: 'rowdelta.column-quality/1', toolVersion: '3.49.0', columns: pairs.map(pair => {
       const old = availability(before, pair.before, left), next = availability(after, pair.after, right);
       return {
         before: old,
@@ -1140,6 +1140,43 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
         emptyRateDelta: compareEmptyRates(left.get(pair.before), right.get(pair.after)).delta
       };
     }) };
+  }
+
+  const columnQualityRuleSchema = 'rowdelta.column-quality-rules/1';
+  function readQualityRules(input) {
+    const book = typeof input === 'string' ? JSON.parse(input) : input;
+    if (!book || book.schema !== columnQualityRuleSchema || !Array.isArray(book.rules)) throw new Error('Invalid column-quality rulebook.');
+    const pairs = new Set();
+    const rules = book.rules.map(rule => {
+      if (!rule || typeof rule.before !== 'string' || !rule.before.trim() || typeof rule.after !== 'string' || !rule.after.trim() ||
+        !Number.isInteger(rule.maxBasisPoints) || rule.maxBasisPoints < 0 || rule.maxBasisPoints > 10000) {
+        throw new Error('Invalid column-quality rule.');
+      }
+      const { before, after, maxBasisPoints } = rule;
+      const key = JSON.stringify([before, after]);
+      if (pairs.has(key)) throw new Error('Duplicate column-quality rule.');
+      pairs.add(key);
+      return { before, after, maxBasisPoints };
+    });
+    return { schema: columnQualityRuleSchema, rules };
+  }
+
+  function assessQualityRules(before, after, input) {
+    const { rules } = readQualityRules(input);
+    const left = qualityEmptyCounters(before), right = qualityEmptyCounters(after);
+    function test(source, counters, column, maxBasisPoints) {
+      if (!source) return { status: 'unknown', reason: 'missing-source' };
+      const count = counters.get(column);
+      if (!count) return { status: 'unknown', reason: 'missing-column' };
+      if (!count.total) return { status: 'unknown', reason: 'no-rows', ...count };
+      const pass = BigInt(count.empty) * 10000n <= BigInt(count.total) * BigInt(maxBasisPoints);
+      return { status: pass ? 'pass' : 'fail', ...count };
+    }
+    return rules.map(rule => ({
+      rule,
+      before: test(before, left, rule.before, rule.maxBasisPoints),
+      after: test(after, right, rule.after, rule.maxBasisPoints)
+    }));
   }
 
   function compare(before, after, options = {}) {
@@ -1288,7 +1325,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '3.48.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '3.49.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -1649,7 +1686,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
       const minimum = rule.kind === 'min-unchanged';
       return { rule, observed: observed ?? null, status: observed === undefined ? 'unknown' : (minimum ? observed >= rule.limit : observed <= rule.limit) ? 'pass' : 'fail' };
     });
-    return { schema: 'rowdelta.acceptance/1', toolVersion: '3.48.0', scope: 'Current comparison; counts do not certify production correctness.', status: checks.some(item => item.status === 'fail') ? 'fail' : checks.some(item => item.status === 'unknown') ? 'unknown' : 'pass', checks };
+    return { schema: 'rowdelta.acceptance/1', toolVersion: '3.49.0', scope: 'Current comparison; counts do not certify production correctness.', status: checks.some(item => item.status === 'fail') ? 'fail' : checks.some(item => item.status === 'unknown') ? 'unknown' : 'pass', checks };
   }
   function acceptanceDemo() {
     return { schema: 'rowdelta.rules/1', rules: [{"id": "budget-max-unresolved", "kind": "max-unresolved", "limit": 0}, {"id": "budget-max-added", "kind": "max-added", "limit": 0}, {"id": "budget-max-removed", "kind": "max-removed", "limit": 0}, {"id": "budget-max-changed", "kind": "max-changed", "limit": 0}, {"id": "budget-min-unchanged", "kind": "min-unchanged", "limit": 100}, {"id": "budget-max-field-changes", "kind": "max-field-changes", "limit": 0, "column": "stock"}, {"id": "budget-max-blank-keys", "kind": "max-blank-keys", "limit": 0, "side": "before"}, {"id": "budget-max-duplicate-groups", "kind": "max-duplicate-groups", "limit": 0, "side": "before"}, {"id": "budget-max-wide-changes", "kind": "max-wide-changes", "limit": 0, "width": 1}] };
@@ -1671,7 +1708,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
     const quality = selectedKeyProfile(before, after, result.rules.keys, result.rules.columnMapping); metrics['key-quality'] = ['before', 'after'].flatMap(side => ['duplicateGroups', 'duplicateRows', 'emptyRows', 'distinctNonEmpty'].map(name => ({ identity: [side, name], count: quality[side][name] })));
     metrics.widths = review(result, before, after, 'widths').items.map(row => ({ identity: [String(row.width)], count: row.entries }));
     metrics.cochange = review(result, before, after, 'cochange').items.map(row => ({ identity: row.fields, count: row.entries }));
-    return { schema: 'rowdelta.snapshot/1', toolVersion: '3.48.0', semantics: JSON.parse(JSON.stringify({ rules: result.rules, headers: { before: before.headers, after: after.headers } })), metrics };
+    return { schema: 'rowdelta.snapshot/1', toolVersion: '3.49.0', semantics: JSON.parse(JSON.stringify({ rules: result.rules, headers: { before: before.headers, after: after.headers } })), metrics };
   }
   function loadSnapshot(value) {
     const item = typeof value === 'string' ? JSON.parse(value) : value;
@@ -1717,7 +1754,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
   function compareSnapshots(beforeValue, afterValue, options = {}) {
     const before = loadSnapshot(beforeValue), after = loadSnapshot(afterValue);
     const compatible = canonical(before.semantics) === canonical(after.semantics);
-    const report = { schema: 'rowdelta.snapshot-diff/1', toolVersion: '3.48.0', compatible, scope: 'Aggregate count changes between supplied snapshots; unrecorded metrics stay unknown.', items: [] };
+    const report = { schema: 'rowdelta.snapshot-diff/1', toolVersion: '3.49.0', compatible, scope: 'Aggregate count changes between supplied snapshots; unrecorded metrics stay unknown.', items: [] };
     report.compatibility = { rulesEqual: canonical(before.semantics.rules) === canonical(after.semantics.rules), headersEqual: canonical(before.semantics.headers) === canonical(after.semantics.headers), reason: compatible ? 'same exact rule semantics and source headers' : 'rules or source headers differ; no comparable deltas' };
     for (const metric of snapshotMetrics) {
       const left = before.metrics[metric], right = after.metrics[metric];
@@ -1734,7 +1771,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
     return report;
   }
 
-  const api = { columnQuality, onlyColumnValues, compareColumnQuality, qualityColumnPairs, compareEmptyRates, rankEmptyRates, qualityEvidence, rulebook, acceptance, acceptanceDemo, reconciliationSnapshot, loadSnapshot, compareSnapshots,  review, reviewModes, parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, selectedKeyProfile, mappedHeaders, exportConfig, importConfig };
+  const api = { columnQuality, onlyColumnValues, compareColumnQuality, qualityColumnPairs, compareEmptyRates, rankEmptyRates, qualityEvidence, readQualityRules, assessQualityRules, columnQualityRuleSchema, rulebook, acceptance, acceptanceDemo, reconciliationSnapshot, loadSnapshot, compareSnapshots,  review, reviewModes, parseCSV, compare, filterRecords, exportCSV, exportJSON, detectDelimiter, summarizeFields, keyProfiles, selectedKeyProfile, mappedHeaders, exportConfig, importConfig };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RowDelta = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -2554,6 +2591,105 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
   }
 
   let refreshColumnQuality;
+  function setupColumnQualityRules(currentPair) {
+    const panel = make('details', undefined, 'quality-detail');
+    panel.id = 'quality-rules';
+    const threshold = make('input');
+    threshold.id = 'quality-rule-threshold';
+    threshold.type = 'number';
+    threshold.min = '0';
+    threshold.max = '100';
+    threshold.step = '0.01';
+    const current = make('p');
+    current.id = 'quality-rule-columns';
+    const status = make('p');
+    status.id = 'quality-rule-status';
+    status.setAttribute('role', 'status');
+    const decisions = make('div');
+    decisions.id = 'quality-rule-decisions';
+    const importFile = make('input');
+    importFile.id = 'quality-rules-import';
+    importFile.type = 'file';
+    importFile.accept = '.json,application/json';
+    let book = { schema: C.columnQualityRuleSchema, rules: [] }, generation = 0;
+    const render = () => {
+      const pair = currentPair();
+      current.textContent = pair?.before && pair?.after ? pair.before + ' → ' + pair.after : L('Select a column with a valid pair of sources.', '请选择两侧均存在且映射有效的源列。');
+      save.disabled = !pair?.before || !pair.after;
+      exportRules.disabled = book.rules.length === 0;
+      decisions.replaceChildren();
+      if (!book.rules.length) {
+        decisions.append(make('p', L('No quality rules saved.', '尚未保存质量约束。')));
+        return;
+      }
+      const results = C.assessQualityRules(state.before, state.after, book);
+      for (const [index, result] of results.entries()) {
+        const rule = result.rule;
+        const row = make('section', undefined, 'quality-group');
+        row.append(make('strong', rule.before + ' → ' + rule.after + ' · ≤ ' + (rule.maxBasisPoints / 100) + '%'));
+        for (const side of ['before', 'after']) {
+          const observed = result[side];
+          let text;
+          if (observed.status === 'unknown') {
+            const reasons = {
+              'missing-column': L('column missing', '缺少源列'),
+              'missing-source': L('file missing', '尚未载入文件'),
+              'no-rows': L('zero records', '没有源记录')
+            };
+            text = L('Undetermined', '不可判定') + ' · ' + reasons[observed.reason];
+          } else {
+            text = (observed.status === 'pass' ? L('Pass', '通过') : L('Over limit', '超限')) + ' · ' + observed.empty + '/' + observed.total;
+          }
+          row.append(make('p', enumText(side) + ' · ' + text));
+        }
+        row.append(uxButton('', L('Remove rule', '移除此约束'), () => {
+          generation++;
+          book = { ...book, rules: book.rules.filter((_, position) => position !== index) };
+          render();
+        }));
+        decisions.append(row);
+      }
+    };
+    const save = uxButton('quality-rule-save', L('Save and test limit', '保存并检查上限'), () => {
+      const pair = currentPair();
+      if (!pair?.before || !pair.after) return;
+      const field = threshold.value;
+      const percent = Number(field);
+      if (!/^(?:[0-9]+|[0-9]*\.[0-9]{1,2})$/.test(field) || !Number.isFinite(percent) || percent > 100) {
+        status.textContent = L('Enter 0 to 100 with up to two decimal places.', '请输入 0 至 100，最多保留两位小数。');
+        return;
+      }
+      const rules = book.rules.filter(rule => rule.before !== pair.before || rule.after !== pair.after);
+      rules.push({ before: pair.before, after: pair.after, maxBasisPoints: Math.round(percent * 100) });
+      generation++;
+      book = { ...book, rules };
+      status.textContent = L('Quality limit saved and checked.', '已保存并检查质量上限。');
+      render();
+    });
+    const exportRules = uxButton('quality-rules-export', L('Download reusable quality rules', '下载可复用的质量约束'), () => {
+      if (book.rules.length) download(JSON.stringify(book, null, 2) + '\n', 'rowdelta-column-quality-rules.json', 'application/json;charset=utf-8');
+    });
+    importFile.addEventListener('change', async () => {
+      const file = importFile.files?.[0];
+      if (!file) return;
+      importFile.value = '';
+      const revision = ++generation;
+      try {
+        const contents = await file.text();
+        if (revision !== generation) return;
+        book = C.readQualityRules(contents);
+        status.textContent = L('Quality rules loaded and checked against current files.', '已载入质量约束并核对当前文件。');
+        render();
+      } catch {
+        if (revision === generation) status.textContent = L('The quality rules file could not be loaded. Check the JSON document.', '无法载入质量约束，请检查 JSON 文件。');
+      }
+    });
+    panel.append(make('summary', L('Set reusable empty-rate limits', '设置可复用的空字符串率上限')),
+      current, uxLabel(L('Maximum empty rate (%)', '空字符串率上限（%）'), threshold), save, status, decisions,
+      exportRules, uxLabel(L('Load saved quality rules', '载入已保存的质量约束'), importFile));
+    return { panel, render };
+  }
+
   function setupColumnQuality() {
     const panel = make('details', undefined, 'ux-panel');
     panel.id = 'column-quality';
@@ -2677,6 +2813,8 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
       return unavailable;
     };
     let pairs = [], mappingConflict = false, inspected = {};
+    const limits = setupColumnQualityRules(() => mappingConflict ? null : pairs.find(pair => pair.id === column.value));
+    panel.append(limits.panel);
     const renderLimit = () => {
       lengthResults.replaceChildren();
       if (!limit.value) {
@@ -2761,6 +2899,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
           valueDetails('quality-' + side + '-most-frequent', L('Highest-frequency categories', '频次最高的类别'), quality.mostFrequent, renderValue, L('No nonempty values.', '此列没有非空值。')));
       }
       renderLimit();
+      limits.render();
       const beforeOnly = C.onlyColumnValues(results.before, results.after);
       const afterOnly = C.onlyColumnValues(results.after, results.before);
       const frequency = C.compareColumnQuality(results.before, results.after);

@@ -1,14 +1,14 @@
-# RowDelta 3.48.0
+# RowDelta 3.49.0
 
-[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.48.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
+[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.49.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
 
-## Download column-quality evidence as JSON
+## Reuse empty-rate acceptance rules
 
 Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **region** before comparing records.
 
-Download column quality JSON. Region has 10 and 9 records. The absent after-side legacy field has status missing-column and null counts. The file keeps column names and omits original cells.
+Open Set reusable empty-rate limits, enter 10.5 and save. Before passes; after is over the limit. Download the rules for reuse. The example rulebook also demonstrates an undetermined result for a missing after column.
 
-[JSON downloaded during this version’s browser check](docs/quality-evidence-example.json)
+[Example quality rules JSON](examples/quality-rules.json)
 
 ![Result in Chromium](docs/this-release.png)
 

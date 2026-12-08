@@ -1,14 +1,14 @@
-# RowDelta 3.48.0
+# RowDelta 3.49.0
 
-[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.48.0/rowdelta.html) · [本版单文件](rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
+[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.49.0/rowdelta.html) · [本版单文件](rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
 
-## 下载逐列质量证据 JSON
+## 复用空字符串率验收规则
 
 双击打开 `rowdelta.html`，分别选择[旧文件 CSV](examples/quality-before.csv)和[新文件 CSV](examples/quality-after.csv)。展开 **检查源列质量**，选择 **region**，可在比较前完成检查。
 
-点击“下载逐列质量证据 JSON”。region 两侧记录数为 10 和 9。legacy 缺失的新侧写为 missing-column，计数为 null。该文件保留列名并省略原始单元格。
+展开“设置可复用的空字符串率上限”，输入 10.5 并保存。旧文件通过，新文件超限。下载规则可在其他文件上复用。载入示例规则还可核对缺失新列的不可判定状态。
 
-[在本版浏览器实测下载的 JSON](docs/quality-evidence-example.json)
+[下载示例质量约束 JSON](examples/quality-rules.json)
 
 ![本版浏览器操作结果](docs/this-release.png)
 

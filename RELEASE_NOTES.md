@@ -1,7 +1,7 @@
-# RowDelta 3.48.0
+# RowDelta 3.49.0
 
-## 下载逐列质量证据 JSON
+## 复用空字符串率验收规则
 
-点击“下载逐列质量证据 JSON”。region 两侧记录数为 10 和 9。legacy 缺失的新侧写为 missing-column，计数为 null。该文件保留列名并省略原始单元格。
+展开“设置可复用的空字符串率上限”，输入 10.5 并保存。旧文件通过，新文件超限。下载规则可在其他文件上复用。载入示例规则还可核对缺失新列的不可判定状态。
 
-[下载本版单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.48.0/rowdelta.html) · [中文操作与样例](README.md) · [浏览器验证](BROWSER_VALIDATION.json)
+[下载本版单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.49.0/rowdelta.html) · [中文操作与样例](README.md) · [浏览器验证](BROWSER_VALIDATION.json)

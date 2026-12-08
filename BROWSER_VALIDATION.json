@@ -1,14 +1,14 @@
 {
-  "version": "3.48.0",
+  "version": "3.49.0",
   "state": "pass",
   "browser": "159.0.8154.6",
   "engine": "Chromium headless shell",
-  "artifactSha256": "3b0db3cc483f52c64bf1f6f550cb74a2878480320f26c5fedb702cd6334dba6e",
+  "artifactSha256": "46ee2937a9060289fbc6a0ddb723449fd332986c670d2a766a24d5a064e3d2ec",
   "workflow": [
     {
       "viewport": 1280,
       "locale": "zh-CN",
-      "feature": "下载逐列质量证据 JSON",
+      "feature": "复用空字符串率验收规则",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -21,13 +21,14 @@
         "examples/quality-after.csv"
       ],
       "reviewRegressions": [
-        "R1 ASCII decimal digits, exact equality, zero, and safe integer bounds"
+        "R1 ASCII decimal digits, exact equality, zero, and safe integer bounds",
+        "R2 native file selection retries after controlled overlap with a saved rule"
       ]
     },
     {
       "viewport": 360,
       "locale": "zh-CN",
-      "feature": "下载逐列质量证据 JSON",
+      "feature": "复用空字符串率验收规则",
       "layout": {
         "document": 360,
         "viewport": 360
@@ -40,13 +41,14 @@
         "examples/quality-after.csv"
       ],
       "reviewRegressions": [
-        "R1 ASCII decimal digits, exact equality, zero, and safe integer bounds"
+        "R1 ASCII decimal digits, exact equality, zero, and safe integer bounds",
+        "R2 native file selection retries after controlled overlap with a saved rule"
       ]
     },
     {
       "viewport": 1280,
       "locale": "en",
-      "feature": "下载逐列质量证据 JSON",
+      "feature": "复用空字符串率验收规则",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -59,11 +61,12 @@
         "examples/quality-after.csv"
       ],
       "reviewRegressions": [
-        "R1 ASCII decimal digits, exact equality, zero, and safe integer bounds"
+        "R1 ASCII decimal digits, exact equality, zero, and safe integer bounds",
+        "R2 native file selection retries after controlled overlap with a saved rule"
       ]
     }
   ],
-  "checkedAt": "2026-12-08T07:03:24.401928+00:00",
+  "checkedAt": "2026-12-08T07:03:27.203389+00:00",
   "status": "pass",
   "defaultLanguage": "zh-CN",
   "optionalLanguage": "en",
@@ -72,7 +75,7 @@
     1280
   ],
   "checks": [
-    "下载逐列质量证据 JSON",
+    "复用空字符串率验收规则",
     "通过原入口比较样例"
   ],
   "pageErrors": [],
