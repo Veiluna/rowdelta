@@ -1,14 +1,14 @@
 {
-  "version": "3.33.0",
+  "version": "3.34.0",
   "state": "pass",
   "browser": "159.0.8154.6",
   "engine": "Chromium headless shell",
-  "artifactSha256": "846cdcd09f9c4fefafe37201221ccc6dc9515a91615a5920a4222a9b53344e6e",
+  "artifactSha256": "ad0333212c085452c68d53f5477ac44cd2fac933527e2efbe6b29082b3c46271",
   "workflow": [
     {
       "viewport": 1280,
       "locale": "zh-CN",
-      "feature": "找出首尾带空白的文本",
+      "feature": "核对不同原值与多余重复行",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -24,7 +24,7 @@
     {
       "viewport": 360,
       "locale": "zh-CN",
-      "feature": "找出首尾带空白的文本",
+      "feature": "核对不同原值与多余重复行",
       "layout": {
         "document": 360,
         "viewport": 360
@@ -40,7 +40,7 @@
     {
       "viewport": 1280,
       "locale": "en",
-      "feature": "找出首尾带空白的文本",
+      "feature": "核对不同原值与多余重复行",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -54,7 +54,7 @@
       ]
     }
   ],
-  "checkedAt": "2026-12-08T06:48:51.349178+00:00",
+  "checkedAt": "2026-12-08T06:48:53.678542+00:00",
   "status": "pass",
   "defaultLanguage": "zh-CN",
   "optionalLanguage": "en",
@@ -63,7 +63,7 @@
     1280
   ],
   "checks": [
-    "找出首尾带空白的文本",
+    "核对不同原值与多余重复行",
     "通过原入口比较样例"
   ],
   "pageErrors": [],

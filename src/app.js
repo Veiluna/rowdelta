@@ -892,6 +892,8 @@
         metric(numbers, side, 'nonempty', L('Nonempty strings', '非空字符串'), quality.nonempty);
         metric(numbers, side, 'whitespace', L('Whitespace-only strings', '纯空白字符串'), quality.whitespaceLines.length);
         metric(numbers, side, 'padded', L('Text padded with whitespace', '首尾带空白的文本'), quality.paddedLines.length);
+        metric(numbers, side, 'distinct', L('Distinct nonempty values', '不同非空原值'), quality.distinct);
+        metric(numbers, side, 'repeat-rows', L('Extra repeated rows', '重复出现的额外行'), quality.repeatRows);
         area.append(numbers,
           evidence(side, 'empty', L('Empty string starting lines', '空字符串的物理起始行'), quality.emptyLines),
           evidence(side, 'whitespace', L('Whitespace-only starting lines', '纯空白字符串的物理起始行'), quality.whitespaceLines),

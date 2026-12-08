@@ -1,12 +1,12 @@
-# RowDelta 3.33.0
+# RowDelta 3.34.0
 
-[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.33.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
+[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.34.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
 
-## Find text with surrounding whitespace
+## Count distinct originals and extra repeated rows
 
 Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **region** before comparing records.
 
-Expand Padded text starting lines and verify line 6 in before and line 5 in after. Click 6 to inspect original order A04, including the spaces around its region code.
+Before has six distinct nonempty originals and after has five. Each side has three extra rows caused by repeats. A whitespace-only string is nonempty.
 
 ![Result in Chromium](docs/this-release.png)
 
