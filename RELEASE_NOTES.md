@@ -1,7 +1,7 @@
-# RowDelta 3.41.0
+# RowDelta 3.42.0
 
-## 核对并列的最高频类别
+## 定位字段内嵌的换行
 
-展开旧文件的“频次最高的类别”。示例的 10 位客户各出现 1 次，十项均列出。表中无非空值时会明确提示。
+展开旧文件“含内嵌换行记录的物理起始行”，核对第 2 行订单。第 3 行是同一记录的续行。
 
-[下载本版单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.41.0/rowdelta.html) · [中文操作与样例](README.md) · [浏览器验证](BROWSER_VALIDATION.json)
+[下载本版单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.42.0/rowdelta.html) · [中文操作与样例](README.md) · [浏览器验证](BROWSER_VALIDATION.json)

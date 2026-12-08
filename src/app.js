@@ -943,7 +943,9 @@
         metric(numbers, side, 'padded', L('Text padded with whitespace', '首尾带空白的文本'), quality.paddedLines.length);
         metric(numbers, side, 'distinct', L('Distinct nonempty values', '不同非空原值'), quality.distinct);
         metric(numbers, side, 'repeat-rows', L('Extra repeated rows', '重复出现的额外行'), quality.repeatRows);
+        metric(numbers, side, 'multiline', L('Embedded line breaks', '内嵌换行的文本'), quality.multilineLines.length);
         area.append(numbers,
+          evidence(side, 'multiline', L('Embedded line break starting lines', '含内嵌换行记录的物理起始行'), quality.multilineLines),
           evidence(side, 'empty', L('Empty string starting lines', '空字符串的物理起始行'), quality.emptyLines),
           evidence(side, 'whitespace', L('Whitespace-only starting lines', '纯空白字符串的物理起始行'), quality.whitespaceLines),
           evidence(side, 'padded', L('Padded text starting lines', '首尾带空白文本的物理起始行'), quality.paddedLines, source),
