@@ -873,6 +873,33 @@
       else paged(entries, lines, token, label, details.id + '-page');
       return details;
     };
+    const valueDetails = (id, title, items, renderer, empty = L('No matching categories.', '没有符合条件的类别。')) => {
+      const details = make('details', undefined, 'quality-detail');
+      details.id = id;
+      details.append(make('summary', title + ' (' + items.length + ')'));
+      const entries = make('div', undefined, 'quality-groups');
+      details.append(entries);
+      let rendered = false;
+      details.addEventListener('toggle', () => {
+        if (!details.open || rendered) return;
+        rendered = true;
+        if (items.length === 0) entries.append(make('p', empty));
+        else if (items.length <= 100) entries.append(...items.map(renderer));
+        else paged(entries, items, renderer, L('categories', '个类别'), id + '-page');
+      });
+      return details;
+    };
+    const renderValue = group => {
+      const item = make('div', undefined, 'quality-group');
+      item.append(make('strong', JSON.stringify(group.value)));
+      const label = L('Starting lines', '物理起始行');
+      const lines = make('div', undefined, 'quality-group-lines');
+      const asLine = line => make('span', String(line));
+      item.append(make('p', label + ' · ' + group.lines.length), lines);
+      if (group.lines.length <= 100) lines.textContent = group.lines.join(', ');
+      else paged(lines, group.lines, asLine, L('physical source lines', '个物理起始行号'));
+      return item;
+    };
     const render = () => {
       for (const side of ['before', 'after']) {
         const area = areas[side], source = state[side];
@@ -897,7 +924,8 @@
         area.append(numbers,
           evidence(side, 'empty', L('Empty string starting lines', '空字符串的物理起始行'), quality.emptyLines),
           evidence(side, 'whitespace', L('Whitespace-only starting lines', '纯空白字符串的物理起始行'), quality.whitespaceLines),
-          evidence(side, 'padded', L('Padded text starting lines', '首尾带空白文本的物理起始行'), quality.paddedLines, source));
+          evidence(side, 'padded', L('Padded text starting lines', '首尾带空白文本的物理起始行'), quality.paddedLines, source),
+          valueDetails('quality-' + side + '-duplicates', L('Repeated original values', '重复原值组'), quality.duplicates, renderValue));
       }
     };
     let lastBefore, lastAfter;

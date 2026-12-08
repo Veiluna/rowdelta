@@ -1,12 +1,12 @@
-# RowDelta 3.34.0
+# RowDelta 3.35.0
 
-[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.34.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
+[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.35.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
 
-## Count distinct originals and extra repeated rows
+## Inspect all source lines of exact duplicate groups
 
 Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **region** before comparing records.
 
-Before has six distinct nonempty originals and after has five. Each side has three extra rows caused by repeats. A whitespace-only string is nonempty.
+Expand Repeated original values in before and verify that NE appears on starting lines 2, 8 and 10. Each occurrence has its own location.
 
 ![Result in Chromium](docs/this-release.png)
 

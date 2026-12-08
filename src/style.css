@@ -933,6 +933,11 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 .quality-lines { margin: 6px 0; }
 .quality-lines span { display: inline-block; font-variant-numeric: tabular-nums; margin: 0 8px 4px 0; }
 
+.quality-group { margin: 6px 0; padding: 8px; border: 1px solid var(--line); border-radius: 6px; }
+.quality-group strong { white-space: pre-wrap; overflow-wrap: anywhere; }
+.quality-group p { margin: 4px 0; }
+.quality-group-lines span { display: inline-block; margin-right: 8px; }
+
 .quality-source-row { max-width: 100%; overflow-x: auto; }
 .quality-source-row td { white-space: pre-wrap; overflow-wrap: anywhere; }
 .quality-line-button span { margin: 0; }

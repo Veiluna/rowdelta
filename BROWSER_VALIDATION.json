@@ -1,14 +1,14 @@
 {
-  "version": "3.34.0",
+  "version": "3.35.0",
   "state": "pass",
   "browser": "159.0.8154.6",
   "engine": "Chromium headless shell",
-  "artifactSha256": "ad0333212c085452c68d53f5477ac44cd2fac933527e2efbe6b29082b3c46271",
+  "artifactSha256": "974f39fcff92a53d12c6a8c85a432028f6fc9e41231d90c21c7b288c29f99f2f",
   "workflow": [
     {
       "viewport": 1280,
       "locale": "zh-CN",
-      "feature": "核对不同原值与多余重复行",
+      "feature": "查看重复原值组的全部源行",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -24,7 +24,7 @@
     {
       "viewport": 360,
       "locale": "zh-CN",
-      "feature": "核对不同原值与多余重复行",
+      "feature": "查看重复原值组的全部源行",
       "layout": {
         "document": 360,
         "viewport": 360
@@ -40,7 +40,7 @@
     {
       "viewport": 1280,
       "locale": "en",
-      "feature": "核对不同原值与多余重复行",
+      "feature": "查看重复原值组的全部源行",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -54,7 +54,7 @@
       ]
     }
   ],
-  "checkedAt": "2026-12-08T06:48:53.678542+00:00",
+  "checkedAt": "2026-12-08T06:48:55.916134+00:00",
   "status": "pass",
   "defaultLanguage": "zh-CN",
   "optionalLanguage": "en",
@@ -63,7 +63,7 @@
     1280
   ],
   "checks": [
-    "核对不同原值与多余重复行",
+    "查看重复原值组的全部源行",
     "通过原入口比较样例"
   ],
   "pageErrors": [],
