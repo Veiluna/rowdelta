@@ -1,14 +1,14 @@
 {
-  "version": "3.36.0",
+  "version": "3.37.0",
   "state": "pass",
   "browser": "159.0.8154.6",
   "engine": "Chromium headless shell",
-  "artifactSha256": "7b45e4366f711dcd0866710bf98a70136e8b260c2278dfd0b9ffbc9c790e1db4",
+  "artifactSha256": "bea22ca0b5490849f0a9a4c8320956e804dc541269a7ee84df3e3c660fefa80d",
   "workflow": [
     {
       "viewport": 1280,
       "locale": "zh-CN",
-      "feature": "核对首尾空白造成的写法差异",
+      "feature": "核对大小写造成的写法差异",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -24,7 +24,7 @@
     {
       "viewport": 360,
       "locale": "zh-CN",
-      "feature": "核对首尾空白造成的写法差异",
+      "feature": "核对大小写造成的写法差异",
       "layout": {
         "document": 360,
         "viewport": 360
@@ -40,7 +40,7 @@
     {
       "viewport": 1280,
       "locale": "en",
-      "feature": "核对首尾空白造成的写法差异",
+      "feature": "核对大小写造成的写法差异",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -54,7 +54,7 @@
       ]
     }
   ],
-  "checkedAt": "2026-12-08T06:48:58.114673+00:00",
+  "checkedAt": "2026-12-08T06:49:00.565345+00:00",
   "status": "pass",
   "defaultLanguage": "zh-CN",
   "optionalLanguage": "en",
@@ -63,7 +63,7 @@
     1280
   ],
   "checks": [
-    "核对首尾空白造成的写法差异",
+    "核对大小写造成的写法差异",
     "通过原入口比较样例"
   ],
   "pageErrors": [],

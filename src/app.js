@@ -935,7 +935,8 @@
           evidence(side, 'whitespace', L('Whitespace-only starting lines', '纯空白字符串的物理起始行'), quality.whitespaceLines),
           evidence(side, 'padded', L('Padded text starting lines', '首尾带空白文本的物理起始行'), quality.paddedLines, source),
           valueDetails('quality-' + side + '-duplicates', L('Repeated original values', '重复原值组'), quality.duplicates, renderValue),
-          valueDetails('quality-' + side + '-trim-groups', L('Different originals that match after trimming', '去首尾空白后合并的原值组'), quality.trimGroups, renderVariants));
+          valueDetails('quality-' + side + '-trim-groups', L('Different originals that match after trimming', '去首尾空白后合并的原值组'), quality.trimGroups, renderVariants),
+          valueDetails('quality-' + side + '-case-groups', L('Different originals that match after default lowercasing', '默认转换为小写后合并的原值组'), quality.caseGroups, renderVariants));
       }
     };
     let lastBefore, lastAfter;

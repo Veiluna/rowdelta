@@ -1,12 +1,12 @@
-# RowDelta 3.36.0
+# RowDelta 3.37.0
 
-[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.36.0/rowdelta.html) · [本版单文件](rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
+[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.37.0/rowdelta.html) · [本版单文件](rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
 
-## 核对首尾空白造成的写法差异
+## 核对大小写造成的写法差异
 
 双击打开 `rowdelta.html`，分别选择[旧文件 CSV](examples/quality-before.csv)和[新文件 CSV](examples/quality-after.csv)。展开 **检查源列质量**，选择 **region**，可在比较前完成检查。
 
-在旧文件展开“去首尾空白后合并的原值组”。原写法 “NE” 与 “ NE ” 落在同一诊断组，原值和比较规则均保留。
+在旧文件展开“默认转换为小写后合并的原值组”，查看 NE 和 ne。此诊断使用 JavaScript 默认小写转换，保留首尾空白。
 
 ![本版浏览器操作结果](docs/this-release.png)
 

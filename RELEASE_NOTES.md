@@ -1,7 +1,7 @@
-# RowDelta 3.36.0
+# RowDelta 3.37.0
 
-## 核对首尾空白造成的写法差异
+## 核对大小写造成的写法差异
 
-在旧文件展开“去首尾空白后合并的原值组”。原写法 “NE” 与 “ NE ” 落在同一诊断组，原值和比较规则均保留。
+在旧文件展开“默认转换为小写后合并的原值组”，查看 NE 和 ne。此诊断使用 JavaScript 默认小写转换，保留首尾空白。
 
-[下载本版单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.36.0/rowdelta.html) · [中文操作与样例](README.md) · [浏览器验证](BROWSER_VALIDATION.json)
+[下载本版单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.37.0/rowdelta.html) · [中文操作与样例](README.md) · [浏览器验证](BROWSER_VALIDATION.json)
