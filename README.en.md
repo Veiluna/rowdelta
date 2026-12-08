@@ -1,25 +1,17 @@
-# RowDelta 3.29.0
+# RowDelta 3.30.0
 
-[Download this offline HTML](https://github.com/Veiluna/rowdelta/releases/download/v3.29.0/rowdelta.html) · [Try latest online](https://veiluna.github.io/rowdelta/) · [中文说明](README.md)
+[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.30.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
 
-## Hand off a filtered reconciliation
+## Compare exact empty strings in two exports
 
-Open the downloaded `rowdelta.html` locally, then click **English ↗** to follow these English control labels in a new tab. Choose [Before CSV](examples/orders-before.csv) and [After CSV](examples/orders-after.csv) in the Before and After pickers, select **order_id** and click **Compare files**. For your own data, use any two UTF-8 CSV exports with a shared identity column.
+Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **amount** before comparing records.
 
-Select changed entries and search for **Ada**. Under **Download a human-readable handoff**, download the summary. It reports **Matching entries: 1 of 5** with labels, keys and totals. Search text and original cells are omitted.
+Verify 10 rows, 1 empty and 9 nonempty in the before file and 9, 1 and 8 in the after file. Select legacy to inspect a column present only in the before file.
 
-[Hands-on reconciliation guide and downloadable inputs](https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0)
+![Result in Chromium](docs/this-release.png)
 
-This release in use
+Replace the samples with two UTF-8 CSV exports to inspect your own files. You can then choose key columns and run **Compare files** to reconcile individual records.
 
-![RowDelta](docs/this-release.png)
-
-## Comparison rules and advanced tools
-
-Duplicate keys cancel only on exact original values of participating fields. Blank keys and residual ambiguity stay unresolved. Each row retains its original values and physical source lines. The filtered CSV covers all matching pages. Full JSON includes all original records.
-
-Expand **Advanced rules, review and snapshots** to edit a rulebook or compare saved summaries.
+Repeated keys cancel only on exact contributing values. Empty keys and ambiguous residuals keep their originals and physical line numbers. Changing the display language preserves source values and machine-readable formats.
 
 [Comparison and config reference](docs/COMPARISON_REFERENCE.en.md) · [Validation](VALIDATION.md) · [MIT license](LICENSE)
-
-[Rulebook and snapshot examples](https://github.com/Veiluna/rowdelta/blob/v3.9.0/README.md)

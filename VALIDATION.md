@@ -1,13 +1,11 @@
-# RowDelta 3.29.0 验证记录
+# RowDelta 3.30.0 验证记录
 
-本版通过全部 128 个 Node 测试、语法检查和构建检查。单独从源码重建的 HTML 与发布产物字节相同。
+新增行为测试在实现前失败。实现后通过完整 Node 测试，共 130 项，并通过 lint 及单文件构建。从空目录使用本版源码重建的文件与候选单文件字节相同。
 
-单文件 SHA-256 为 `36001f5122c2ecd078d09b501daf221d5f21a374fbb9dde6bfae581031650f4b`。
+使用实际 Chromium 159.0.8154.6，在 1280 和 360 CSS 像素下从磁盘载入 README 中的示例文件，完成本版中文操作，并在 1280 像素下复查英文入口。每次检查均通过原比较入口复核。360 像素为桌面 Chromium 的响应式视口。
 
-离线 Chromium 159.0.8154.6 从独立目录打开单文件，在 360 和 1280 像素宽度执行本版包含的全部工作流，在 360、768 和 1280 像素宽度检查布局。手机宽度通过桌面浏览器的响应式视口核验。实际选择 README 中的两份 CSV，复现本版操作，并在不同标签页核验中英文。
+本版单文件 SHA-256 为 `6dc25e32c6e78f0ecbad30d9b4aa9a9670d6079face00be91838bf2bab1a087d`。
 
-[浏览器操作、边界复测和布局记录](BROWSER_VALIDATION.json) · [使用说明](README.md)
+[浏览器检查](BROWSER_VALIDATION.json) · [本版操作](README.md)
 
-从源码根目录运行 `node --test`、`node scripts/lint.cjs`、`node scripts/build.cjs` 可重新执行本地检查。使用下载的 HTML 无需安装 Node。
-
-中文报告逐项核对规则条件、上下限和指标身份，并复测规则或表头变化与指标未记录同时发生的情形。中英文验收和快照差异下载逐项相等。
+从源码目录可运行 `node --test`、`node scripts/lint.cjs` 和 `node scripts/build.cjs`。单文件离线使用无需 Node。

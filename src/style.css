@@ -919,3 +919,12 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 .secondary {white-space:normal}
 .ux-panel {min-width:0;overflow-wrap:anywhere}
 @media(max-width:480px){.masthead .privacy {display:none}.masthead .brand {margin-right:auto}}
+
+#column-quality { margin: 8px 0; }
+#quality-column { max-width: 100%; }
+.quality-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.quality-side { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.quality-side h3 { margin: 0 0 8px; }
+.quality-metrics { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; margin: 0; }
+.quality-metrics dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: bold; }
+@media (max-width: 580px) { .quality-sides { grid-template-columns: minmax(0, 1fr); } }

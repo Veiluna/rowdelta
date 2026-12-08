@@ -801,7 +801,71 @@
   function uxEndLine(row) { return row.line + row.values.reduce((count, value) => count + (value.match(/\r\n|\r|\n/g) || []).length, 0); }
   function uxMove(delta) { if (!state.result) return; const entries = C.filterRecords(state.result, currentFilter()), current = Math.max(0, entries.indexOf(uxFocusedRecord)); uxFocusedRecord = entries[Math.max(0, Math.min(entries.length - 1, current + delta))] || null; refreshUx(); }
   function uxWorklist() { return [L('RowDelta selected worklist', "RowDelta 所选记录清单"), L('Selected entries: ', "已选条目数：") + uxSelection.size, ...[...uxSelection].sort((a, b) => a - b).map(index => { const record = state.result.records[index]; return L('Entry ', "第 ") + (index + 1) + ' · ' + enumText(record.type) + L(' · before lines ', " · 旧文件行号 ") + (record.before.map(x => x.line).join(', ') || enumText('none')) + L(' · after lines ', " · 新文件行号 ") + (record.after.map(x => x.line).join(', ') || enumText('none')); }), L('Original keys and cell values omitted. Unresolved rows remain unpaired.', "本清单省略原始键值及单元格值。待核对记录保持未配对。")].join('\n') + '\n'; }
+  let refreshColumnQuality;
+  function setupColumnQuality() {
+    const panel = make('details', undefined, 'ux-panel');
+    panel.id = 'column-quality';
+    const title = make('summary', L('Check source column quality', '检查源列质量'));
+    const column = make('select');
+    column.id = 'quality-column';
+    const sides = make('div', undefined, 'quality-sides');
+    const areas = {};
+    for (const side of ['before', 'after']) {
+      const area = make('section', undefined, 'quality-side');
+      area.id = 'quality-' + side;
+      areas[side] = area;
+      sides.append(area);
+    }
+    panel.append(title, make('p', L('Read the original column in each loaded file before comparing. An empty cell contains zero characters.', '可在比较前检查任一已载入文件的原始列。空字符串含零个字符。'), 'muted'), uxLabel(L('Source column', '源列'), column), sides);
+    $('ux-preflight').before(panel);
+    const metric = (list, side, id, title, value) => {
+      const name = make('dt', title);
+      const count = make('dd', String(value));
+      count.id = 'quality-' + side + '-' + id;
+      list.append(name, count);
+    };
+    const render = () => {
+      for (const side of ['before', 'after']) {
+        const area = areas[side], source = state[side];
+        area.replaceChildren(make('h3', enumText(side)));
+        if (!source) {
+          area.append(make('p', L('Load a source file to see its figures.', '载入此侧文件后可查看统计。')));
+          continue;
+        }
+        const quality = C.columnQuality(source, column.value);
+        if (!quality) {
+          area.append(make('p', L('Column unavailable in this file.', '此文件没有所选列。')));
+          continue;
+        }
+        const numbers = make('dl', undefined, 'quality-metrics');
+        metric(numbers, side, 'total', L('Source rows', '源记录数'), quality.total);
+        metric(numbers, side, 'empty', L('Empty strings', '空字符串'), quality.empty);
+        metric(numbers, side, 'nonempty', L('Nonempty strings', '非空字符串'), quality.nonempty);
+        area.append(numbers);
+      }
+    };
+    let lastBefore, lastAfter;
+    refreshColumnQuality = () => {
+      if (state.before === lastBefore && state.after === lastAfter) return;
+      lastBefore = state.before;
+      lastAfter = state.after;
+      const headers = [...new Set([...(lastBefore?.headers || []), ...(lastAfter?.headers || [])])];
+      const selected = column.value;
+      column.replaceChildren();
+      for (const header of headers) {
+        const option = make('option', header);
+        option.value = header;
+        column.append(option);
+      }
+      column.disabled = headers.length === 0;
+      column.value = headers.includes(selected) ? selected : headers[0] || '';
+      render();
+    };
+    column.addEventListener('change', render);
+  }
+
   function refreshUx() { if (!uxReady) return;
+    refreshColumnQuality();
 {
 
     const ready = !!state.before && !!state.after;
@@ -1119,6 +1183,7 @@
     for (const id of ['ux-previews', 'ux-candidates', 'ux-schema']) {
       const panel = $(id); if (panel) preflight.append(panel);
     }
+    setupColumnQuality();
     uxReady = true; refreshUx();
   }
 

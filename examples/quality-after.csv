@@ -1,0 +1,10 @@
+order_id,customer,region,amount,comment,extended
+A01,阿达,NE,010,加急,X
+A02,博,NE,10,常规,Y
+A03,春,,12.5,常规,Z
+A04,多,"NE ",10,常规,Z
+A05,恩,SW,12.50,常规,Z
+A06,风,NE,0,常规,Z
+A07,高,ne,10,常规,Z
+A08,何,NE,"",常规,Z
+A11,梁,NW,15,常规,Z
