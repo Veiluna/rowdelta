@@ -1,7 +1,7 @@
-# RowDelta 3.43.0
+# RowDelta 3.44.0
 
-## 查找带前导零的纯数字文本
+## 核对非空文本的 Unicode 码点长度
 
-展开“带前导零记录的物理起始行”，旧、新文件第 2 行都含 010。检查范围是 ASCII 数字组成且至少两位的以 0 开头文本。
+展开旧文件的码点长度分布，核对长度 2 有 9 条、长度 5 有 1 条。样例中内嵌换行占一个码点。
 
-[下载本版单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.43.0/rowdelta.html) · [中文操作与样例](README.md) · [浏览器验证](BROWSER_VALIDATION.json)
+[下载本版单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.44.0/rowdelta.html) · [中文操作与样例](README.md) · [浏览器验证](BROWSER_VALIDATION.json)

@@ -945,7 +945,9 @@
         metric(numbers, side, 'repeat-rows', L('Extra repeated rows', '重复出现的额外行'), quality.repeatRows);
         metric(numbers, side, 'multiline', L('Embedded line breaks', '内嵌换行的文本'), quality.multilineLines.length);
         metric(numbers, side, 'leading-zero', L('Digit strings with leading zeroes', '带前导零的纯数字文本'), quality.leadingZeroLines.length);
+        const showLength = item => make('p', item.length + L(' code points · ', ' 个 Unicode 码点 · ') + item.count + L(' records', ' 条记录'));
         area.append(numbers,
+          valueDetails('quality-' + side + '-lengths', L('Nonempty length distribution by Unicode code point', '非空文本的 Unicode 码点长度分布'), quality.lengths, showLength, L('No nonempty values.', '此列没有非空值。')),
           evidence(side, 'leading-zero', L('Leading-zero starting lines', '带前导零记录的物理起始行'), quality.leadingZeroLines),
           evidence(side, 'multiline', L('Embedded line break starting lines', '含内嵌换行记录的物理起始行'), quality.multilineLines),
           evidence(side, 'empty', L('Empty string starting lines', '空字符串的物理起始行'), quality.emptyLines),

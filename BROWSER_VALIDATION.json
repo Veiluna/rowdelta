@@ -1,14 +1,14 @@
 {
-  "version": "3.43.0",
+  "version": "3.44.0",
   "state": "pass",
   "browser": "159.0.8154.6",
   "engine": "Chromium headless shell",
-  "artifactSha256": "64601d40c15cab8e47d90a98789626c16a2caf738cd135202f27326bad7cdcff",
+  "artifactSha256": "a74fc17e5f487af552e089343b9fc03d9dce66f16be84873c1cbb42e4e47349f",
   "workflow": [
     {
       "viewport": 1280,
       "locale": "zh-CN",
-      "feature": "查找带前导零的纯数字文本",
+      "feature": "核对非空文本的 Unicode 码点长度",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -24,7 +24,7 @@
     {
       "viewport": 360,
       "locale": "zh-CN",
-      "feature": "查找带前导零的纯数字文本",
+      "feature": "核对非空文本的 Unicode 码点长度",
       "layout": {
         "document": 360,
         "viewport": 360
@@ -40,7 +40,7 @@
     {
       "viewport": 1280,
       "locale": "en",
-      "feature": "查找带前导零的纯数字文本",
+      "feature": "核对非空文本的 Unicode 码点长度",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -54,7 +54,7 @@
       ]
     }
   ],
-  "checkedAt": "2026-12-08T06:49:12.382268+00:00",
+  "checkedAt": "2026-12-08T06:49:15.779545+00:00",
   "status": "pass",
   "defaultLanguage": "zh-CN",
   "optionalLanguage": "en",
@@ -63,7 +63,7 @@
     1280
   ],
   "checks": [
-    "查找带前导零的纯数字文本",
+    "核对非空文本的 Unicode 码点长度",
     "通过原入口比较样例"
   ],
   "pageErrors": [],

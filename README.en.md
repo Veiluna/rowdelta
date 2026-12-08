@@ -1,12 +1,12 @@
-# RowDelta 3.43.0
+# RowDelta 3.44.0
 
-[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.43.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
+[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.44.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
 
-## Find digit strings with leading zeroes
+## Inspect nonempty lengths by Unicode code point
 
-Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **amount** before comparing records.
+Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **comment** before comparing records.
 
-Expand Leading-zero starting lines. The second line of each file contains 010. The diagnostic applies to strings of at least two ASCII digits beginning with zero.
+Open the before file’s code-point length distribution. Nine records have length 2 and one has length 5. The embedded line feed counts as one code point.
 
 ![Result in Chromium](docs/this-release.png)
 
