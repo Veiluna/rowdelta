@@ -1,12 +1,12 @@
-# RowDelta 3.37.0
+# RowDelta 3.38.0
 
-[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.37.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
+[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.38.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
 
-## Inspect variants that match after lowercasing
+## Find categories exclusive to the before file
 
 Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **region** before comparing records.
 
-Expand Different originals that match after default lowercasing in before to inspect NE and ne. This diagnostic uses JavaScript default lowercasing and retains surrounding whitespace.
+Expand Categories in before only and verify SE at line 12. If your exports use different headers, create an explicit column mapping in advanced matching rules first.
 
 ![Result in Chromium](docs/this-release.png)
 

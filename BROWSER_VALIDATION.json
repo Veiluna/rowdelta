@@ -1,14 +1,14 @@
 {
-  "version": "3.37.0",
+  "version": "3.38.0",
   "state": "pass",
   "browser": "159.0.8154.6",
   "engine": "Chromium headless shell",
-  "artifactSha256": "bea22ca0b5490849f0a9a4c8320956e804dc541269a7ee84df3e3c660fefa80d",
+  "artifactSha256": "c9da46edca4ca2856c19b910f4671c74326771ee02fa3f97be75472cddbfa977",
   "workflow": [
     {
       "viewport": 1280,
       "locale": "zh-CN",
-      "feature": "核对大小写造成的写法差异",
+      "feature": "核对只在旧文件出现的类别",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -24,7 +24,7 @@
     {
       "viewport": 360,
       "locale": "zh-CN",
-      "feature": "核对大小写造成的写法差异",
+      "feature": "核对只在旧文件出现的类别",
       "layout": {
         "document": 360,
         "viewport": 360
@@ -40,7 +40,7 @@
     {
       "viewport": 1280,
       "locale": "en",
-      "feature": "核对大小写造成的写法差异",
+      "feature": "核对只在旧文件出现的类别",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -54,7 +54,7 @@
       ]
     }
   ],
-  "checkedAt": "2026-12-08T06:49:00.565345+00:00",
+  "checkedAt": "2026-12-08T06:49:02.475906+00:00",
   "status": "pass",
   "defaultLanguage": "zh-CN",
   "optionalLanguage": "en",
@@ -63,7 +63,7 @@
     1280
   ],
   "checks": [
-    "核对大小写造成的写法差异",
+    "核对只在旧文件出现的类别",
     "通过原入口比较样例"
   ],
   "pageErrors": [],

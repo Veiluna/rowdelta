@@ -828,7 +828,9 @@
       areas[side] = area;
       sides.append(area);
     }
-    panel.append(title, make('p', L('Read the original column in each loaded file before comparing. An empty cell contains zero characters.', '可在比较前检查任一已载入文件的原始列。空字符串含零个字符。'), 'muted'), uxLabel(L('Source column', '源列'), column), sides);
+    const crossSource = make('div');
+    crossSource.id = 'quality-cross-source';
+    panel.append(title, make('p', L('Read the original column in each loaded file before comparing. An empty cell contains zero characters.', '可在比较前检查任一已载入文件的原始列。空字符串含零个字符。'), 'muted'), uxLabel(L('Source column', '源列'), column), sides, crossSource);
     $('ux-preflight').before(panel);
     const metric = (list, side, id, title, value) => {
       const name = make('dt', title);
@@ -909,7 +911,16 @@
       else paged(variants, group.variants, renderValue, L('original spellings', '种原始写法'));
       return item;
     };
+    const sharedDetails = (id, title, values, renderer) => {
+      if (values !== null) return valueDetails(id, title, values, renderer);
+      const unavailable = make('p', title + ' · ' + L('Unavailable until the column is present in both loaded files.', '两侧均有对应源列时可核对。'));
+      unavailable.id = id;
+      return unavailable;
+    };
+    let pairs = [], mappingConflict = false;
     const render = () => {
+      const results = {};
+      const pair = pairs.find(item => item.id === column.value);
       for (const side of ['before', 'after']) {
         const area = areas[side], source = state[side];
         area.replaceChildren(make('h3', enumText(side)));
@@ -917,11 +928,13 @@
           area.append(make('p', L('Load a source file to see its figures.', '载入此侧文件后可查看统计。')));
           continue;
         }
-        const quality = C.columnQuality(source, column.value);
+        const quality = C.columnQuality(source, pair?.[side]);
+        if (!mappingConflict) results[side] = quality;
         if (!quality) {
           area.append(make('p', L('Column unavailable in this file.', '此文件没有所选列。')));
           continue;
         }
+        area.append(make('p', L('Original column: ', '实际源列：') + pair[side], 'quality-column-name'));
         const numbers = make('dl', undefined, 'quality-metrics');
         metric(numbers, side, 'total', L('Source rows', '源记录数'), quality.total);
         metric(numbers, side, 'empty', L('Empty strings', '空字符串'), quality.empty);
@@ -938,18 +951,29 @@
           valueDetails('quality-' + side + '-trim-groups', L('Different originals that match after trimming', '去首尾空白后合并的原值组'), quality.trimGroups, renderVariants),
           valueDetails('quality-' + side + '-case-groups', L('Different originals that match after default lowercasing', '默认转换为小写后合并的原值组'), quality.caseGroups, renderVariants));
       }
+      const beforeOnly = C.onlyColumnValues(results.before, results.after);
+      crossSource.replaceChildren(sharedDetails('quality-before-only', L('Categories in before only', '仅旧文件出现的类别'), beforeOnly, renderValue));
+      if (mappingConflict) crossSource.append(make('p', L('Resolve the column mapping conflict to compare both sources.', '修正列映射冲突后可核对两侧类别。')));
     };
-    let lastBefore, lastAfter;
+    let lastBefore, lastAfter, lastMapping;
     refreshColumnQuality = () => {
-      if (state.before === lastBefore && state.after === lastAfter) return;
+      if (state.before === lastBefore && state.after === lastAfter && columnMapping === lastMapping) return;
       lastBefore = state.before;
       lastAfter = state.after;
-      const headers = [...new Set([...(lastBefore?.headers || []), ...(lastAfter?.headers || [])])];
+      lastMapping = columnMapping;
+      mappingConflict = false;
+      try { pairs = C.qualityColumnPairs(lastBefore, lastAfter, lastMapping); }
+      catch {
+        mappingConflict = true;
+        pairs = C.qualityColumnPairs(lastBefore, lastAfter);
+      }
+      const headers = pairs.map(item => item.id);
       const selected = column.value;
       column.replaceChildren();
-      for (const header of headers) {
-        const option = make('option', header);
-        option.value = header;
+      for (const pair of pairs) {
+        const label = pair.before && pair.after && pair.before !== pair.after ? pair.before + ' → ' + pair.after : pair.id;
+        const option = make('option', label);
+        option.value = pair.id;
         column.append(option);
       }
       column.disabled = headers.length === 0;
