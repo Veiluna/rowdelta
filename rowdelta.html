@@ -952,7 +952,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 </head>
 <body>
 <main>
-<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v3.44.0</span></a><span class="privacy"><span class="dot"></span>本地离线使用</span><a id="interface-language" href="?lang=en" target="_blank" rel="noopener" lang="en" title="在新标签页使用英文界面">English ↗</a></header>
+<header class="masthead"><a class="brand" href="#"><span class="logo">r<span>∆</span></span>RowDelta<span class="version">v3.45.0</span></a><span class="privacy"><span class="dot"></span>本地离线使用</span><a id="interface-language" href="?lang=en" target="_blank" rel="noopener" lang="en" title="在新标签页使用英文界面">English ↗</a></header>
 <section class="intro"><div><h1>比较 CSV 文件</h1><p class="lede">选择旧文件与新文件，再指定主键列。<br>文件只在本标签页中处理，无需登录或上传。</p></div><button id="example" class="secondary">试用示例 <span aria-hidden="true">↗</span></button></section>
 <section id="source-inputs" class="input-grid" aria-label="源文件">
 <label class="file-card"><span class="file-top"><span class="tag">旧文件</span></span><strong id="before-name">选择旧文件</strong><span class="file-hint" id="before-hint">选择 UTF-8 编码的 CSV 文件</span><input id="before-file" type="file" accept=".csv,text/csv"><span class="browse">选择文件 <span aria-hidden="true">↑</span></span></label>
@@ -1034,7 +1034,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
     const index = source.headers.indexOf(column);
     if (index === -1) return null;
     const emptyLines = [], whitespaceLines = [], paddedLines = [], multilineLines = [], leadingZeroLines = [];
-    const values = new Map(), lengthCounts = new Map();
+    const values = new Map(), lengthCounts = new Map(), lengthRows = [];
     let highestCount = 0;
     for (const row of source.rows) {
       const value = row.values[index];
@@ -1049,6 +1049,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
       if (/[\r\n]/.test(value)) multilineLines.push(row.line);
       if (/^0[0-9]+$/.test(value)) leadingZeroLines.push(row.line);
       const length = codePointLength(value);
+      lengthRows.push({ line: row.line, length });
       lengthCounts.set(length, (lengthCounts.get(length) || 0) + 1);
       const trimmed = value.trim();
       if (trimmed === '') whitespaceLines.push(row.line);
@@ -1059,7 +1060,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
     const lengths = [...lengthCounts].sort(([left], [right]) => left - right)
       .map(([length, count]) => ({ length, count }));
     const duplicates = [...values.values()].filter(group => group.lines.length > 1);
-    return { total: source.rows.length, empty, nonempty, emptyLines, whitespaceLines, paddedLines, multilineLines, leadingZeroLines, lengths,
+    return { total: source.rows.length, empty, nonempty, emptyLines, whitespaceLines, paddedLines, multilineLines, leadingZeroLines, lengths, lengthRows,
       distinct: values.size, repeatRows: nonempty - values.size, values, duplicates,
       trimGroups: columnVariants(values, value => value.trim()),
       caseGroups: columnVariants(values, value => value.toLowerCase()),
@@ -1239,7 +1240,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
   }
   function exportJSON(result, filter = {}) {
     const report = {
-      tool: 'RowDelta', toolVersion: '3.44.0', formatVersion: 1,
+      tool: 'RowDelta', toolVersion: '3.45.0', formatVersion: 1,
       scope: { kind: 'full', includesUnchanged: true, includesUnresolved: true, entryCount: result.records.length, visibleEntryCount: filterRecords(result, filter).length, viewFilter: { type: filter.type || 'differences', field: filter.field || null, searchActive: !!filter.query } },
       parsing: { encoding: 'UTF-8', values: 'strings', blankLines: 'ignored', lineNumbers: 'physical-1-based', recordNumbers: 'data-records-1-based', formulas: 'original-text' },
       rules: result.rules, sources: result.sources, schema: result.schema, counts: result.counts, diagnostics: result.diagnostics, records: result.records
@@ -1600,7 +1601,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
       const minimum = rule.kind === 'min-unchanged';
       return { rule, observed: observed ?? null, status: observed === undefined ? 'unknown' : (minimum ? observed >= rule.limit : observed <= rule.limit) ? 'pass' : 'fail' };
     });
-    return { schema: 'rowdelta.acceptance/1', toolVersion: '3.44.0', scope: 'Current comparison; counts do not certify production correctness.', status: checks.some(item => item.status === 'fail') ? 'fail' : checks.some(item => item.status === 'unknown') ? 'unknown' : 'pass', checks };
+    return { schema: 'rowdelta.acceptance/1', toolVersion: '3.45.0', scope: 'Current comparison; counts do not certify production correctness.', status: checks.some(item => item.status === 'fail') ? 'fail' : checks.some(item => item.status === 'unknown') ? 'unknown' : 'pass', checks };
   }
   function acceptanceDemo() {
     return { schema: 'rowdelta.rules/1', rules: [{"id": "budget-max-unresolved", "kind": "max-unresolved", "limit": 0}, {"id": "budget-max-added", "kind": "max-added", "limit": 0}, {"id": "budget-max-removed", "kind": "max-removed", "limit": 0}, {"id": "budget-max-changed", "kind": "max-changed", "limit": 0}, {"id": "budget-min-unchanged", "kind": "min-unchanged", "limit": 100}, {"id": "budget-max-field-changes", "kind": "max-field-changes", "limit": 0, "column": "stock"}, {"id": "budget-max-blank-keys", "kind": "max-blank-keys", "limit": 0, "side": "before"}, {"id": "budget-max-duplicate-groups", "kind": "max-duplicate-groups", "limit": 0, "side": "before"}, {"id": "budget-max-wide-changes", "kind": "max-wide-changes", "limit": 0, "width": 1}] };
@@ -1622,7 +1623,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
     const quality = selectedKeyProfile(before, after, result.rules.keys, result.rules.columnMapping); metrics['key-quality'] = ['before', 'after'].flatMap(side => ['duplicateGroups', 'duplicateRows', 'emptyRows', 'distinctNonEmpty'].map(name => ({ identity: [side, name], count: quality[side][name] })));
     metrics.widths = review(result, before, after, 'widths').items.map(row => ({ identity: [String(row.width)], count: row.entries }));
     metrics.cochange = review(result, before, after, 'cochange').items.map(row => ({ identity: row.fields, count: row.entries }));
-    return { schema: 'rowdelta.snapshot/1', toolVersion: '3.44.0', semantics: JSON.parse(JSON.stringify({ rules: result.rules, headers: { before: before.headers, after: after.headers } })), metrics };
+    return { schema: 'rowdelta.snapshot/1', toolVersion: '3.45.0', semantics: JSON.parse(JSON.stringify({ rules: result.rules, headers: { before: before.headers, after: after.headers } })), metrics };
   }
   function loadSnapshot(value) {
     const item = typeof value === 'string' ? JSON.parse(value) : value;
@@ -1668,7 +1669,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
   function compareSnapshots(beforeValue, afterValue, options = {}) {
     const before = loadSnapshot(beforeValue), after = loadSnapshot(afterValue);
     const compatible = canonical(before.semantics) === canonical(after.semantics);
-    const report = { schema: 'rowdelta.snapshot-diff/1', toolVersion: '3.44.0', compatible, scope: 'Aggregate count changes between supplied snapshots; unrecorded metrics stay unknown.', items: [] };
+    const report = { schema: 'rowdelta.snapshot-diff/1', toolVersion: '3.45.0', compatible, scope: 'Aggregate count changes between supplied snapshots; unrecorded metrics stay unknown.', items: [] };
     report.compatibility = { rulesEqual: canonical(before.semantics.rules) === canonical(after.semantics.rules), headersEqual: canonical(before.semantics.headers) === canonical(after.semantics.headers), reason: compatible ? 'same exact rule semantics and source headers' : 'rules or source headers differ; no comparable deltas' };
     for (const metric of snapshotMetrics) {
       const left = before.metrics[metric], right = after.metrics[metric];
@@ -2521,7 +2522,20 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
     }
     const crossSource = make('div');
     crossSource.id = 'quality-cross-source';
-    panel.append(title, make('p', L('Read the original column in each loaded file before comparing. An empty cell contains zero characters.', '可在比较前检查任一已载入文件的原始列。空字符串含零个字符。'), 'muted'), uxLabel(L('Source column', '源列'), column), sides, crossSource);
+    const lengthPanel = make('details', undefined, 'quality-detail');
+    lengthPanel.id = 'quality-length-panel';
+    const limit = make('input');
+    limit.id = 'quality-length-limit';
+    limit.type = 'number';
+    limit.min = '0';
+    limit.step = '1';
+    const lengthStatus = make('p');
+    lengthStatus.id = 'quality-length-status';
+    lengthStatus.setAttribute('role', 'status');
+    const lengthResults = make('div', undefined, 'quality-sides');
+    lengthPanel.append(make('summary', L('Check a maximum length', '检查长度上限')),
+      uxLabel(L('Maximum Unicode code points', '最多允许的 Unicode 码点'), limit), lengthStatus, lengthResults);
+    panel.append(title, make('p', L('Read the original column in each loaded file before comparing. An empty cell contains zero characters.', '可在比较前检查任一已载入文件的原始列。空字符串含零个字符。'), 'muted'), uxLabel(L('Source column', '源列'), column), sides, lengthPanel, crossSource);
     $('ux-preflight').before(panel);
     const metric = (list, side, id, title, value) => {
       const name = make('dt', title);
@@ -2608,9 +2622,36 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
       unavailable.id = id;
       return unavailable;
     };
-    let pairs = [], mappingConflict = false;
+    let pairs = [], mappingConflict = false, inspected = {};
+    const renderLimit = () => {
+      lengthResults.replaceChildren();
+      if (!limit.value) {
+        lengthStatus.textContent = L('Enter a whole number to locate over-limit records.', '输入整数以定位超限记录。');
+        return;
+      }
+      const maximum = /^[0-9]+$/.test(limit.value) ? Number(limit.value) : NaN;
+      if (!Number.isSafeInteger(maximum)) {
+        lengthStatus.textContent = L('Enter a nonnegative whole number.', '请输入非负整数。');
+        return;
+      }
+      lengthStatus.textContent = L('Records equal to the maximum pass this check.', '长度等于上限的记录通过。');
+      for (const side of ['before', 'after']) {
+        const section = make('section', undefined, 'quality-side');
+        section.append(make('h3', enumText(side)));
+        const quality = inspected[side];
+        if (quality) {
+          const lines = quality.lengthRows.filter(row => row.length > maximum).map(row => row.line);
+          const counts = make('dl', undefined, 'quality-metrics');
+          metric(counts, side, 'over-limit', L('Records over limit', '超限记录数'), lines.length);
+          section.append(counts, evidence(side, 'over-limit', L('Over-limit starting lines', '超限记录的物理起始行'), lines));
+        } else section.append(make('p', L('Column unavailable.', '此侧源列不可用。')));
+        lengthResults.append(section);
+      }
+    };
+    limit.addEventListener('input', renderLimit);
     const render = () => {
       const results = {};
+      inspected = {};
       const pair = pairs.find(item => item.id === column.value);
       for (const side of ['before', 'after']) {
         const area = areas[side], source = state[side];
@@ -2620,6 +2661,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
           continue;
         }
         const quality = C.columnQuality(source, pair?.[side]);
+        inspected[side] = quality;
         if (!mappingConflict) results[side] = quality;
         if (!quality) {
           area.append(make('p', L('Column unavailable in this file.', '此文件没有所选列。')));
@@ -2649,6 +2691,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
           valueDetails('quality-' + side + '-case-groups', L('Different originals that match after default lowercasing', '默认转换为小写后合并的原值组'), quality.caseGroups, renderVariants),
           valueDetails('quality-' + side + '-most-frequent', L('Highest-frequency categories', '频次最高的类别'), quality.mostFrequent, renderValue, L('No nonempty values.', '此列没有非空值。')));
       }
+      renderLimit();
       const beforeOnly = C.onlyColumnValues(results.before, results.after);
       const afterOnly = C.onlyColumnValues(results.after, results.before);
       const frequency = C.compareColumnQuality(results.before, results.after);

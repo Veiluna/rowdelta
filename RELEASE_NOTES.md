@@ -1,7 +1,7 @@
-# RowDelta 3.44.0
+# RowDelta 3.45.0
 
-## 核对非空文本的 Unicode 码点长度
+## 按长度上限定位超限记录
 
-展开旧文件的码点长度分布，核对长度 2 有 9 条、长度 5 有 1 条。样例中内嵌换行占一个码点。
+展开“检查长度上限”，输入 2。旧文件第 2 行超限，新文件 0 条。长度正好为 2 的文本通过。
 
-[下载本版单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.44.0/rowdelta.html) · [中文操作与样例](README.md) · [浏览器验证](BROWSER_VALIDATION.json)
+[下载本版单文件](https://github.com/Veiluna/rowdelta/releases/download/v3.45.0/rowdelta.html) · [中文操作与样例](README.md) · [浏览器验证](BROWSER_VALIDATION.json)

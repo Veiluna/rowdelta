@@ -1,14 +1,14 @@
 {
-  "version": "3.44.0",
+  "version": "3.45.0",
   "state": "pass",
   "browser": "159.0.8154.6",
   "engine": "Chromium headless shell",
-  "artifactSha256": "a74fc17e5f487af552e089343b9fc03d9dce66f16be84873c1cbb42e4e47349f",
+  "artifactSha256": "4facb65f84d4bdf5124a64143bfb2a2b1103ca13ceb2faa2b01c7327faa88fbb",
   "workflow": [
     {
       "viewport": 1280,
       "locale": "zh-CN",
-      "feature": "核对非空文本的 Unicode 码点长度",
+      "feature": "按长度上限定位超限记录",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -19,12 +19,15 @@
       "diskFixtures": [
         "examples/quality-before.csv",
         "examples/quality-after.csv"
+      ],
+      "reviewRegressions": [
+        "R1 ASCII decimal digits, exact equality, zero, and safe integer bounds"
       ]
     },
     {
       "viewport": 360,
       "locale": "zh-CN",
-      "feature": "核对非空文本的 Unicode 码点长度",
+      "feature": "按长度上限定位超限记录",
       "layout": {
         "document": 360,
         "viewport": 360
@@ -35,12 +38,15 @@
       "diskFixtures": [
         "examples/quality-before.csv",
         "examples/quality-after.csv"
+      ],
+      "reviewRegressions": [
+        "R1 ASCII decimal digits, exact equality, zero, and safe integer bounds"
       ]
     },
     {
       "viewport": 1280,
       "locale": "en",
-      "feature": "核对非空文本的 Unicode 码点长度",
+      "feature": "按长度上限定位超限记录",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -51,10 +57,13 @@
       "diskFixtures": [
         "examples/quality-before.csv",
         "examples/quality-after.csv"
+      ],
+      "reviewRegressions": [
+        "R1 ASCII decimal digits, exact equality, zero, and safe integer bounds"
       ]
     }
   ],
-  "checkedAt": "2026-12-08T06:49:15.779545+00:00",
+  "checkedAt": "2026-12-08T07:03:19.092167+00:00",
   "status": "pass",
   "defaultLanguage": "zh-CN",
   "optionalLanguage": "en",
@@ -63,7 +72,7 @@
     1280
   ],
   "checks": [
-    "核对非空文本的 Unicode 码点长度",
+    "按长度上限定位超限记录",
     "通过原入口比较样例"
   ],
   "pageErrors": [],

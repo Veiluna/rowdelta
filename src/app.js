@@ -830,7 +830,20 @@
     }
     const crossSource = make('div');
     crossSource.id = 'quality-cross-source';
-    panel.append(title, make('p', L('Read the original column in each loaded file before comparing. An empty cell contains zero characters.', '可在比较前检查任一已载入文件的原始列。空字符串含零个字符。'), 'muted'), uxLabel(L('Source column', '源列'), column), sides, crossSource);
+    const lengthPanel = make('details', undefined, 'quality-detail');
+    lengthPanel.id = 'quality-length-panel';
+    const limit = make('input');
+    limit.id = 'quality-length-limit';
+    limit.type = 'number';
+    limit.min = '0';
+    limit.step = '1';
+    const lengthStatus = make('p');
+    lengthStatus.id = 'quality-length-status';
+    lengthStatus.setAttribute('role', 'status');
+    const lengthResults = make('div', undefined, 'quality-sides');
+    lengthPanel.append(make('summary', L('Check a maximum length', '检查长度上限')),
+      uxLabel(L('Maximum Unicode code points', '最多允许的 Unicode 码点'), limit), lengthStatus, lengthResults);
+    panel.append(title, make('p', L('Read the original column in each loaded file before comparing. An empty cell contains zero characters.', '可在比较前检查任一已载入文件的原始列。空字符串含零个字符。'), 'muted'), uxLabel(L('Source column', '源列'), column), sides, lengthPanel, crossSource);
     $('ux-preflight').before(panel);
     const metric = (list, side, id, title, value) => {
       const name = make('dt', title);
@@ -917,9 +930,36 @@
       unavailable.id = id;
       return unavailable;
     };
-    let pairs = [], mappingConflict = false;
+    let pairs = [], mappingConflict = false, inspected = {};
+    const renderLimit = () => {
+      lengthResults.replaceChildren();
+      if (!limit.value) {
+        lengthStatus.textContent = L('Enter a whole number to locate over-limit records.', '输入整数以定位超限记录。');
+        return;
+      }
+      const maximum = /^[0-9]+$/.test(limit.value) ? Number(limit.value) : NaN;
+      if (!Number.isSafeInteger(maximum)) {
+        lengthStatus.textContent = L('Enter a nonnegative whole number.', '请输入非负整数。');
+        return;
+      }
+      lengthStatus.textContent = L('Records equal to the maximum pass this check.', '长度等于上限的记录通过。');
+      for (const side of ['before', 'after']) {
+        const section = make('section', undefined, 'quality-side');
+        section.append(make('h3', enumText(side)));
+        const quality = inspected[side];
+        if (quality) {
+          const lines = quality.lengthRows.filter(row => row.length > maximum).map(row => row.line);
+          const counts = make('dl', undefined, 'quality-metrics');
+          metric(counts, side, 'over-limit', L('Records over limit', '超限记录数'), lines.length);
+          section.append(counts, evidence(side, 'over-limit', L('Over-limit starting lines', '超限记录的物理起始行'), lines));
+        } else section.append(make('p', L('Column unavailable.', '此侧源列不可用。')));
+        lengthResults.append(section);
+      }
+    };
+    limit.addEventListener('input', renderLimit);
     const render = () => {
       const results = {};
+      inspected = {};
       const pair = pairs.find(item => item.id === column.value);
       for (const side of ['before', 'after']) {
         const area = areas[side], source = state[side];
@@ -929,6 +969,7 @@
           continue;
         }
         const quality = C.columnQuality(source, pair?.[side]);
+        inspected[side] = quality;
         if (!mappingConflict) results[side] = quality;
         if (!quality) {
           area.append(make('p', L('Column unavailable in this file.', '此文件没有所选列。')));
@@ -958,6 +999,7 @@
           valueDetails('quality-' + side + '-case-groups', L('Different originals that match after default lowercasing', '默认转换为小写后合并的原值组'), quality.caseGroups, renderVariants),
           valueDetails('quality-' + side + '-most-frequent', L('Highest-frequency categories', '频次最高的类别'), quality.mostFrequent, renderValue, L('No nonempty values.', '此列没有非空值。')));
       }
+      renderLimit();
       const beforeOnly = C.onlyColumnValues(results.before, results.after);
       const afterOnly = C.onlyColumnValues(results.after, results.before);
       const frequency = C.compareColumnQuality(results.before, results.after);

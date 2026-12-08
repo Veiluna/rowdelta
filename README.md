@@ -1,12 +1,12 @@
-# RowDelta 3.44.0
+# RowDelta 3.45.0
 
-[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.44.0/rowdelta.html) · [本版单文件](rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
+[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.45.0/rowdelta.html) · [本版单文件](rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
 
-## 核对非空文本的 Unicode 码点长度
+## 按长度上限定位超限记录
 
 双击打开 `rowdelta.html`，分别选择[旧文件 CSV](examples/quality-before.csv)和[新文件 CSV](examples/quality-after.csv)。展开 **检查源列质量**，选择 **comment**，可在比较前完成检查。
 
-展开旧文件的码点长度分布，核对长度 2 有 9 条、长度 5 有 1 条。样例中内嵌换行占一个码点。
+展开“检查长度上限”，输入 2。旧文件第 2 行超限，新文件 0 条。长度正好为 2 的文本通过。
 
 ![本版浏览器操作结果](docs/this-release.png)
 

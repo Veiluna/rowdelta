@@ -1,12 +1,12 @@
-# RowDelta 3.44.0
+# RowDelta 3.45.0
 
-[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.44.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
+[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.45.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
 
-## Inspect nonempty lengths by Unicode code point
+## Locate records above a length limit
 
 Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **comment** before comparing records.
 
-Open the before file’s code-point length distribution. Nine records have length 2 and one has length 5. The embedded line feed counts as one code point.
+Open Check a maximum length and enter 2. Before has one over-limit record at line 2 and after has none. Text of length exactly 2 passes.
 
 ![Result in Chromium](docs/this-release.png)
 
