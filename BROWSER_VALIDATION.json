@@ -1,14 +1,14 @@
 {
-  "version": "3.45.0",
+  "version": "3.46.0",
   "state": "pass",
   "browser": "159.0.8154.6",
   "engine": "Chromium headless shell",
-  "artifactSha256": "4facb65f84d4bdf5124a64143bfb2a2b1103ca13ceb2faa2b01c7327faa88fbb",
+  "artifactSha256": "86dbfed84c805e0b91af85dd2829c722445dcc77e337b7d1405d85116f452111",
   "workflow": [
     {
       "viewport": 1280,
       "locale": "zh-CN",
-      "feature": "按长度上限定位超限记录",
+      "feature": "比较严格空字符串率与百分点变化",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -27,7 +27,7 @@
     {
       "viewport": 360,
       "locale": "zh-CN",
-      "feature": "按长度上限定位超限记录",
+      "feature": "比较严格空字符串率与百分点变化",
       "layout": {
         "document": 360,
         "viewport": 360
@@ -46,7 +46,7 @@
     {
       "viewport": 1280,
       "locale": "en",
-      "feature": "按长度上限定位超限记录",
+      "feature": "比较严格空字符串率与百分点变化",
       "layout": {
         "document": 1280,
         "viewport": 1280
@@ -63,7 +63,7 @@
       ]
     }
   ],
-  "checkedAt": "2026-12-08T07:03:19.092167+00:00",
+  "checkedAt": "2026-12-08T07:03:20.622323+00:00",
   "status": "pass",
   "defaultLanguage": "zh-CN",
   "optionalLanguage": "en",
@@ -72,7 +72,7 @@
     1280
   ],
   "checks": [
-    "按长度上限定位超限记录",
+    "比较严格空字符串率与百分点变化",
     "通过原入口比较样例"
   ],
   "pageErrors": [],

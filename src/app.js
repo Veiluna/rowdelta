@@ -957,6 +957,21 @@
       }
     };
     limit.addEventListener('input', renderLimit);
+    const signedPercent = delta => (delta > 0 ? '+' : '') + delta.toLocaleString(chinese ? 'zh-CN' : 'en', { maximumFractionDigits: 4 });
+    const renderRates = result => {
+      const card = make('section', undefined, 'quality-detail');
+      card.id = 'quality-empty-rates';
+      card.append(make('h3', L('Strict empty-string rates', '严格空字符串率')));
+      for (const side of ['before', 'after']) {
+        const current = result[side];
+        const unknown = L('unknown', '未知');
+        const shown = current ? current.empty + '/' + current.total + ' · ' + (current.rate === null ? unknown : signedPercent(current.rate * 100).replace(/^\+/, '') + '%') : unknown;
+        card.append(make('p', enumText(side) + ' · ' + shown));
+      }
+      const delta = result.delta === null ? L('Unknown. Both mapped columns need at least one source record.', '未知。两侧对应列均须至少有一条源记录。') : signedPercent(result.delta) + L(' percentage points', ' 个百分点');
+      card.append(make('p', L('Change: ', '变化：') + delta));
+      return card;
+    };
     const render = () => {
       const results = {};
       inspected = {};
@@ -1011,6 +1026,7 @@
         return item;
       };
       crossSource.replaceChildren(
+        renderRates(C.compareEmptyRates(inspected.before, mappingConflict ? null : inspected.after)),
         sharedDetails('quality-before-only', L('Categories in before only', '仅旧文件出现的类别'), beforeOnly, renderValue),
         sharedDetails('quality-after-only', L('Categories in after only', '仅新文件出现的类别'), afterOnly, renderValue),
         sharedDetails('quality-shared', L('Count changes in shared categories', '共有类别频次变化'), frequency?.shared ?? null, renderChange));

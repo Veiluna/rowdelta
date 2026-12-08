@@ -1,12 +1,12 @@
-# RowDelta 3.45.0
+# RowDelta 3.46.0
 
-[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.45.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
+[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.46.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
 
-## Locate records above a length limit
+## Compare strict empty rates and percentage-point change
 
-Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **comment** before comparing records.
+Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **region** before comparing records.
 
-Open Check a maximum length and enter 2. Before has one over-limit record at line 2 and after has none. Text of length exactly 2 passes.
+Verify 1/10 (10%) in before and 1/9 (about 11.11%) in after, a change of about +1.1111 percentage points. Both sides require records to determine a change.
 
 ![Result in Chromium](docs/this-release.png)
 

@@ -1,12 +1,12 @@
-# RowDelta 3.45.0
+# RowDelta 3.46.0
 
-[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.45.0/rowdelta.html) · [本版单文件](rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
+[下载本版离线工具](https://github.com/Veiluna/rowdelta/releases/download/v3.46.0/rowdelta.html) · [本版单文件](rowdelta.html) · [在线打开最新版](https://veiluna.github.io/rowdelta/) · [English](README.en.md)
 
-## 按长度上限定位超限记录
+## 比较严格空字符串率与百分点变化
 
-双击打开 `rowdelta.html`，分别选择[旧文件 CSV](examples/quality-before.csv)和[新文件 CSV](examples/quality-after.csv)。展开 **检查源列质量**，选择 **comment**，可在比较前完成检查。
+双击打开 `rowdelta.html`，分别选择[旧文件 CSV](examples/quality-before.csv)和[新文件 CSV](examples/quality-after.csv)。展开 **检查源列质量**，选择 **region**，可在比较前完成检查。
 
-展开“检查长度上限”，输入 2。旧文件第 2 行超限，新文件 0 条。长度正好为 2 的文本通过。
+核对旧文件 1/10（10%）、新文件 1/9（约 11.11%），上升约 1.1111 个百分点。两侧都有记录时才计算变化。
 
 ![本版浏览器操作结果](docs/this-release.png)
 
