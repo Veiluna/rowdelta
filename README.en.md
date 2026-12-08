@@ -1,12 +1,12 @@
-# RowDelta 3.40.0
+# RowDelta 3.41.0
 
-[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.40.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
+[Download this offline tool](https://github.com/Veiluna/rowdelta/releases/download/v3.41.0/rowdelta.html) · [Standalone file](rowdelta.html) · [Open the latest online](https://veiluna.github.io/rowdelta/) · [简体中文](README.md)
 
-## Compare frequencies of shared categories
+## Inspect all categories tied for highest frequency
 
-Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **region** before comparing records.
+Open `rowdelta.html` locally and select **English ↗** to use the English interface. Load [Before CSV](examples/quality-before.csv) and [After CSV](examples/quality-after.csv). Open **Check source column quality** and select **customer** before comparing records.
 
-Expand Count changes in shared categories. NE rises from 3 to 4 and SW falls from 2 to 1. The largest absolute shifts appear first.
+Expand Highest-frequency categories in before. All ten customers tie, each with one occurrence. Columns with no nonempty data have a separate status.
 
 ![Result in Chromium](docs/this-release.png)
 
